@@ -86,3 +86,11 @@ were started in this recovery session.
 - Live Chromium smoke passed for registration, dashboard, Tutor greeting response, route navigation, Digital Library PDF opening/search/bookmark, mobile layout, overflow, and console checks.
 - Backend focused regression passed; the full suite recorded 173 passed, 3 skipped, and one pre-existing missing phoneme calibration CSV blocker.
 - Added the complete bug inventory, Tutor verification, regression, library, grammar/vocabulary, ML, security, performance, design, and Phase 07 completion reports. Phase 08 was not started.
+
+## Phase 07.1 — remaining blocker resolution
+
+- Added bounded Qwen3 Ollama settings (`OLLAMA_THINK=false`, `OLLAMA_NUM_PREDICT=512`) and verified an authenticated provider-generated Tutor response in 20.96 seconds.
+- Documented the exact Groq environment keys and manual key-entry location without exposing credentials.
+- Restored the exact ignored Phase 04 calibration holdout and residual CSVs from the read-only previous project after SHA-256, configuration, row-count, and speaker-disjointness checks; the calibration regression now passes.
+- Added meaningful Playwright coverage for registration, approved navigation, Tutor UI, Reading, Grammar, Vocabulary, Phoneme Academy, Digital Library PDF actions, and mobile overflow. The suite passes 3/3 against the canonical 5174 frontend.
+- Full backend regression passes 174 tests with 3 documented skips. TypeScript and Vite production build pass. Physical speech resources and Groq remain environment/user-dependent. Phase 08 was not started.

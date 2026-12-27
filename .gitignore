@@ -15,5 +15,8 @@ storage/recordings/*
 storage/chroma/
 storage/ml_artifacts/
 storage/models/phase06_runtime/
+storage/models/phoneme_calibration_research_v1/*.csv
+frontend/test-results/
+frontend/playwright-report/
 !storage/library/.gitkeep
 !storage/recordings/.gitkeep

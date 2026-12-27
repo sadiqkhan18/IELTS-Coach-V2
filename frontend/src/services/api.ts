@@ -5,7 +5,7 @@ import type { GrammarSession, GrammarSessionHistory, GrammarSubmitResult, Gramma
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8001').replace(/\/$/, '')
 const DEFAULT_REQUEST_TIMEOUT_MS = 30_000
 const AUDIO_REQUEST_TIMEOUT_MS = 120_000
-const TUTOR_REQUEST_TIMEOUT_MS = 35_000
+const TUTOR_REQUEST_TIMEOUT_MS = 45_000
 
 async function fetchWithTimeout(input: RequestInfo | URL, options: RequestInit = {}, timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS): Promise<Response> {
   const controller = new AbortController()

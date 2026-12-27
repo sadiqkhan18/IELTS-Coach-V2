@@ -42,6 +42,11 @@ class OllamaService:
                     "prompt": prompt,
                     "stream": False,
                     "format": "json",
+                    "think": settings.ollama_think,
+                    "options": {
+                        "temperature": 0.2,
+                        "num_predict": settings.ollama_num_predict,
+                    },
                 }
             ).encode("utf-8"),
             headers={"Content-Type": "application/json"},

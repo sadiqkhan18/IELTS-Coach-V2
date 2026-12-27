@@ -48,6 +48,8 @@ def test_generate_json_uses_configured_model(monkeypatch) -> None:
     assert captured["url"] == "http://localhost:11434/api/generate"
     assert captured["body"]["model"] == "qwen3:4b"
     assert captured["body"]["format"] == "json"
+    assert captured["body"]["think"] is False
+    assert captured["body"]["options"]["num_predict"] == 512
 
 
 def test_status_checks_server_and_installed_model_without_download(monkeypatch) -> None:
