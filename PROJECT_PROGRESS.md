@@ -45,3 +45,12 @@ were started in this recovery session.
 - TypeScript and elevated Vite production build passed; V2 preview is running on port 5174.
 - Original approved HTML remains unchanged with its expected SHA-256.
 - Full authenticated visual comparison and Playwright regression remain pending because the V2 backend/database is not configured and the current Playwright web-server setup conflicts with the required 5174 preview.
+
+## Phase 03 — isolated database copy and live integration
+
+- Created `ielts_coach_v2` by read-only `pg_dump`/`pg_restore` from the authorized existing `ielts_coach` database; the old database was not modified.
+- Restored 20 public tables and 19 users at clone time; Alembic verified at `0010_grammar_activity (head)`.
+- Started and verified the V2 backend on port 8001 with PostgreSQL readiness, authentication, profile persistence, and dashboard checks.
+- Corrected the frontend API default from legacy port 8000 to V2 port 8001.
+- Completed authenticated browser verification at all required viewports, including navigation, overflow, theme, and console checks.
+- Backend pytest collection still requires a test `DATABASE_URL`; the disposable rerun was stopped after stalling and its temporary database was removed.

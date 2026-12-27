@@ -2,7 +2,7 @@ import type { ActivitySupportReport, AdaptivePlan, AlignmentJobResponse, AuthRes
 
 import type { GrammarSession, GrammarSessionHistory, GrammarSubmitResult, GrammarTopic } from '../types/api'
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000').replace(/\/$/, '')
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8001').replace(/\/$/, '')
 const DEFAULT_REQUEST_TIMEOUT_MS = 30_000
 const AUDIO_REQUEST_TIMEOUT_MS = 120_000
 
