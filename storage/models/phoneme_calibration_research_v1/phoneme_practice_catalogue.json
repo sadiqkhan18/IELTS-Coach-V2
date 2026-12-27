@@ -1,0 +1,630 @@
+{
+  "version": "phoneme_practice_catalogue_v1",
+  "research_only": true,
+  "entries": [
+    {
+      "phoneme": "AA",
+      "ipa": "/\u0251\u02d0/",
+      "guidance": "Hold the vowel steadily, keep the jaw and tongue position consistent, and avoid sliding into a different vowel.",
+      "practice_words": [
+        "father",
+        "calm",
+        "palm"
+      ],
+      "practice_sentence": "I can say father, calm, and palm clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "AH"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "AE",
+      "ipa": "/\u00e6/",
+      "guidance": "Hold the vowel steadily, keep the jaw and tongue position consistent, and avoid sliding into a different vowel.",
+      "practice_words": [
+        "cat",
+        "map",
+        "academic"
+      ],
+      "practice_sentence": "I can say cat, map, and academic clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "EH"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "AH",
+      "ipa": "/\u028c/",
+      "guidance": "Hold the vowel steadily, keep the jaw and tongue position consistent, and avoid sliding into a different vowel.",
+      "practice_words": [
+        "cup",
+        "luck",
+        "study"
+      ],
+      "practice_sentence": "I can say cup, luck, and study clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "AA"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "AO",
+      "ipa": "/\u0254\u02d0/",
+      "guidance": "Hold the vowel steadily, keep the jaw and tongue position consistent, and avoid sliding into a different vowel.",
+      "practice_words": [
+        "thought",
+        "law",
+        "talk"
+      ],
+      "practice_sentence": "I can say thought, law, and talk clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "OW"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "AW",
+      "ipa": "/a\u028a/",
+      "guidance": "Hold the vowel steadily, keep the jaw and tongue position consistent, and avoid sliding into a different vowel.",
+      "practice_words": [
+        "house",
+        "power",
+        "allow"
+      ],
+      "practice_sentence": "I can say house, power, and allow clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "AY"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "AY",
+      "ipa": "/a\u026a/",
+      "guidance": "Hold the vowel steadily, keep the jaw and tongue position consistent, and avoid sliding into a different vowel.",
+      "practice_words": [
+        "time",
+        "idea",
+        "practice"
+      ],
+      "practice_sentence": "I can say time, idea, and practice clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "AW"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "B",
+      "ipa": "/b/",
+      "guidance": "Make a brief mouth closure, then release the sound cleanly without adding an extra vowel.",
+      "practice_words": [
+        "book",
+        "able",
+        "lab"
+      ],
+      "practice_sentence": "I can say book, able, and lab clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "P"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "CH",
+      "ipa": "/t\u0283/",
+      "guidance": "Begin with a short stop and release directly into the fricative part of the sound.",
+      "practice_words": [
+        "chair",
+        "teacher",
+        "nature"
+      ],
+      "practice_sentence": "I can say chair, teacher, and nature clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "SH"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "D",
+      "ipa": "/d/",
+      "guidance": "Make a brief mouth closure, then release the sound cleanly without adding an extra vowel.",
+      "practice_words": [
+        "day",
+        "reading",
+        "mind"
+      ],
+      "practice_sentence": "I can say day, reading, and mind clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "T"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "DH",
+      "ipa": "/\u00f0/",
+      "guidance": "Keep a narrow airflow channel; for the voiced sound, let the vocal folds vibrate.",
+      "practice_words": [
+        "this",
+        "weather",
+        "breathe"
+      ],
+      "practice_sentence": "I can say this, weather, and breathe clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "TH"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "EH",
+      "ipa": "/e/",
+      "guidance": "Hold the vowel steadily, keep the jaw and tongue position consistent, and avoid sliding into a different vowel.",
+      "practice_words": [
+        "bed",
+        "better",
+        "essay"
+      ],
+      "practice_sentence": "I can say bed, better, and essay clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "AE"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "ER",
+      "ipa": "/\u025c\u02d0r/",
+      "guidance": "Hold the vowel steadily, keep the jaw and tongue position consistent, and avoid sliding into a different vowel.",
+      "practice_words": [
+        "learn",
+        "early",
+        "word"
+      ],
+      "practice_sentence": "I can say learn, early, and word clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "AH"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "EY",
+      "ipa": "/e\u026a/",
+      "guidance": "Hold the vowel steadily, keep the jaw and tongue position consistent, and avoid sliding into a different vowel.",
+      "practice_words": [
+        "day",
+        "paper",
+        "training"
+      ],
+      "practice_sentence": "I can say day, paper, and training clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "EH"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "F",
+      "ipa": "/f/",
+      "guidance": "Keep a narrow airflow channel; for the voiced sound, let the vocal folds vibrate.",
+      "practice_words": [
+        "fine",
+        "coffee",
+        "life"
+      ],
+      "practice_sentence": "I can say fine, coffee, and life clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "V"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "G",
+      "ipa": "/\u0261/",
+      "guidance": "Make a brief mouth closure, then release the sound cleanly without adding an extra vowel.",
+      "practice_words": [
+        "go",
+        "again",
+        "language"
+      ],
+      "practice_sentence": "I can say go, again, and language clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "K"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "HH",
+      "ipa": "/h/",
+      "guidance": "Keep the airflow moving and avoid inserting a separate vowel before or after the target sound.",
+      "practice_words": [
+        "home",
+        "ahead",
+        "help"
+      ],
+      "practice_sentence": "I can say home, ahead, and help clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "W"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "IH",
+      "ipa": "/\u026a/",
+      "guidance": "Hold the vowel steadily, keep the jaw and tongue position consistent, and avoid sliding into a different vowel.",
+      "practice_words": [
+        "sit",
+        "listen",
+        "little"
+      ],
+      "practice_sentence": "I can say sit, listen, and little clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "IY"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "IY",
+      "ipa": "/i\u02d0/",
+      "guidance": "Hold the vowel steadily, keep the jaw and tongue position consistent, and avoid sliding into a different vowel.",
+      "practice_words": [
+        "see",
+        "reading",
+        "easy"
+      ],
+      "practice_sentence": "I can say see, reading, and easy clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "IH"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "JH",
+      "ipa": "/d\u0292/",
+      "guidance": "Begin with a short stop and release directly into the fricative part of the sound.",
+      "practice_words": [
+        "job",
+        "usually",
+        "bridge"
+      ],
+      "practice_sentence": "I can say job, usually, and bridge clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "CH"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "K",
+      "ipa": "/k/",
+      "guidance": "Make a brief mouth closure, then release the sound cleanly without adding an extra vowel.",
+      "practice_words": [
+        "key",
+        "academic",
+        "speak"
+      ],
+      "practice_sentence": "I can say key, academic, and speak clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "G"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "L",
+      "ipa": "/l/",
+      "guidance": "Keep the airflow moving and avoid inserting a separate vowel before or after the target sound.",
+      "practice_words": [
+        "learn",
+        "lesson",
+        "all"
+      ],
+      "practice_sentence": "I can say learn, lesson, and all clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "R"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "M",
+      "ipa": "/m/",
+      "guidance": "Keep the airflow resonating through the nose while the mouth follows the sound's place.",
+      "practice_words": [
+        "make",
+        "grammar",
+        "time"
+      ],
+      "practice_sentence": "I can say make, grammar, and time clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "N"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "N",
+      "ipa": "/n/",
+      "guidance": "Keep the airflow resonating through the nose while the mouth follows the sound's place.",
+      "practice_words": [
+        "name",
+        "English",
+        "learn"
+      ],
+      "practice_sentence": "I can say name, English, and learn clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "M"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "NG",
+      "ipa": "/\u014b/",
+      "guidance": "Keep the airflow resonating through the nose while the mouth follows the sound's place.",
+      "practice_words": [
+        "sing",
+        "English",
+        "learning"
+      ],
+      "practice_sentence": "I can say sing, English, and learning clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "N"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "OW",
+      "ipa": "/o\u028a/",
+      "guidance": "Hold the vowel steadily, keep the jaw and tongue position consistent, and avoid sliding into a different vowel.",
+      "practice_words": [
+        "go",
+        "open",
+        "know"
+      ],
+      "practice_sentence": "I can say go, open, and know clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "AO"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "OY",
+      "ipa": "/\u0254\u026a/",
+      "guidance": "Hold the vowel steadily, keep the jaw and tongue position consistent, and avoid sliding into a different vowel.",
+      "practice_words": [
+        "boy",
+        "choice",
+        "enjoy"
+      ],
+      "practice_sentence": "I can say boy, choice, and enjoy clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "AW"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "P",
+      "ipa": "/p/",
+      "guidance": "Make a brief mouth closure, then release the sound cleanly without adding an extra vowel.",
+      "practice_words": [
+        "practice",
+        "paper",
+        "speak"
+      ],
+      "practice_sentence": "I can say practice, paper, and speak clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "B"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "R",
+      "ipa": "/r/",
+      "guidance": "Keep the airflow moving and avoid inserting a separate vowel before or after the target sound.",
+      "practice_words": [
+        "read",
+        "around",
+        "correct"
+      ],
+      "practice_sentence": "I can say read, around, and correct clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "L"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "S",
+      "ipa": "/s/",
+      "guidance": "Keep a narrow airflow channel; for the voiced sound, let the vocal folds vibrate.",
+      "practice_words": [
+        "see",
+        "lesson",
+        "practice"
+      ],
+      "practice_sentence": "I can say see, lesson, and practice clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "Z"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "SH",
+      "ipa": "/\u0283/",
+      "guidance": "Keep a narrow airflow channel; for the voiced sound, let the vocal folds vibrate.",
+      "practice_words": [
+        "she",
+        "short",
+        "English"
+      ],
+      "practice_sentence": "I can say she, short, and English clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "CH"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "T",
+      "ipa": "/t/",
+      "guidance": "Make a brief mouth closure, then release the sound cleanly without adding an extra vowel.",
+      "practice_words": [
+        "test",
+        "writing",
+        "student"
+      ],
+      "practice_sentence": "I can say test, writing, and student clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "D"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "TH",
+      "ipa": "/\u03b8/ or /\u00f0/",
+      "guidance": "Keep a narrow airflow channel; for the voiced sound, let the vocal folds vibrate.",
+      "practice_words": [
+        "think",
+        "three",
+        "thank"
+      ],
+      "practice_sentence": "I can say think, three, and thank clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "DH"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "UH",
+      "ipa": "/\u028a/",
+      "guidance": "Hold the vowel steadily, keep the jaw and tongue position consistent, and avoid sliding into a different vowel.",
+      "practice_words": [
+        "book",
+        "good",
+        "could"
+      ],
+      "practice_sentence": "I can say book, good, and could clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "UW"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "UW",
+      "ipa": "/u\u02d0/",
+      "guidance": "Hold the vowel steadily, keep the jaw and tongue position consistent, and avoid sliding into a different vowel.",
+      "practice_words": [
+        "food",
+        "school",
+        "new"
+      ],
+      "practice_sentence": "I can say food, school, and new clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "UH"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "V",
+      "ipa": "/v/",
+      "guidance": "Keep a narrow airflow channel; for the voiced sound, let the vocal folds vibrate.",
+      "practice_words": [
+        "very",
+        "every",
+        "improve"
+      ],
+      "practice_sentence": "I can say very, every, and improve clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "F"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "W",
+      "ipa": "/w/",
+      "guidance": "Keep the airflow moving and avoid inserting a separate vowel before or after the target sound.",
+      "practice_words": [
+        "we",
+        "word",
+        "away"
+      ],
+      "practice_sentence": "I can say we, word, and away clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "HH"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "Y",
+      "ipa": "/j/",
+      "guidance": "Keep the airflow moving and avoid inserting a separate vowel before or after the target sound.",
+      "practice_words": [
+        "yes",
+        "use",
+        "year"
+      ],
+      "practice_sentence": "I can say yes, use, and year clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "IY"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "Z",
+      "ipa": "/z/",
+      "guidance": "Keep a narrow airflow channel; for the voiced sound, let the vocal folds vibrate.",
+      "practice_words": [
+        "zero",
+        "easy",
+        "these"
+      ],
+      "practice_sentence": "I can say zero, easy, and these clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "S"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    },
+    {
+      "phoneme": "ZH",
+      "ipa": "/\u0292/",
+      "guidance": "Keep a narrow airflow channel; for the voiced sound, let the vocal folds vibrate.",
+      "practice_words": [
+        "measure",
+        "vision",
+        "usual"
+      ],
+      "practice_sentence": "I can say measure, vision, and usual clearly in a complete sentence.",
+      "contrasting_sounds": [
+        "SH"
+      ],
+      "reference_audio_support": "not bundled; use only an authorized reference recording",
+      "content_status": "original_editorial_practice_content"
+    }
+  ]
+}

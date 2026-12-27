@@ -1,0 +1,863 @@
+{
+  "audit": {
+    "phase": "01",
+    "title": "Complete dataset audit and label verification",
+    "training_started": false,
+    "raw_data_modified": false,
+    "database_modified": false,
+    "private_learner_data_exported": false,
+    "generated_at_utc": "2026-12-26T16:59:49.326644+00:00",
+    "script": "scripts/audit_phase01_dataset_scope.py"
+  },
+  "datasets": {
+    "ielts_writing_task2_essays": {
+      "status": "present",
+      "file": {
+        "status": "present",
+        "path": "C:\\Users\\ENVY\\Downloads\\train-00000-of-00001.parquet",
+        "format": "parquet",
+        "size_bytes": 8278510,
+        "sha256": "634370b1a7c306bf6154f7294fe0d74f4cc9099243175023da806e2e11614128",
+        "source_url": "https://huggingface.co/datasets/chillies/ielts-writing-task2-essays"
+      },
+      "dataset_version": "Hugging Face revision fa42fa7a2b02941e002cfbf5146c3176ba21f413 observed in source documentation; local file is not independently version-tagged",
+      "rows": 8049,
+      "columns": 11,
+      "column_names": [
+        "essay_id",
+        "topic",
+        "question",
+        "essay_text",
+        "gpt_advices",
+        "gpt_positive_highlights",
+        "overall_band",
+        "task_achievement_band",
+        "coherence_cohesion_band",
+        "lexical_resource_band",
+        "grammatical_range_band"
+      ],
+      "dtypes": {
+        "essay_id": "object",
+        "topic": "object",
+        "question": "object",
+        "essay_text": "object",
+        "gpt_advices": "object",
+        "gpt_positive_highlights": "object",
+        "overall_band": "float64",
+        "task_achievement_band": "float64",
+        "coherence_cohesion_band": "float64",
+        "lexical_resource_band": "int64",
+        "grammatical_range_band": "int64"
+      },
+      "missing_values": {
+        "essay_id": 0,
+        "topic": 0,
+        "question": 0,
+        "essay_text": 0,
+        "gpt_advices": 0,
+        "gpt_positive_highlights": 0,
+        "overall_band": 0,
+        "task_achievement_band": 0,
+        "coherence_cohesion_band": 0,
+        "lexical_resource_band": 0,
+        "grammatical_range_band": 0
+      },
+      "unique_counts": {
+        "essay_id": 8049,
+        "topic": 25,
+        "question": 1970,
+        "gpt_advices": 2534,
+        "gpt_positive_highlights": 1516,
+        "overall_band": 19,
+        "task_achievement_band": 13,
+        "coherence_cohesion_band": 11,
+        "lexical_resource_band": 6,
+        "grammatical_range_band": 6
+      },
+      "duplicate_rows": 0,
+      "duplicate_essay_rows": 0,
+      "duplicate_essay_groups": 0,
+      "duplicate_question_rows": 6964,
+      "unique_questions": 1970,
+      "topic_distribution": {
+        "Art": 152,
+        "Business and Companies": 364,
+        "Cities": 316,
+        "Climate Change": 118,
+        "Crime": 62,
+        "Education": 213,
+        "Entertainment": 103,
+        "Environment and Nature": 181,
+        "Family and Children": 234,
+        "Globalization and Consumerism": 199,
+        "Government": 221,
+        "Health": 225,
+        "History": 1212,
+        "Housing": 217,
+        "Internet": 73,
+        "Language": 940,
+        "Media and Advertising": 68,
+        "Psychology": 132,
+        "Science": 1061,
+        "Society": 368,
+        "Sports and Exercise": 99,
+        "Technology": 81,
+        "Transportation": 107,
+        "Travel and Tourism": 54,
+        "Work": 1249
+      },
+      "essay_word_count": {
+        "0.0": 50.0,
+        "0.25": 265.0,
+        "0.5": 291.0,
+        "0.75": 322.0,
+        "1.0": 708.0
+      },
+      "label_columns": {
+        "overall_band": {
+          "dtype": "float64",
+          "missing": 0,
+          "min": 0.0,
+          "max": 9.0,
+          "unique": 19,
+          "zeros": 36,
+          "outside_0_to_9": 0,
+          "not_whole_or_half_band": 0,
+          "distribution": {
+            "0.0": 36,
+            "0.5": 6,
+            "1.0": 36,
+            "1.5": 13,
+            "2.0": 44,
+            "2.5": 66,
+            "3.0": 103,
+            "3.5": 111,
+            "4.0": 381,
+            "4.5": 637,
+            "5.0": 911,
+            "5.5": 811,
+            "6.0": 882,
+            "6.5": 906,
+            "7.0": 1021,
+            "7.5": 956,
+            "8.0": 686,
+            "8.5": 389,
+            "9.0": 54
+          }
+        },
+        "task_achievement_band": {
+          "dtype": "float64",
+          "missing": 0,
+          "min": 1.0,
+          "max": 9.0,
+          "unique": 13,
+          "zeros": 0,
+          "outside_0_to_9": 0,
+          "not_whole_or_half_band": 0,
+          "distribution": {
+            "1.0": 1,
+            "2.0": 2,
+            "4.0": 1488,
+            "4.5": 96,
+            "5.0": 1203,
+            "5.5": 341,
+            "6.0": 1516,
+            "6.5": 273,
+            "7.0": 1196,
+            "7.5": 93,
+            "8.0": 615,
+            "8.5": 13,
+            "9.0": 1212
+          }
+        },
+        "coherence_cohesion_band": {
+          "dtype": "float64",
+          "missing": 0,
+          "min": 1.0,
+          "max": 9.0,
+          "unique": 11,
+          "zeros": 0,
+          "outside_0_to_9": 0,
+          "not_whole_or_half_band": 0,
+          "distribution": {
+            "1.0": 2,
+            "2.0": 1,
+            "4.0": 1686,
+            "5.0": 874,
+            "5.5": 3,
+            "6.0": 2903,
+            "6.5": 11,
+            "7.0": 1733,
+            "7.5": 2,
+            "8.0": 17,
+            "9.0": 817
+          }
+        },
+        "lexical_resource_band": {
+          "dtype": "int64",
+          "missing": 0,
+          "min": 4.0,
+          "max": 9.0,
+          "unique": 6,
+          "zeros": 0,
+          "outside_0_to_9": 0,
+          "not_whole_or_half_band": 0,
+          "distribution": {
+            "4": 2658,
+            "5": 792,
+            "6": 1274,
+            "7": 1125,
+            "8": 1430,
+            "9": 770
+          }
+        },
+        "grammatical_range_band": {
+          "dtype": "int64",
+          "missing": 0,
+          "min": 4.0,
+          "max": 9.0,
+          "unique": 6,
+          "zeros": 0,
+          "outside_0_to_9": 0,
+          "not_whole_or_half_band": 0,
+          "distribution": {
+            "4": 2556,
+            "5": 584,
+            "6": 918,
+            "7": 534,
+            "8": 965,
+            "9": 2492
+          }
+        }
+      },
+      "feedback_columns": [
+        "gpt_advices",
+        "gpt_positive_highlights"
+      ],
+      "feedback_columns_are_input_exclusions": true,
+      "score_text_hits_in_essay_count": 2,
+      "near_duplicate_audit": {
+        "method": "character 5-gram TF-IDF nearest neighbour; exact normalized duplicates excluded from interpretation",
+        "pairs_checked": 8049,
+        "similarity_ge_0_97": 301,
+        "similarity_ge_0_90": 872,
+        "max_nonself_similarity": 0.99959
+      },
+      "author_or_student_identifier_available": false,
+      "label_provenance": {
+        "dataset_card_claim": "The publisher describes the rows as real IELTS Writing Task 2 essays crawled from Writing9 and describes the band fields as scores.",
+        "publisher_statement": "The dataset owner states in the public discussion that band scores were assigned by expert examiners.",
+        "independent_verification": "Not available in the local parquet or an examiner/audit record; Writing9 provenance and examiner identity are not independently verified.",
+        "classification": "publisher-claimed human/expert labels, provenance not independently verified; not official IELTS examination records"
+      },
+      "license": "CC-BY-4.0 as declared by the dataset card; credit Writing9 and the dataset publisher",
+      "intended_task": "research-only essay score regression or ordinal classification after grouped/prompt-disjoint validation",
+      "training_readiness": "CONDITIONALLY READY for research estimates; BLOCKED for a validated official IELTS band predictor until provenance and external validation are independently established"
+    },
+    "speechocean762": {
+      "status": "present",
+      "archive": {
+        "status": "present",
+        "path": "C:\\Users\\ENVY\\Downloads\\speechocean762.tar.gz",
+        "format": "gz",
+        "size_bytes": 520810923,
+        "sha256": "876c34b828c2ebcc35ba2ff1ba5947d50e6b0162fc4a4af91db0942422b3bdd5",
+        "source_url": "https://www.openslr.org/101/",
+        "archive_integrity": "readable",
+        "archive_file_count": 5518
+      },
+      "extracted_tree": {
+        "status": "present",
+        "path": "D:\\IELTS PROJECT\\datasets\\research\\speechocean762\\raw\\speechocean762",
+        "file_count": 5263,
+        "size_bytes": 719457465,
+        "tree_fingerprint_sha256": "38d7ea1d92b7455f68e64f69c899ebab135a982eac5e1fb707f28b09df3f57c6"
+      },
+      "source": "OpenSLR SLR101; five independent human experts; Mandarin L1 non-native English corpus",
+      "license": "CC BY 4.0",
+      "official_label_count": 5000,
+      "scores_detail_count": 5000,
+      "wave_files_count": 5245,
+      "wave_ids_matching_official_metadata": 5000,
+      "additional_unreferenced_wave_count": 245,
+      "metadata_without_wave_count": 0,
+      "scores_without_metadata_count": 0,
+      "speaker_overlap_between_official_partitions": 0,
+      "partitions": {
+        "train": {
+          "utterances": 2500,
+          "speakers": 125,
+          "gender_counts": {
+            "m": 58,
+            "f": 67
+          },
+          "age_min": 6,
+          "age_max": 37,
+          "adult_speakers_age_ge_18": 67,
+          "adult_utterances_age_ge_18": 1340
+        },
+        "test": {
+          "utterances": 2500,
+          "speakers": 125,
+          "gender_counts": {
+            "m": 67,
+            "f": 58
+          },
+          "age_min": 6,
+          "age_max": 43,
+          "adult_speakers_age_ge_18": 61,
+          "adult_utterances_age_ge_18": 1220
+        }
+      },
+      "annotation_levels": [
+        "utterance",
+        "word",
+        "phoneme"
+      ],
+      "annotation_fields": {
+        "utterance": [
+          "accuracy",
+          "completeness",
+          "fluency",
+          "prosodic",
+          "words",
+          "total",
+          "text"
+        ],
+        "word": [
+          "accuracy",
+          "stress",
+          "phones",
+          "total",
+          "text",
+          "phones-accuracy"
+        ],
+        "phoneme": [
+          "reference phone strings in words[].phones",
+          "phone accuracy values in words[].phones-accuracy"
+        ]
+      },
+      "score_ranges": {
+        "accuracy": {
+          "min": 1.0,
+          "max": 10.0
+        },
+        "completeness": {
+          "min": 0.0,
+          "max": 10.0
+        },
+        "fluency": {
+          "min": 0.0,
+          "max": 10.0
+        },
+        "prosodic": {
+          "min": 0.0,
+          "max": 10.0
+        },
+        "total": {
+          "min": 0.0,
+          "max": 10.0
+        }
+      },
+      "word_annotation_count": 31816,
+      "phoneme_annotation_count": 94445,
+      "phoneme_inventory_count": 67,
+      "phoneme_inventory_top_counts": {
+        "AH0": 7987,
+        "T": 7977,
+        "N": 6014,
+        "IH0": 4989,
+        "S": 4230,
+        "D": 3672,
+        "L": 3642,
+        "IY0": 3392,
+        "W": 3148,
+        "DH": 3027,
+        "M": 2979,
+        "K": 2809,
+        "UW0": 2593,
+        "Z": 2529,
+        "R": 2445,
+        "AE0": 2424,
+        "AY0": 2298,
+        "HH": 2174,
+        "B": 1747,
+        "F": 1714,
+        "V": 1617,
+        "EH0": 1588,
+        "P": 1389,
+        "OW0": 1295,
+        "EY0": 1243
+      },
+      "phoneme_score_distribution": {
+        "2.0": 76202,
+        "1.8": 6141,
+        "1.0": 326,
+        "1.4": 861,
+        "1.2": 1501,
+        "1.6": 4872,
+        "0.0": 2287,
+        "0.6": 173,
+        "0.8": 966,
+        "0.4": 1041,
+        "0.2": 75
+      },
+      "detail_expert_rating_lengths": {
+        "accuracy:5": 5000,
+        "completeness:5": 5000,
+        "fluency:5": 5000,
+        "prosodic:5": 5000,
+        "total:5": 5000
+      },
+      "audio_integrity": {
+        "readable_wave_files": 5245,
+        "corrupt_or_unreadable_wave_files": 0,
+        "sample_rates": {
+          "16000": 5245
+        },
+        "channels": {
+          "1": 5245
+        },
+        "total_duration_seconds": 21520.862,
+        "mean_duration_seconds": 4.103,
+        "min_duration_seconds": 1.59,
+        "max_duration_seconds": 20.408
+      },
+      "label_interpretation": "The native sentence, word and phone annotations are supervised research labels from the corpus; MFA boundaries, ASR matches, Whisper confidence, and edit distance remain alignment/transcript evidence only.",
+      "training_readiness": "CONDITIONALLY READY for speaker-disjoint research; BLOCKED for production phoneme correctness or official IELTS pronunciation bands without domain-specific calibration and independent validation"
+    },
+    "oulad": {
+      "status": "present",
+      "archive": {
+        "status": "present",
+        "path": "C:\\Users\\ENVY\\Downloads\\open+university+learning+analytics+dataset.zip",
+        "format": "zip",
+        "size_bytes": 46748244,
+        "sha256": "f2ed1902616c1fe8d2824d872c0b7d2d72be435bf0124d077044fe4be2c6d3e4",
+        "source_url": "https://archive.ics.uci.edu/dataset/349/open+university+learning+analytics+dataset",
+        "archive_integrity": "valid",
+        "archive_file_count": 8
+      },
+      "extracted_tree": {
+        "status": "present",
+        "path": "D:\\IELTS PROJECT\\datasets\\research\\oulad\\raw",
+        "file_count": 8,
+        "size_bytes": 464413754,
+        "tree_fingerprint_sha256": "ae52adb7e5b4c14705bd841eab650a7712a268cb0ab92e6729fbdc02e5f08c6e"
+      },
+      "source": "UCI Machine Learning Repository dataset 349 / Open University Learning Analytics Dataset",
+      "license": "CC BY 4.0",
+      "tables": {
+        "courses.csv": {
+          "rows": 22,
+          "columns": 3,
+          "column_names": [
+            "code_module",
+            "code_presentation",
+            "module_presentation_length"
+          ],
+          "dtypes": {
+            "code_module": "object",
+            "code_presentation": "object",
+            "module_presentation_length": "int64"
+          },
+          "missing_values": {},
+          "duplicate_rows": 0
+        },
+        "assessments.csv": {
+          "rows": 206,
+          "columns": 6,
+          "column_names": [
+            "code_module",
+            "code_presentation",
+            "id_assessment",
+            "assessment_type",
+            "date",
+            "weight"
+          ],
+          "dtypes": {
+            "code_module": "object",
+            "code_presentation": "object",
+            "id_assessment": "int64",
+            "assessment_type": "object",
+            "date": "float64",
+            "weight": "float64"
+          },
+          "missing_values": {
+            "date": 11
+          },
+          "duplicate_rows": 0
+        },
+        "studentInfo.csv": {
+          "rows": 32593,
+          "columns": 12,
+          "column_names": [
+            "code_module",
+            "code_presentation",
+            "id_student",
+            "gender",
+            "region",
+            "highest_education",
+            "imd_band",
+            "age_band",
+            "num_of_prev_attempts",
+            "studied_credits",
+            "disability",
+            "final_result"
+          ],
+          "dtypes": {
+            "code_module": "object",
+            "code_presentation": "object",
+            "id_student": "int64",
+            "gender": "object",
+            "region": "object",
+            "highest_education": "object",
+            "imd_band": "object",
+            "age_band": "object",
+            "num_of_prev_attempts": "int64",
+            "studied_credits": "int64",
+            "disability": "object",
+            "final_result": "object"
+          },
+          "missing_values": {
+            "imd_band": 1111
+          },
+          "duplicate_rows": 0
+        },
+        "studentRegistration.csv": {
+          "rows": 32593,
+          "columns": 5,
+          "column_names": [
+            "code_module",
+            "code_presentation",
+            "id_student",
+            "date_registration",
+            "date_unregistration"
+          ],
+          "dtypes": {
+            "code_module": "object",
+            "code_presentation": "object",
+            "id_student": "int64",
+            "date_registration": "float64",
+            "date_unregistration": "float64"
+          },
+          "missing_values": {
+            "date_registration": 45,
+            "date_unregistration": 22521
+          },
+          "duplicate_rows": 0
+        },
+        "studentAssessment.csv": {
+          "rows": 173912,
+          "columns": 5,
+          "column_names": [
+            "id_assessment",
+            "id_student",
+            "date_submitted",
+            "is_banked",
+            "score"
+          ],
+          "dtypes": {
+            "id_assessment": "int64",
+            "id_student": "int64",
+            "date_submitted": "int64",
+            "is_banked": "int64",
+            "score": "float64"
+          },
+          "missing_values": {
+            "score": 173
+          },
+          "duplicate_rows": 0
+        },
+        "vle.csv": {
+          "rows": 6364,
+          "columns": 6,
+          "column_names": [
+            "id_site",
+            "code_module",
+            "code_presentation",
+            "activity_type",
+            "week_from",
+            "week_to"
+          ],
+          "dtypes": {
+            "id_site": "int64",
+            "code_module": "object",
+            "code_presentation": "object",
+            "activity_type": "object",
+            "week_from": "float64",
+            "week_to": "float64"
+          },
+          "missing_values": {
+            "week_from": 5243,
+            "week_to": 5243
+          },
+          "duplicate_rows": 0
+        }
+      },
+      "studentVle_streamed": {
+        "rows": 10655280,
+        "columns": [
+          "code_module",
+          "code_presentation",
+          "id_student",
+          "id_site",
+          "date",
+          "sum_click"
+        ],
+        "duplicate_rows_within_chunks": 787162,
+        "missing_values_not_materialized": true
+      },
+      "prior_research_crosscheck": {
+        "studentVle_exact_duplicate_rows": 787170,
+        "studentVle_exact_duplicate_rows_within_chunks": 787168,
+        "join_checks": {
+          "studentInfo_primary_key_duplicates": 0,
+          "assessment_id_duplicates": 0,
+          "assessment_definitions_without_submissions": 18,
+          "studentAssessment_rows_with_unknown_assessment_id": 0,
+          "course_presentation_duplicates": 0,
+          "studentAssessment_rows_without_studentInfo_key": 0,
+          "studentRegistration_keys_without_studentInfo_key": 0,
+          "studentVle_keys_without_studentInfo_key": 0,
+          "assessment_to_studentInfo_key_match_rate": 1.0,
+          "studentVle_to_studentInfo_key_match_rate": 1.0
+        }
+      },
+      "final_result_distribution": {
+        "Pass": 12361,
+        "Withdrawn": 10156,
+        "Fail": 7052,
+        "Distinction": 3024
+      },
+      "candidate_day30_artifact": {
+        "path": "D:\\IELTS PROJECT\\datasets\\research\\oulad\\reports\\oulad_classification_day30.csv",
+        "json_metadata": {
+          "target": "final_result",
+          "problem": "multiclass classification",
+          "cutoff_day": 30,
+          "excluded_predictive_columns": [
+            "id_student",
+            "disability",
+            "date_unregistration",
+            "final_result-derived fields",
+            "post-cutoff interactions",
+            "future assessment scores"
+          ],
+          "student_group_column": "student_group",
+          "feature_groups": {
+            "academic_background": [
+              "gender",
+              "region",
+              "highest_education",
+              "imd_band",
+              "age_band",
+              "num_of_prev_attempts",
+              "studied_credits"
+            ],
+            "course": [
+              "code_module",
+              "code_presentation",
+              "course_length_days"
+            ],
+            "registration": [
+              "registration_day"
+            ],
+            "early_assessment": [
+              "early_assessment_count",
+              "early_assessment_mean_score",
+              "early_assessment_max_score",
+              "early_assessment_score_count"
+            ],
+            "early_engagement": [
+              "early_vle_clicks",
+              "early_vle_active_days",
+              "early_vle_distinct_sites"
+            ]
+          },
+          "rows": 32593,
+          "columns": [
+            "code_module",
+            "code_presentation",
+            "gender",
+            "region",
+            "highest_education",
+            "imd_band",
+            "age_band",
+            "num_of_prev_attempts",
+            "studied_credits",
+            "final_result",
+            "course_length_days",
+            "registration_day",
+            "early_assessment_count",
+            "early_assessment_mean_score",
+            "early_assessment_max_score",
+            "early_assessment_score_count",
+            "early_vle_clicks",
+            "early_vle_active_days",
+            "early_vle_distinct_sites",
+            "student_group"
+          ],
+          "missing_values": {
+            "imd_band": 1111,
+            "registration_day": 45,
+            "early_assessment_mean_score": 11963,
+            "early_assessment_max_score": 11963
+          }
+        },
+        "current_artifact_uses_cutoff_operator": "<= 30"
+      },
+      "fixed_cutoff_audit": {
+        "recommended_definition": "presentation-relative event date < 30 for a prediction made immediately before day 30",
+        "source_date_semantics": "relative days from presentation start; not calendar dates",
+        "score_availability_limitation": "studentAssessment has submission dates but no authoritative learner-visible mark-availability timestamp",
+        "conservative_feature_recommendation": "Use activity-only features as the primary sensitivity analysis; treat assessment scores as eligible only with an explicitly documented submission-time proxy"
+      },
+      "restricted_feature_audit": {
+        "excluded_by_approved_scope": [
+          "gender",
+          "age_band",
+          "disability",
+          "region",
+          "highest_education",
+          "imd_band",
+          "student identity"
+        ],
+        "existing_day30_candidate_includes": {
+          "academic_background": [
+            "gender",
+            "region",
+            "highest_education",
+            "imd_band",
+            "age_band",
+            "num_of_prev_attempts",
+            "studied_credits"
+          ],
+          "course": [
+            "code_module",
+            "code_presentation",
+            "course_length_days"
+          ],
+          "registration": [
+            "registration_day"
+          ],
+          "early_assessment": [
+            "early_assessment_count",
+            "early_assessment_mean_score",
+            "early_assessment_max_score",
+            "early_assessment_score_count"
+          ],
+          "early_engagement": [
+            "early_vle_clicks",
+            "early_vle_active_days",
+            "early_vle_distinct_sites"
+          ]
+        },
+        "status": "existing candidate is not compliant with the narrowed restricted-feature scope and must not be reused unchanged"
+      },
+      "research_models_present": [
+        "decision_tree_classifier_day30_research.joblib",
+        "logistic_regression_day30_research.joblib",
+        "random_forest_classifier_day30_research.joblib"
+      ],
+      "target_interpretation": "OULAD final_result is an educational-course outcome, not an IELTS outcome or band score",
+      "training_readiness": "CONDITIONALLY READY for a new restricted-feature, cutoff-reviewed research experiment; BLOCKED for direct production early-warning integration pending prospective/domain validation"
+    },
+    "l2_arctic": {
+      "status": "not located",
+      "paths": [],
+      "source_url": "https://psi.engr.tamu.edu/L2-Arctic-corpus/",
+      "license": "CC BY-NC 4.0 according to the official project page; access requires an application/email download workflow",
+      "training_readiness": "OPTIONAL / NOT VERIFIED because the archive is not present locally",
+      "note": "The official page describes 24 speakers, forced-aligned word/phone transcriptions, and manually annotated substitution/deletion/addition errors on a subset; these are not numerical pronunciation scores."
+    },
+    "other_known_writing_dataset_mazlumi": {
+      "status": "not located",
+      "path_search_scope": [
+        "D:\\IELTS PROJECT\\datasets",
+        "D:\\IELTS PROJECT\\storage",
+        "D:\\IELTS DATASETS",
+        "C:\\Users\\ENVY\\Downloads"
+      ]
+    }
+  },
+  "learner_data": {
+    "database_schema_files_inspected": [
+      "backend\\app\\models\\__init__.py",
+      "backend\\app\\models\\ai_tutor.py",
+      "backend\\app\\models\\cloud_ai_usage.py",
+      "backend\\app\\models\\diagnostic.py",
+      "backend\\app\\models\\grammar.py",
+      "backend\\app\\models\\learning_activity_event.py",
+      "backend\\app\\models\\library.py",
+      "backend\\app\\models\\practice_session.py",
+      "backend\\app\\models\\student_preferences.py",
+      "backend\\app\\models\\user.py",
+      "backend\\app\\models\\vocabulary.py"
+    ],
+    "privacy_boundary": "No student rows, essays, recordings, credentials, or identifiable records are included in this manifest.",
+    "future_validation": "Existing learner records may support domain validation only after consent, timestamp, target-label, independent-learner, and outcome sufficiency review."
+  },
+  "readiness_matrix": [
+    {
+      "feature": "Writing score prediction",
+      "dataset": "chillies/ielts-writing-task2-essays",
+      "verified_target": "overall_band plus four criterion fields are present",
+      "label_source": "publisher-claimed human/expert; not independently verified",
+      "data_quality": "8,049 rows; duplicate and out-of-range/zero labels require documented filtering",
+      "leakage_status": "feedback columns must be excluded; prompt/essay grouping required; author IDs unavailable",
+      "training_readiness": "CONDITIONALLY READY",
+      "remaining_blocker": "No independent examiner provenance or official IELTS validation"
+    },
+    {
+      "feature": "Early-warning prediction",
+      "dataset": "OULAD",
+      "verified_target": "final_result: Pass/Fail/Distinction/Withdrawn",
+      "label_source": "course outcome in OULAD",
+      "data_quality": "raw tables and joins present; duplicate VLE rows documented",
+      "leakage_status": "existing candidate uses <=30 and excluded demographics; strict narrowed scope needs a new restricted candidate",
+      "training_readiness": "CONDITIONALLY READY",
+      "remaining_blocker": "fixed pre-day-30 operator, score availability, restricted features, and domain validation"
+    },
+    {
+      "feature": "Phoneme-level assessment",
+      "dataset": "SpeechOcean762",
+      "verified_target": "phone-level accuracy annotations are present",
+      "label_source": "five-expert corpus annotations",
+      "data_quality": "5,000 official labeled utterances; 5,245 WAV files including 245 unreferenced files",
+      "leakage_status": "official train/test speaker overlap is zero",
+      "training_readiness": "CONDITIONALLY READY",
+      "remaining_blocker": "Mandarin-L1 domain shift, calibration, and independent pronunciation correctness validation"
+    },
+    {
+      "feature": "Weakest-phoneme practice",
+      "dataset": "SpeechOcean762 plus future learner evidence",
+      "verified_target": "validated phone evidence only; no learner score yet",
+      "label_source": "corpus expert annotations / future consented learner assessments",
+      "data_quality": "phoneme observations and scores exist in corpus; sparse/unobserved learner phones must remain unknown",
+      "leakage_status": "rank only observed phones with speaker-disjoint calibrated evidence",
+      "training_readiness": "BLOCKED",
+      "remaining_blocker": "no validated learner-domain phoneme model or calibrated uncertainty"
+    },
+    {
+      "feature": "Pronunciation score range",
+      "dataset": "SpeechOcean762 research labels",
+      "verified_target": "native 0-10 sentence/word/phone-related research scores",
+      "label_source": "five human experts",
+      "data_quality": "score ranges verified; completeness and some secondary targets are weak in existing research",
+      "leakage_status": "speaker-disjoint holdout exists",
+      "training_readiness": "BLOCKED",
+      "remaining_blocker": "conformal/residual interval calibration on independent target-domain data; no IELTS-band conversion"
+    },
+    {
+      "feature": "L2-ARCTIC supplementary validation",
+      "dataset": "L2-ARCTIC v5.0",
+      "verified_target": "manual error tags where available, not numerical scores",
+      "label_source": "manual annotation described by official project",
+      "data_quality": "not located locally; access is restricted/application-based",
+      "leakage_status": "not audited",
+      "training_readiness": "OPTIONAL / NOT VERIFIED",
+      "remaining_blocker": "authorized acquisition and compatibility audit"
+    }
+  ]
+}

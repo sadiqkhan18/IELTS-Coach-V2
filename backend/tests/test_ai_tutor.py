@@ -1,0 +1,78 @@
+"""Unit coverage for bounded AI Tutor behavior."""
+
+from types import SimpleNamespace
+
+from app.services.tutor_service import TOOL_REGISTRY, TutorService, _conversation_corrections, _select_tools, generate_quiz, serialize_message
+
+
+def test_tutor_tool_selection_is_bounded_and_context_oriented() -> None:
+    tools = _select_tools("Review my grammar mistakes and study plan")
+
+    assert len(tools) <= 4
+    assert "get_recurring_mistakes" in tools
+    assert "get_study_plan" in tools
+    assert all("user_id" not in tool for tool in tools)
+
+
+def test_allowlisted_tool_registry_contains_requested_read_and_proposal_tools() -> None:
+    required = {
+        "get_student_profile", "get_student_progress", "get_recent_assessments",
+        "get_recurring_mistakes", "get_vocabulary_list", "get_grammar_weaknesses",
+        "retrieve_ielts_knowledge", "generate_grammar_quiz", "generate_vocabulary_quiz",
+        "recommend_speaking_activity", "recommend_reading_activity",
+        "recommend_listening_activity", "recommend_writing_activity",
+        "get_study_plan", "propose_study_plan_update", "propose_activity_assignment",
+        "propose_vocabulary_save",
+    }
+
+    assert required.issubset(TOOL_REGISTRY)
+
+
+def test_generated_quiz_does_not_expose_answer_key_to_student() -> None:
+    quiz = generate_quiz("grammar")
+
+    assert len(quiz["questions"]) == 3
+    assert "answer" not in quiz["questions"][0]
+    assert quiz["answer_key"]["q1"]
+
+
+def test_fallback_acknowledges_missing_stored_mistakes() -> None:
+    response = TutorService._fallback("Explain my grammar mistakes", {"get_recurring_mistakes": []}, [])
+
+    assert "do not have a stored grammar mistake" in response
+    assert "invent" in response
+
+
+def test_serialized_quiz_removes_private_answer_material() -> None:
+    message = SimpleNamespace(
+        id=4,
+        role="assistant",
+        content="Quiz",
+        tool_names=["generate_grammar_quiz"],
+        sources=[],
+        actions=[],
+        quiz={"title": "Grammar", "questions": [], "answer_key": {"q1": "a"}, "explanations": {"q1": "because"}},
+        created_at=SimpleNamespace(isoformat=lambda: "2026-01-01T00:00:00+00:00"),
+    )
+
+    serialized = serialize_message(message)
+
+    assert serialized.quiz == {"title": "Grammar", "questions": []}
+
+
+def test_greeting_uses_lightweight_natural_conversation_path() -> None:
+    result = TutorService().reply(None, SimpleNamespace(full_name="Sadiq Khan"), "Hi", True, False)
+
+    assert result["content"] == "Hi, Sadiq! How are you today?"
+    assert result["tool_names"] == []
+    assert result["source"] == "lightweight_conversation"
+
+
+def test_supported_conversation_correction_has_valid_source_span_and_urdu() -> None:
+    corrections = _conversation_corrections("How is you today?")
+
+    assert len(corrections) == 1
+    correction = corrections[0]
+    assert "are" in correction["suggestion"].lower()
+    assert "اس" in correction["explanation_urdu"]
+    assert "How is you today?"[correction["start"] : correction["end"]] == correction["original"]

@@ -1,0 +1,177 @@
+{
+  "phase": "03",
+  "dataset": "SpeechOcean762",
+  "target": {
+    "column": "native_phone_accuracy",
+    "scale": "SpeechOcean762 phone accuracy; native 0.0-2.0 scale",
+    "not_ielts_band": true
+  },
+  "candidate_observations": 55096,
+  "split": {
+    "seed": 42,
+    "official_test_is_holdout": true,
+    "student_or_speaker_overlap_count": 0,
+    "partitions": {
+      "train": {
+        "observations": 16412,
+        "utterances": 924,
+        "speakers": 75
+      },
+      "validation": {
+        "observations": 5536,
+        "utterances": 308,
+        "speakers": 25
+      },
+      "calibration": {
+        "observations": 5316,
+        "utterances": 290,
+        "speakers": 25
+      },
+      "holdout": {
+        "observations": 27832,
+        "utterances": 1511,
+        "speakers": 125
+      }
+    }
+  },
+  "model_selection": {
+    "metric": "validation RMSE",
+    "holdout_used_for_selection": false,
+    "selected_model": "ridge_frozen_wav2vec2"
+  },
+  "candidate_results": {
+    "dummy_regressor": {
+      "validation": {
+        "mae": 0.20503761786455413,
+        "rmse": 0.34581065446319387,
+        "r_squared": -0.012813497912875338,
+        "pearson": null,
+        "spearman": null
+      },
+      "configuration": {
+        "strategy": "mean",
+        "fit_partition": "train"
+      }
+    },
+    "reference_phoneme_mean": {
+      "validation": {
+        "mae": 0.1967141873569111,
+        "rmse": 0.3428841880590837,
+        "r_squared": 0.00425609305660124,
+        "pearson": 0.138118595170859,
+        "spearman": 0.2017354964029032
+      },
+      "configuration": {
+        "phone_key": "phone_base",
+        "unseen_phone_fallback": "training_global_mean"
+      }
+    },
+    "ridge_acoustic": {
+      "validation": {
+        "mae": 0.20330528430856035,
+        "rmse": 0.3413424017896038,
+        "r_squared": 0.013190729019189273,
+        "pearson": 0.18797780079588086,
+        "spearman": -0.02224811697235409
+      },
+      "configuration": {
+        "alpha_grid": [
+          0.1,
+          1.0,
+          10.0,
+          100.0
+        ],
+        "selected_alpha": 100.0,
+        "feature_schema": "14 aligned phoneme acoustic summaries"
+      }
+    },
+    "random_forest_acoustic": {
+      "validation": {
+        "mae": 0.20140843698752886,
+        "rmse": 0.3504330099927068,
+        "r_squared": -0.040070453315502075,
+        "pearson": 0.187020416823866,
+        "spearman": -0.028212254023603077
+      },
+      "configuration": {
+        "n_estimators": 120,
+        "max_depth": 14,
+        "min_samples_leaf": 2,
+        "n_jobs": 1,
+        "feature_schema": "14 aligned phoneme acoustic summaries"
+      }
+    },
+    "ridge_frozen_wav2vec2": {
+      "validation": {
+        "mae": 0.18101774295630482,
+        "rmse": 0.33532187571473077,
+        "r_squared": 0.04769401298416942,
+        "pearson": 0.2731731230166545,
+        "spearman": 0.06483128299585043
+      },
+      "configuration": {
+        "alpha_grid": [
+          0.1,
+          1.0,
+          10.0,
+          100.0
+        ],
+        "selected_alpha": 100.0,
+        "feature_schema": "769 cached pooled frozen-Wav2Vec2 features; no backbone fine-tuning"
+      }
+    }
+  },
+  "selected_configuration": {
+    "alpha_grid": [
+      0.1,
+      1.0,
+      10.0,
+      100.0
+    ],
+    "selected_alpha": 100.0,
+    "feature_schema": "769 cached pooled frozen-Wav2Vec2 features; no backbone fine-tuning"
+  },
+  "selected_validation_metrics": {
+    "mae": 0.18101774295630482,
+    "rmse": 0.33532187571473077,
+    "r_squared": 0.04769401298416942,
+    "pearson": 0.2731731230166545,
+    "spearman": 0.06483128299585043
+  },
+  "selected_calibration_metrics": {
+    "mae": 0.21272380480737593,
+    "rmse": 0.37420744905040276,
+    "r_squared": -0.051674455544333364,
+    "pearson": 0.18578852042162708,
+    "spearman": -0.007789868935683574
+  },
+  "selected_holdout_metrics": {
+    "mae": 0.18947410016960714,
+    "rmse": 0.3501286935209797,
+    "r_squared": 0.026714645299330653,
+    "pearson": 0.2275806046062266,
+    "spearman": 0.019829452137076167
+  },
+  "calibration_artifact": "calibration_predictions.csv",
+  "weakest_phoneme_artifact": "weakest_phoneme_holdout.json",
+  "per_phoneme_artifact": "per_phoneme_error.csv",
+  "model_artifact": "models\\selected_model.joblib",
+  "model_sha256": "39615dfdec413bbab595d4966c77d36c78bbbfa1b2e89c4b8614fd7416856700",
+  "training_seconds": 30.091,
+  "dependency_versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scikit_learn": "1.7.2",
+    "joblib": "1.5.3"
+  },
+  "production_activation": false,
+  "research_only": true,
+  "limitations": [
+    "The target is SpeechOcean762 native phone accuracy on a Mandarin-background corpus, not an IELTS band.",
+    "MFA boundaries are timing evidence only and do not prove phoneme correctness.",
+    "Strict count matching and the prior cache contract reduce the candidate to 3,033 utterances and 55,096 phone observations.",
+    "The holdout is the official SpeechOcean762 test split but has prior project-level research artifacts; it is disclosed rather than called untouched.",
+    "Phase 04 must calibrate score ranges and weak-evidence thresholds; this phase emits no arbitrary interval or confidence percentage.",
+    "The Mandarin-background dataset does not validate Pakistani-English learner performance."
+  ]
+}

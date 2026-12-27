@@ -1,0 +1,228 @@
+@import "tailwindcss";
+
+:root {
+  font-size: 15px;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --shell-background: #faf9f6;
+  --shell-surface: #ffffff;
+  --shell-control: #f8f6ef;
+  --shell-hover: #f0f4ef;
+  --shell-line: #e6e3da;
+  --shell-ink: #14211c;
+  --shell-muted: #5e6b65;
+  --shell-active: #eaf3ee;
+  --shell-action: #14664a;
+  --shell-action-ink: #ffffff;
+  --shell-ai: #14664a;
+  --shell-gold: #8a6a24;
+  --shell-recommendation: #123d2e;
+  --shell-recommendation-action: #e4c77d;
+  --shell-success: #14664a;
+  --shell-warning: #8a6a24;
+  --scenic-sky: #f8eedb;
+  --scenic-sun-fill: #efd39a;
+  --scenic-ridge-back: #c6d9d0;
+  --scenic-ridge-mid: #9ab8aa;
+  --scenic-ridge-front: #d9e5dd;
+  color: var(--shell-ink);
+  background: var(--shell-background);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+.app-shell[data-theme='dim'] {
+  --shell-background: #13211c;
+  --shell-surface: #1b3028;
+  --shell-control: #223b31;
+  --shell-hover: #29483b;
+  --shell-line: #3c5a4d;
+  --shell-ink: #f2f4ed;
+  --shell-muted: #b7c8be;
+  --shell-active: #285442;
+  --shell-action: #7ed0a6;
+  --shell-action-ink: #10251b;
+  --shell-ai: #7ed0a6;
+  --shell-gold: #e4c77d;
+  --shell-recommendation: #0d2d22;
+  --shell-recommendation-action: #e4c77d;
+  --shell-success: #7ed0a6;
+  --shell-warning: #e4c77d;
+  --scenic-sky: #1a2c27;
+  --scenic-sun-fill: #8e7650;
+  --scenic-ridge-back: #29483d;
+  --scenic-ridge-mid: #315d4d;
+  --scenic-ridge-front: #203d32;
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--shell-background);
+}
+
+h1, h2, h3 {
+  font-family: Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.025em;
+}
+
+h1 { font-size: clamp(1.75rem, 2.5vw, 2.125rem) !important; line-height: 1.12 !important; }
+h2 { font-size: clamp(1.25rem, 1.8vw, 1.5rem) !important; line-height: 1.18 !important; }
+h3 { font-size: clamp(1rem, 1.35vw, 1.125rem) !important; line-height: 1.25 !important; }
+
+/* Compact native sizing for the legacy specialist shells. These rules replace
+   oversized spacing utilities; they never alter browser zoom or scale content. */
+.app-shell main[class*="px-5"] { padding-left: 1.5rem !important; padding-right: 1.5rem !important; }
+.app-shell main[class*="py-10"] { padding-top: 1.5rem !important; padding-bottom: 1.5rem !important; }
+.app-shell main[class*="py-8"] { padding-top: 1.5rem !important; padding-bottom: 1.5rem !important; }
+.app-shell [class*="min-h-[28rem]"] { min-height: 20rem !important; }
+.app-shell [class*="min-h-[26rem]"] { min-height: 19rem !important; }
+.app-shell [class*="p-9"] { padding: 1.5rem !important; }
+.app-shell [class*="p-7"] { padding: 1.25rem !important; }
+.app-shell [class*="rounded-3xl"] { border-radius: 1rem !important; }
+
+.app-shell [class*="bg-[var(--shell-ink)]"] { background-color: var(--shell-ink) !important; }
+.app-shell [class*="bg-[var(--shell-recommendation)]"] { background-color: var(--shell-recommendation) !important; }
+.app-shell [class*="bg-teal-400"] { background-color: var(--shell-recommendation-action) !important; color: var(--shell-ink) !important; }
+.app-shell [class*="bg-teal-500"], .app-shell [class*="bg-teal-600"] { background-color: var(--shell-action) !important; }
+.app-shell [class*="text-teal-300"] { color: color-mix(in srgb, var(--shell-recommendation-action) 82%, white) !important; }
+
+
+.scenic-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.scenic-backdrop svg { width: 100%; height: 100%; }
+.scenic-backdrop path { transform-box: fill-box; transform-origin: center; animation: scenic-drift 22s ease-in-out infinite alternate; }
+.scenic-backdrop path:nth-of-type(2) { animation-delay: -7s; }
+.scenic-backdrop path:nth-of-type(3) { animation-delay: -13s; }
+.focus-mode .scenic-backdrop { opacity: 0.18; }
+
+@keyframes scenic-drift { from { transform: translateX(-0.5%); } to { transform: translateX(0.5%); } }
+
+.motion-enter { animation: shell-enter 420ms ease both; }
+.motion-stagger > * { animation: shell-enter 420ms ease both; }
+.motion-stagger > *:nth-child(2) { animation-delay: 50ms; }
+.motion-stagger > *:nth-child(3) { animation-delay: 100ms; }
+.motion-stagger > *:nth-child(4) { animation-delay: 150ms; }
+.motion-lift { transition: transform 180ms ease, box-shadow 180ms ease; }
+.motion-lift:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgb(20 33 28 / 8%); }
+@keyframes shell-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (hover: none) {
+  .motion-lift:hover { transform: none; box-shadow: none; }
+}
+
+::selection {
+  background: color-mix(in srgb, var(--shell-action) 28%, transparent);
+}
+
+.reading-copy {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.08rem;
+  line-height: 1.9;
+  letter-spacing: 0.005em;
+}
+
+.content-measure {
+  max-width: 72ch;
+}
+
+.status-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-shell button:active:not(:disabled),
+.app-shell a:active {
+  transform: scale(0.98);
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--shell-action) 55%, white);
+  outline-offset: 2px;
+}
+
+.pdf-text-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  line-height: 1;
+  user-select: text;
+  color: transparent;
+}
+
+.pdf-text-layer span {
+  position: absolute;
+  display: block;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0 0;
+}
+
+.pdf-text-layer span::selection {
+  background: color-mix(in srgb, var(--shell-action) 35%, transparent);
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  z-index: 60;
+  transform: translateY(-180%);
+  border-radius: 0.5rem;
+  background: var(--shell-ink);
+  color: white;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  transition: transform 160ms ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+@media (max-width: 640px) {
+  :root { font-size: 15px; }
+  .app-shell main {
+    padding-left: 1rem;
+    padding-right: 1rem;
+    padding-top: 1.5rem;
+  }
+}

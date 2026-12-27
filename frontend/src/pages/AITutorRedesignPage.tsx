@@ -1,0 +1,165 @@
+import { useEffect, useRef, useState } from 'react'
+
+import { useSearchParams } from 'react-router-dom'
+
+import { EmptyState, PageFrame, PageHeader, Panel, PrimaryButton, SecondaryButton, StatusMessage } from '../components/PagePrimitives'
+import { answerTutorQuiz, confirmTutorAction, createTutorConversation, createTutorQuiz, deleteTutorConversation, getTutorConversation, getTutorConversations, getTutorDailySummary, getTutorWeeklySummary, sendTutorMessage, synthesizeTutorSpeech, transcribeAudio } from '../services/api'
+import { fileFromRecording } from '../services/audio'
+import type { TutorConversation, TutorLearningSummary, TutorMessage, TutorQuizAnswerResult } from '../types/api'
+
+function CorrectionCard({ correction }: { correction: NonNullable<TutorMessage['corrections']>[number] }) {
+  return <article className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-bold uppercase tracking-[0.12em] text-amber-800">{correction.category.replace('_', ' ')}</p><span className="text-xs text-amber-800">{correction.confidence} confidence</span></div><p className="mt-3 text-sm font-semibold">{correction.original} → {correction.suggestion}</p><p className="mt-2 text-sm leading-6">{correction.explanation}</p><details className="mt-2 text-xs"><summary className="cursor-pointer font-bold">Explain in Urdu</summary><p className="mt-2 leading-5">{correction.explanation_urdu}</p></details><p className="mt-3 text-xs text-amber-800">Text evidence: characters {correction.start}–{correction.end}. Review before accepting.</p></article>
+}
+
+function MessageCard({ message, quizAnswers, quizResult, onQuizAnswer, onSubmitQuiz, onConfirmAction, onSpeak }: { message: TutorMessage; quizAnswers: Record<string, string>; quizResult: TutorQuizAnswerResult | null; onQuizAnswer: (questionId: string, answer: string) => void; onSubmitQuiz: (messageId: number) => void; onConfirmAction: (action: string, value?: number) => void; onSpeak?: (content: string) => void }) {
+  const speak = (content: string) => onSpeak ? onSpeak(content) : ('speechSynthesis' in window ? window.speechSynthesis.speak(new SpeechSynthesisUtterance(content)) : undefined)
+  return <article className={`rounded-2xl border p-4 sm:p-5 ${message.role === 'user' ? 'ml-auto max-w-2xl border-[var(--shell-ink)] bg-[var(--shell-ink)] text-white' : 'max-w-3xl border-[var(--shell-line)] bg-[var(--shell-surface)] text-[var(--shell-ink)]'}`}>
+    <div className="flex items-center justify-between gap-3"><p className={`text-[11px] font-bold uppercase tracking-[0.12em] ${message.role === 'user' ? 'text-teal-200' : 'text-[var(--shell-action)]'}`}>{message.role === 'user' ? 'You' : 'AI tutor'}</p><time className={`text-[11px] ${message.role === 'user' ? 'text-slate-400' : 'text-[var(--shell-muted)]'}`} dateTime={message.created_at}>{new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>
+    <p className="mt-3 whitespace-pre-wrap text-sm leading-7">{message.content}</p>
+    {message.role === 'assistant' && <div className="mt-4 flex flex-wrap gap-3"><button type="button" onClick={() => void navigator.clipboard?.writeText(message.content)} className="text-xs font-bold text-[var(--shell-action)] underline">Copy</button><button type="button" onClick={() => speak(message.content)} className="text-xs font-bold text-[var(--shell-action)] underline">Speak reply</button></div>}
+    {message.role === 'assistant' && (message.corrections ?? []).map((correction) => <CorrectionCard key={correction.issue_id} correction={correction} />)}
+    {message.actions.length > 0 && <div className="mt-4 space-y-2"><p className="text-xs font-bold uppercase tracking-[0.1em] text-[var(--shell-action)]">Confirmation required</p>{message.actions.map((action) => <PrimaryButton key={action.action} type="button" className="mr-2 min-h-10 bg-teal-600 text-white" onClick={() => onConfirmAction(action.action, action.value)}>Confirm: {action.label}</PrimaryButton>)}</div>}
+    {message.quiz && <div className="mt-5 rounded-xl border border-[var(--shell-line)] bg-[var(--shell-control)] p-4"><h3 className="font-bold text-[var(--shell-ink)]">{message.quiz.title}</h3><p className="mt-1 text-xs text-[var(--shell-muted)]">{message.quiz.topic} · choose one answer per question</p><div className="mt-4 space-y-4">{message.quiz.questions.map((question) => <fieldset key={question.id}><legend className="text-sm font-bold text-[var(--shell-ink)]">{question.prompt}</legend><div className="mt-2 space-y-2">{question.options.map((option) => <label key={option} className="flex cursor-pointer items-center gap-2 text-sm text-[var(--shell-muted)]"><input type="radio" name={`${message.id}-${question.id}`} checked={quizAnswers[question.id] === option} onChange={() => onQuizAnswer(question.id, option)} />{option}</label>)}</div></fieldset>)}</div><PrimaryButton type="button" className="mt-5" onClick={() => onSubmitQuiz(message.id)}>Check answers</PrimaryButton>{quizResult && <p className="mt-3 rounded-lg bg-teal-50 px-3 py-2 text-sm font-bold text-teal-800">Score: {quizResult.score}/{quizResult.total}. Review the explanations returned by the tutor.</p>}</div>}
+  </article>
+}
+
+export function AITutorRedesignPage() {
+  const [searchParams] = useSearchParams()
+  const [conversations, setConversations] = useState<TutorConversation[]>([])
+  const [conversationId, setConversationId] = useState<number | null>(null)
+  const [messages, setMessages] = useState<TutorMessage[]>([])
+  const [input, setInput] = useState('')
+  const [personalization, setPersonalization] = useState(true)
+  const [isBusy, setIsBusy] = useState(false)
+  const [isRecording, setIsRecording] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, string>>({})
+  const [quizResult, setQuizResult] = useState<TutorQuizAnswerResult | null>(null)
+  const [correctionPreference, setCorrectionPreference] = useState<'immediate' | 'gentle' | 'end_of_session' | 'conversation_only'>(() => (localStorage.getItem('ielts_coach_tutor_correction_preference') as 'immediate' | 'gentle' | 'end_of_session' | 'conversation_only') || 'gentle')
+  const [voiceEnabled, setVoiceEnabled] = useState(() => localStorage.getItem('ielts_coach_tutor_voice') !== 'off')
+  const [isSpeaking, setIsSpeaking] = useState(false)
+  const [dailySummary, setDailySummary] = useState<TutorLearningSummary | null>(null)
+  const [weeklySummary, setWeeklySummary] = useState<TutorLearningSummary | null>(null)
+  const [activeMode, setActiveMode] = useState('Free English Conversation')
+  const recorder = useRef<MediaRecorder | null>(null)
+  const chunks = useRef<Blob[]>([])
+  const audio = useRef<HTMLAudioElement | null>(null)
+  const audioUrl = useRef<string | null>(null)
+
+  useEffect(() => {
+    const prompt = searchParams.get('prompt')
+    if (prompt) setInput(prompt)
+  }, [searchParams])
+
+  async function loadConversation(id: number) {
+    try {
+      const conversation = await getTutorConversation(id)
+      setConversationId(id); setMessages(conversation.messages); setPersonalization(conversation.personalization_enabled); setError(''); setNotice('')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to load this tutor conversation')
+    }
+  }
+
+  async function newConversation() {
+    setIsBusy(true); setError('')
+    try { const conversation = await createTutorConversation({ personalization_enabled: personalization }); setConversations((current) => [conversation, ...current]); await loadConversation(conversation.id) } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to start a tutor conversation') } finally { setIsBusy(false) }
+  }
+
+  useEffect(() => {
+    getTutorConversations().then(async (items) => { setConversations(items); if (items[0]) await loadConversation(items[0].id); else await newConversation() }).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'Unable to load tutor conversations')).finally(() => setIsLoading(false))
+    void getTutorDailySummary().then(setDailySummary).catch(() => setDailySummary(null))
+    void getTutorWeeklySummary().then(setWeeklySummary).catch(() => setWeeklySummary(null))
+    return () => { if (recorder.current?.state === 'recording') recorder.current.stop(); audio.current?.pause(); if (audioUrl.current) URL.revokeObjectURL(audioUrl.current) }
+  }, [])
+
+  async function speakReply(content: string) {
+    if (!voiceEnabled) return
+    audio.current?.pause()
+    if (audioUrl.current) URL.revokeObjectURL(audioUrl.current)
+    try {
+      setIsSpeaking(true)
+      const blob = await synthesizeTutorSpeech(content)
+      audioUrl.current = URL.createObjectURL(blob)
+      const nextAudio = new Audio(audioUrl.current)
+      audio.current = nextAudio
+      nextAudio.onended = () => setIsSpeaking(false)
+      nextAudio.onerror = () => { setIsSpeaking(false); if ('speechSynthesis' in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(content)) }
+      await nextAudio.play()
+    } catch {
+      setIsSpeaking(false)
+      if ('speechSynthesis' in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(content))
+    }
+  }
+
+  function stopSpeaking() { audio.current?.pause(); audio.current = null; if ('speechSynthesis' in window) window.speechSynthesis.cancel(); setIsSpeaking(false) }
+
+  async function sendContent(content: string) {
+    if (!content || !conversationId || isBusy) return
+    setIsBusy(true); setError(''); setNotice(''); setInput(''); setQuizResult(null)
+    const optimistic: TutorMessage = { id: Date.now(), role: 'user', content, tool_names: [], sources: [], actions: [], quiz: null, corrections: [], mode: activeMode, provider: 'browser', uncertainty: null, created_at: new Date().toISOString() }
+    setMessages((current) => [...current, optimistic])
+    try { const response = await sendTutorMessage(conversationId, content, personalization, correctionPreference); setMessages((current) => [...current, response]); void speakReply(response.content) } catch (cause) { setMessages((current) => current.filter((message) => message.id !== optimistic.id)); setError(cause instanceof Error ? cause.message : 'Tutor response failed') } finally { setIsBusy(false) }
+  }
+
+  async function send() { await sendContent(input.trim()) }
+
+  async function startRecording() {
+    if (isRecording) { if (recorder.current?.state === 'recording') recorder.current.requestData(); recorder.current?.stop(); return }
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { setError('This browser does not support microphone input. Type your question instead.'); return }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const nextRecorder = new MediaRecorder(stream)
+      chunks.current = []
+      nextRecorder.ondataavailable = (event) => { if (event.data.size) chunks.current.push(event.data) }
+      nextRecorder.onstop = async () => {
+        stream.getTracks().forEach((track) => track.stop()); setIsRecording(false)
+        try { const file = fileFromRecording(new Blob(chunks.current, { type: nextRecorder.mimeType || 'audio/webm' }), 'tutor-question.webm'); if (!file) { setError('No audio was captured. Please record again.'); return } const transcript = await transcribeAudio(file); if (!transcript.text.trim()) { setError('No speech was detected. Please try again.'); return } await sendContent(transcript.text.trim()) } catch (cause) { setError(cause instanceof Error ? cause.message : 'Voice transcription failed') }
+      }
+      nextRecorder.onerror = () => { setError('The browser stopped recording unexpectedly. Please try again.'); setIsRecording(false); stream.getTracks().forEach((track) => track.stop()) }
+      recorder.current = nextRecorder; nextRecorder.start(); setIsRecording(true); setError('')
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Microphone permission was not granted') }
+  }
+
+  async function makeQuiz() {
+    if (!conversationId || isBusy) return
+    setIsBusy(true); setError(''); setNotice(''); setQuizResult(null)
+    try { const result = await createTutorQuiz(conversationId, 'grammar'); setMessages((current) => [...current, { id: result.message_id, role: 'assistant', content: 'Interactive quiz ready.', tool_names: ['generate_grammar_quiz'], sources: [], actions: [], quiz: result.quiz, corrections: [], mode: 'personalized_quiz', provider: 'server', uncertainty: null, created_at: new Date().toISOString() }]) } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to create a quiz') } finally { setIsBusy(false) }
+  }
+
+  async function submitQuiz(messageId: number) {
+    try { setQuizResult(await answerTutorQuiz(messageId, quizAnswers)); setNotice('Quiz graded by the backend.'); setError('') } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to grade the quiz') }
+  }
+
+  async function confirmAction(action: string, value?: number) {
+    try { const result = await confirmTutorAction(action, true, value); setNotice(result.message); setError('') } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to confirm the action') }
+  }
+
+  async function removeConversation() {
+    if (!conversationId) return
+    try { await deleteTutorConversation(conversationId); const remaining = conversations.filter((item) => item.id !== conversationId); setConversations(remaining); setConversationId(null); setMessages([]); if (remaining[0]) await loadConversation(remaining[0].id); else await newConversation() } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to delete conversation') }
+  }
+
+  const currentConversation = conversations.find((item) => item.id === conversationId)
+  const latestAssistant = [...messages].reverse().find((message) => message.role === 'assistant')
+  const toolNames = [...new Set(messages.flatMap((message) => message.tool_names))]
+  const sourceNames = [...new Set(messages.flatMap((message) => message.sources.map((source) => String(source.source ?? source.document_id ?? 'Knowledge base'))))]
+
+  return <PageFrame maxWidth="max-w-[90rem]">
+    <PageHeader eyebrow="AI tutor · guided practice" title="Ask, practise, improve." description="Use your tutor for grammar, vocabulary, IELTS skills, mistakes, and study planning. The interface keeps personalization, sources, and confirmation-gated actions visible." actions={<SecondaryButton type="button" onClick={() => void makeQuiz()} disabled={isBusy || !conversationId}>Generate grammar quiz</SecondaryButton>} />
+    {error && <div className="mt-6"><StatusMessage tone="error">{error}</StatusMessage></div>}
+    <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_auto]"><Panel className="p-4"><div className="flex flex-wrap items-center gap-2"><span className="mr-1 text-xs font-bold uppercase tracking-[0.12em] text-[var(--shell-muted)]">Learning mode</span>{['Free English Conversation', 'IELTS Speaking Practice', 'Grammar Coach', 'Vocabulary Coach', 'Writing Coach', 'Reading Coach', 'Listening Coach', 'Daily Mistake Review', 'Weekly Progress Review', 'Personalized Quiz'].map((mode) => <button key={mode} type="button" aria-pressed={activeMode === mode} onClick={() => { setActiveMode(mode); setInput(mode === 'Daily Mistake Review' ? 'Show me the mistakes I made today.' : mode === 'Weekly Progress Review' ? 'Show me my mistakes this week.' : mode === 'Personalized Quiz' ? 'Quiz me on my mistakes.' : `Help me with ${mode.toLowerCase()}.`) }} className={`rounded-full px-3 py-2 text-xs font-bold ${activeMode === mode ? 'bg-[var(--shell-ink)] text-white' : 'bg-[var(--shell-control)] text-[var(--shell-muted)] hover:bg-[var(--shell-hover)]'}`}>{mode}</button>)}</div><div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={() => setInput('Show me the mistakes I made today.')} className="rounded-lg border border-[var(--shell-line)] px-3 py-2 text-xs font-bold text-[var(--shell-muted)]">Review today</button><button type="button" onClick={() => setInput('Explain my latest mistake in Urdu.')} className="rounded-lg border border-[var(--shell-line)] px-3 py-2 text-xs font-bold text-[var(--shell-muted)]">Explain in Urdu</button><button type="button" onClick={() => void startRecording()} disabled={isBusy} className="rounded-lg border border-[var(--shell-line)] px-3 py-2 text-xs font-bold text-[var(--shell-muted)]">Start voice turn</button><button type="button" onClick={() => setInput('Quiz me on my saved vocabulary.')} className="rounded-lg border border-[var(--shell-line)] px-3 py-2 text-xs font-bold text-[var(--shell-muted)]">Quiz my words</button></div></Panel><Panel className="p-4"><label className="block text-xs font-bold text-[var(--shell-muted)]">Correction preference<select value={correctionPreference} onChange={(event) => { const value = event.target.value as typeof correctionPreference; setCorrectionPreference(value); localStorage.setItem('ielts_coach_tutor_correction_preference', value) }} className="mt-2 min-h-10 rounded-lg border border-[var(--shell-line)] bg-[var(--shell-surface)] px-2 text-xs font-semibold text-[var(--shell-ink)]"><option value="immediate">Immediate</option><option value="gentle">Gentle</option><option value="end_of_session">End of session</option><option value="conversation_only">Conversation only</option></select></label><label className="mt-3 flex items-center gap-2 text-xs font-bold text-[var(--shell-muted)]"><input type="checkbox" checked={voiceEnabled} onChange={(event) => { setVoiceEnabled(event.target.checked); localStorage.setItem('ielts_coach_tutor_voice', event.target.checked ? 'on' : 'off'); if (!event.target.checked) stopSpeaking() }} /> AI voice enabled</label>{isSpeaking && <button type="button" onClick={stopSpeaking} className="mt-3 text-xs font-bold text-rose-700 underline">Interrupt reply</button>}</Panel></div>
+    {dailySummary && <div className="mt-4 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-950"><span className="font-bold">Today:</span> {dailySummary.total_activities} activities · {dailySummary.total_mistakes} recorded mistakes · timezone {dailySummary.timezone}. {weeklySummary ? `This week: ${weeklySummary.total_activities} activities.` : ''}</div>}
+    {notice && <div className="mt-6"><StatusMessage tone="success">{notice}</StatusMessage></div>}
+    {isLoading && <div className="mt-8"><StatusMessage tone="info">Loading your tutor conversations…</StatusMessage></div>}
+    {!isLoading && conversations.length === 0 && <div className="mt-8"><EmptyState title="Start a tutor conversation" description="The tutor has no conversation yet. Start one to keep your learning context and messages together." /></div>}
+    {!isLoading && conversationId && <div className="mt-8 grid gap-6 xl:grid-cols-[15rem_minmax(0,1fr)_17rem]">
+      <Panel className="p-4"><div className="flex items-center justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--shell-action)]">History</p><h2 className="mt-1 text-lg font-bold text-[var(--shell-ink)]">Conversations</h2></div><PrimaryButton type="button" className="min-h-9 px-3 py-2 text-xs" onClick={() => void newConversation()} disabled={isBusy}>New</PrimaryButton></div><div className="mt-5 space-y-2">{conversations.map((item) => <button key={item.id} type="button" onClick={() => void loadConversation(item.id)} className={`w-full rounded-lg px-3 py-3 text-left text-sm font-semibold ${item.id === conversationId ? 'bg-teal-50 text-teal-900' : 'text-[var(--shell-muted)] hover:bg-[var(--shell-hover)]'}`}>{item.title}</button>)}</div><button type="button" onClick={() => void removeConversation()} disabled={!conversationId || isBusy} className="mt-6 text-xs font-bold text-rose-700 underline disabled:opacity-40">Delete conversation</button></Panel>
+
+      <Panel className="flex min-h-[44rem] min-w-0 flex-col overflow-hidden"><div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--shell-line)] px-5 py-5 sm:px-6"><div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--shell-action)]">Personal learning assistant</p><h2 className="mt-1 text-xl font-extrabold text-[var(--shell-ink)]">{currentConversation?.title ?? 'Tutor conversation'}</h2></div><label className="flex items-center gap-2 text-xs font-semibold text-[var(--shell-muted)]"><input type="checkbox" checked={personalization} onChange={(event) => setPersonalization(event.target.checked)} /> Use my learning history</label></div><div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-[var(--shell-background)] p-5 sm:p-6">{messages.length === 0 && <div className="rounded-xl border border-dashed border-[var(--shell-line)] bg-[var(--shell-surface)] p-5 text-sm leading-6 text-[var(--shell-muted)]">Ask about grammar, vocabulary, an IELTS skill, your stored mistakes, or your study plan. If data is missing, the tutor should say so.</div>}{messages.map((message) => <MessageCard key={message.id} message={message} quizAnswers={quizAnswers} quizResult={quizResult} onQuizAnswer={(questionId, answer) => setQuizAnswers((current) => ({ ...current, [questionId]: answer }))} onSubmitQuiz={(messageId) => void submitQuiz(messageId)} onConfirmAction={(action, value) => void confirmAction(action, value)} />)}</div><div className="border-t border-[var(--shell-line)] bg-[var(--shell-surface)] p-4 sm:p-5"><div className="flex flex-wrap gap-2"><button type="button" onClick={() => setInput('Explain my recurring grammar mistakes')} className="rounded-full border border-[var(--shell-line)] px-3 py-2 text-xs font-bold text-[var(--shell-muted)] hover:bg-[var(--shell-hover)]">Review my mistakes</button><button type="button" onClick={() => setInput('Quiz me on grammar')} className="rounded-full border border-[var(--shell-line)] px-3 py-2 text-xs font-bold text-[var(--shell-muted)] hover:bg-[var(--shell-hover)]">Quiz me</button><button type="button" onClick={() => setInput('Recommend my next study activity')} className="rounded-full border border-[var(--shell-line)] px-3 py-2 text-xs font-bold text-[var(--shell-muted)] hover:bg-[var(--shell-hover)]">Recommend an activity</button></div><div className="mt-3 flex gap-2"><textarea aria-label="Tutor message" value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send() } }} placeholder="Ask your AI tutor…" rows={3} className="min-h-20 flex-1 rounded-lg border border-[var(--shell-line)] bg-[var(--shell-control)] px-4 py-3 text-sm text-[var(--shell-ink)] outline-none placeholder:text-[var(--shell-muted)] focus:border-[var(--shell-action)]" /><div className="flex flex-col gap-2"><SecondaryButton type="button" onClick={() => void startRecording()} disabled={isBusy}>{isRecording ? 'Stop mic' : 'Mic'}</SecondaryButton><PrimaryButton type="button" onClick={() => void send()} disabled={isBusy || !input.trim()}>{isBusy ? 'Working…' : 'Send'}</PrimaryButton></div></div></div></Panel>
+
+      <Panel className="p-5"><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--shell-action)]">Evidence rail</p><h2 className="mt-1 text-lg font-bold text-[var(--shell-ink)]">How this session is grounded</h2><div className="mt-5 space-y-4"><div className="rounded-lg bg-[var(--shell-control)] p-3"><p className="text-xs font-bold uppercase tracking-wide text-[var(--shell-muted)]">Personalization</p><p className="mt-1 text-sm text-[var(--shell-ink)]">{personalization ? 'Learning history enabled' : 'General guidance only'}</p></div><div className="rounded-lg bg-[var(--shell-control)] p-3"><p className="text-xs font-bold uppercase tracking-wide text-[var(--shell-muted)]">Tools used</p><p className="mt-1 text-sm text-[var(--shell-ink)]">{toolNames.length ? toolNames.join(', ') : 'No tool metadata returned yet.'}</p></div><div className="rounded-lg bg-[var(--shell-control)] p-3"><p className="text-xs font-bold uppercase tracking-wide text-[var(--shell-muted)]">Sources</p><p className="mt-1 text-sm text-[var(--shell-ink)]">{sourceNames.length ? sourceNames.join(', ') : 'No source metadata returned yet.'}</p></div>{latestAssistant && <div className="rounded-lg border border-amber-200 bg-amber-50 p-3"><p className="text-xs font-bold uppercase tracking-wide text-amber-800">Feedback status</p><p className="mt-1 text-xs leading-5 text-amber-900">Review the tutor response as coaching guidance. Missing evidence should remain explicitly unavailable.</p></div>}</div></Panel>
+    </div>}
+  </PageFrame>
+}

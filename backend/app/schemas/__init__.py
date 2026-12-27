@@ -1,0 +1,2 @@
+"""Shared Pydantic API schemas."""
+

@@ -1,0 +1,22 @@
+{
+  "phase": "03",
+  "selected_model": "ridge_frozen_wav2vec2",
+  "production_activation": false,
+  "files": {
+    "acoustic_features.npy": {"bytes": 3085504, "sha256": "4122f44d9281359adaaa0a2fe075c9e321ea12de0cb3392fd60d5f53298e5c52"},
+    "calibration_predictions.csv": {"bytes": 1101474, "sha256": "f386da43bd06f138fcdc2de2d68d24e01a8fa94f5f34a699c95608a7a837e97b"},
+    "candidate_metadata.json": {"bytes": 4092, "sha256": "d5c183349f22cd0d7705da9853e304ae055a367bb9d0ae3f82629f4da868998c"},
+    "evaluation_report.json": {"bytes": 5499, "sha256": "88271e8252fa83b77d19baa41fd6b28901fd14de5ef2fed53a35f7c6cc0e5f4a"},
+    "feature_schema.json": {"bytes": 969, "sha256": "0487f68322678a4e7557c9fbdf08ac40582092d27bf73ec27f8a5eaaad573ce7"},
+    "holdout_predictions.csv": {"bytes": 5631286, "sha256": "53fb518dfe1e1fcb1ee5c2e3fb6cd133071bccf49a85a2340804001cf78a81b3"},
+    "model_comparison.csv": {"bytes": 1200, "sha256": "f6e8da0dc3983ab9081663eb2d3d795a2f22ad7c08182f65f9c818da1c07ad06"},
+    "models\\selected_model.joblib": {"bytes": 26113, "sha256": "39615dfdec413bbab595d4966c77d36c78bbbfa1b2e89c4b8614fd7416856700"},
+    "models\\selected_model_config.json": {"bytes": 314, "sha256": "082139b723cbca57559682ff18f6c2f1d204028f61ff9b6b6439e35fbf4772da"},
+    "per_phoneme_error.csv": {"bytes": 6193, "sha256": "8f0303b4850513e05fb147777f8de94cea670045af2aedfbc03453096ee4ba57"},
+    "phoneme_candidate.csv": {"bytes": 11146939, "sha256": "87d45066a2ecd8f525df4b0218ef2e293968c608b36fd1afed02d7b061011c36"},
+    "phoneme_inventory.json": {"bytes": 338, "sha256": "51c2b62c29129064e0ff3863631759b52f071c1cc2483c9b81ea89d96dd23036"},
+    "speaker_error_summary.csv": {"bytes": 6608, "sha256": "b8cf79818916f2956a5af5d0122160d31a280456ce1aaf40851ad2b475e73d5f"},
+    "wav2vec2_features.npy": {"bytes": 169475424, "sha256": "78566f02fe29236cd547b4db0a6962905fbb39a49eafc60d30e9f4f982ef944c"},
+    "weakest_phoneme_holdout.json": {"bytes": 17124, "sha256": "5031def12793ba366e140c70ae05e918feebf1998301958657f4f2d4eb37a813"}
+  }
+}

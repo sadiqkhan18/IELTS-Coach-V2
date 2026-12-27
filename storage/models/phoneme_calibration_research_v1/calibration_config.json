@@ -1,0 +1,36 @@
+{
+  "calibration_version": "phoneme_calibration_research_v1",
+  "phase3_model_version": "ridge_frozen_wav2vec2",
+  "phase3_model_sha256": "39615dfdec413bbab595d4966c77d36c78bbbfa1b2e89c4b8614fd7416856700",
+  "candidate_sha256": "27b4d97f76b1488c4452d57ae1959609c56227e97cf73125b193c83ff6d81384",
+  "calibration_speakers": 25,
+  "calibration_observations": 5316,
+  "holdout_speakers": 125,
+  "holdout_observations": 27832,
+  "nominal_coverage": 0.9,
+  "finite_sample_order": {
+    "marginal": 4786,
+    "speaker_grouped": 24
+  },
+  "marginal_residual_quantile": 0.4642190933227539,
+  "speaker_grouped_max_residual_quantile": 1.9842493534088133,
+  "calibration_residual_distribution": {
+    "count": 5316,
+    "mean": 0.21272380480737588,
+    "median": 0.1249309182167053,
+    "p90": 0.46400731801986694,
+    "p95": 0.7400014638900757,
+    "min": 0.0,
+    "max": 2.0
+  },
+  "speaker_grouped_residual_distribution": {
+    "count": 25,
+    "mean": 1.3588484935760496,
+    "median": 1.3314069747924804,
+    "p90": 1.9581290245056153,
+    "p95": 1.9816908836364744,
+    "min": 0.3519420862197875,
+    "max": 2.0
+  },
+  "production_activation": false
+}

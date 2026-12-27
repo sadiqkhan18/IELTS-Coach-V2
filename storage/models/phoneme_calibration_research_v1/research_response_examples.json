@@ -1,0 +1,198 @@
+{
+  "personalized_research_response": {
+    "assessment_status": "NOT_ENOUGH_EVIDENCE",
+    "native_score": null,
+    "native_score_scale": "SpeechOcean762 phone accuracy; native 0.0-2.0 scale",
+    "score_range": null,
+    "evidence_summary": {
+      "observations": 0,
+      "alignment_quality": null,
+      "interval_width": null,
+      "explanation": "No personalized score is released by this research gate."
+    },
+    "insufficient_evidence_reason": "The calibrated interval is too wide and validation ranking evidence is weak for an individual pronunciation claim.",
+    "weakest_phonemes": [],
+    "general_practice_suggestions": [
+      {
+        "phoneme": "AA",
+        "ipa": "/\u0251\u02d0/",
+        "observations": 0,
+        "predicted_score": null,
+        "score_range": null,
+        "evidence_status": "UNSUPPORTED",
+        "reason": "General practice only; no personal weakness claim",
+        "practice_words": [
+          "father",
+          "calm",
+          "palm"
+        ],
+        "personalized": false
+      },
+      {
+        "phoneme": "AE",
+        "ipa": "/\u00e6/",
+        "observations": 0,
+        "predicted_score": null,
+        "score_range": null,
+        "evidence_status": "UNSUPPORTED",
+        "reason": "General practice only; no personal weakness claim",
+        "practice_words": [
+          "cat",
+          "map",
+          "academic"
+        ],
+        "personalized": false
+      },
+      {
+        "phoneme": "AH",
+        "ipa": "/\u028c/",
+        "observations": 0,
+        "predicted_score": null,
+        "score_range": null,
+        "evidence_status": "UNSUPPORTED",
+        "reason": "General practice only; no personal weakness claim",
+        "practice_words": [
+          "cup",
+          "luck",
+          "study"
+        ],
+        "personalized": false
+      },
+      {
+        "phoneme": "AO",
+        "ipa": "/\u0254\u02d0/",
+        "observations": 0,
+        "predicted_score": null,
+        "score_range": null,
+        "evidence_status": "UNSUPPORTED",
+        "reason": "General practice only; no personal weakness claim",
+        "practice_words": [
+          "thought",
+          "law",
+          "talk"
+        ],
+        "personalized": false
+      },
+      {
+        "phoneme": "AW",
+        "ipa": "/a\u028a/",
+        "observations": 0,
+        "predicted_score": null,
+        "score_range": null,
+        "evidence_status": "UNSUPPORTED",
+        "reason": "General practice only; no personal weakness claim",
+        "practice_words": [
+          "house",
+          "power",
+          "allow"
+        ],
+        "personalized": false
+      }
+    ],
+    "model_version": "ridge_frozen_wav2vec2",
+    "calibration_version": "phoneme_calibration_research_v1",
+    "validation_status": "WEAK_RESEARCH_ONLY",
+    "research_only": true
+  },
+  "general_practice_response": {
+    "assessment_status": "UNSUPPORTED",
+    "research_only": true,
+    "items": [
+      {
+        "phoneme": "AA",
+        "ipa": "/\u0251\u02d0/",
+        "guidance": "Hold the vowel steadily, keep the jaw and tongue position consistent, and avoid sliding into a different vowel.",
+        "practice_words": [
+          "father",
+          "calm",
+          "palm"
+        ],
+        "practice_sentence": "I can say father, calm, and palm clearly in a complete sentence.",
+        "contrasting_sounds": [
+          "AH"
+        ],
+        "reference_audio_support": "not bundled; use only an authorized reference recording",
+        "content_status": "original_editorial_practice_content"
+      },
+      {
+        "phoneme": "AE",
+        "ipa": "/\u00e6/",
+        "guidance": "Hold the vowel steadily, keep the jaw and tongue position consistent, and avoid sliding into a different vowel.",
+        "practice_words": [
+          "cat",
+          "map",
+          "academic"
+        ],
+        "practice_sentence": "I can say cat, map, and academic clearly in a complete sentence.",
+        "contrasting_sounds": [
+          "EH"
+        ],
+        "reference_audio_support": "not bundled; use only an authorized reference recording",
+        "content_status": "original_editorial_practice_content"
+      },
+      {
+        "phoneme": "AH",
+        "ipa": "/\u028c/",
+        "guidance": "Hold the vowel steadily, keep the jaw and tongue position consistent, and avoid sliding into a different vowel.",
+        "practice_words": [
+          "cup",
+          "luck",
+          "study"
+        ],
+        "practice_sentence": "I can say cup, luck, and study clearly in a complete sentence.",
+        "contrasting_sounds": [
+          "AA"
+        ],
+        "reference_audio_support": "not bundled; use only an authorized reference recording",
+        "content_status": "original_editorial_practice_content"
+      },
+      {
+        "phoneme": "AO",
+        "ipa": "/\u0254\u02d0/",
+        "guidance": "Hold the vowel steadily, keep the jaw and tongue position consistent, and avoid sliding into a different vowel.",
+        "practice_words": [
+          "thought",
+          "law",
+          "talk"
+        ],
+        "practice_sentence": "I can say thought, law, and talk clearly in a complete sentence.",
+        "contrasting_sounds": [
+          "OW"
+        ],
+        "reference_audio_support": "not bundled; use only an authorized reference recording",
+        "content_status": "original_editorial_practice_content"
+      },
+      {
+        "phoneme": "AW",
+        "ipa": "/a\u028a/",
+        "guidance": "Hold the vowel steadily, keep the jaw and tongue position consistent, and avoid sliding into a different vowel.",
+        "practice_words": [
+          "house",
+          "power",
+          "allow"
+        ],
+        "practice_sentence": "I can say house, power, and allow clearly in a complete sentence.",
+        "contrasting_sounds": [
+          "AY"
+        ],
+        "reference_audio_support": "not bundled; use only an authorized reference recording",
+        "content_status": "original_editorial_practice_content"
+      }
+    ],
+    "message": "General practice is available without claiming a measured personal weakness."
+  },
+  "policy": {
+    "version": "phoneme_calibration_research_v1",
+    "nominal_coverage": 0.9,
+    "conformal_method": "finite-sample split conformal absolute residuals",
+    "speaker_grouped_method": "one maximum absolute residual per calibration speaker; conservative new-speaker group claim only",
+    "calibration_unit_warning": "phoneme observations within speakers are correlated; row-marginal coverage must not be described as independent-observation coverage",
+    "minimum_personal_phoneme_observations": 5,
+    "minimum_personal_supported_phonemes": 3,
+    "maximum_educational_interval_width": 0.5,
+    "validation_status": "WEAK",
+    "weak_validation_gate": "WEAK validation blocks personalized pronunciation claims; thresholds are conservative research engineering policy, not universal truth",
+    "holdout_used_for_policy_selection": false,
+    "production_activation": false
+  }
+}

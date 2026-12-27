@@ -1,0 +1,14 @@
+{
+  "version": "phoneme_calibration_research_v1",
+  "nominal_coverage": 0.9,
+  "conformal_method": "finite-sample split conformal absolute residuals",
+  "speaker_grouped_method": "one maximum absolute residual per calibration speaker; conservative new-speaker group claim only",
+  "calibration_unit_warning": "phoneme observations within speakers are correlated; row-marginal coverage must not be described as independent-observation coverage",
+  "minimum_personal_phoneme_observations": 5,
+  "minimum_personal_supported_phonemes": 3,
+  "maximum_educational_interval_width": 0.5,
+  "validation_status": "WEAK",
+  "weak_validation_gate": "WEAK validation blocks personalized pronunciation claims; thresholds are conservative research engineering policy, not universal truth",
+  "holdout_used_for_policy_selection": false,
+  "production_activation": false
+}

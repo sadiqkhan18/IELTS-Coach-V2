@@ -1,0 +1,157 @@
+{
+  "phase": "04",
+  "calibration_version": "phoneme_calibration_research_v1",
+  "phase3_model_version": "ridge_frozen_wav2vec2",
+  "phase3_model_sha256": "39615dfdec413bbab595d4966c77d36c78bbbfa1b2e89c4b8614fd7416856700",
+  "calibration_method": "finite-sample split conformal absolute residuals, both row-marginal and speaker-grouped maximum residual comparison",
+  "calibration_speakers": 25,
+  "calibration_observations": 5316,
+  "holdout_speakers": 125,
+  "holdout_observations": 27832,
+  "nominal_coverage": 0.9,
+  "empirical_coverage": {
+    "marginal": 0.9263437769473987,
+    "speaker_grouped": 0.998778384593274,
+    "broad_native_scale_baseline": 1.0
+  },
+  "interval_widths": {
+    "marginal": {
+      "count": 27832,
+      "mean": 0.5943262933314171,
+      "median": 0.5692475,
+      "p90": 0.7758915000000001,
+      "p95": 0.8560865499999999,
+      "min": 0.46421899999999994,
+      "max": 0.9284390000000001
+    },
+    "speaker_grouped": {
+      "count": 27832,
+      "mean": 1.9963368984622016,
+      "median": 2.0,
+      "p90": 2.0,
+      "p95": 2.0,
+      "min": 1.984249,
+      "max": 2.0
+    },
+    "broad_native_scale_baseline": {
+      "count": 27832,
+      "mean": 2.0,
+      "median": 2.0,
+      "p90": 2.0,
+      "p95": 2.0,
+      "min": 2.0,
+      "max": 2.0
+    }
+  },
+  "ranking_evaluation": {
+    "minimum_observations_per_speaker_phoneme": 5,
+    "minimum_supported_phonemes_per_speaker": 3,
+    "holdout_speakers": 125,
+    "eligible_speakers": 125,
+    "abstention_rate": 0.0,
+    "model": {
+      "speaker_spearman_mean": 0.17343457048619773,
+      "top_3_tie_aware_jaccard_mean": 0.14967619047619046,
+      "top_5_tie_aware_jaccard_mean": 0.2337240981240981
+    },
+    "training_phone_mean_baseline": {
+      "speaker_spearman_mean": 0.44480298691729003,
+      "top_3_tie_aware_jaccard_mean": 0.273752380952381,
+      "top_5_tie_aware_jaccard_mean": 0.3584603174603174
+    },
+    "interpretation": "Speaker-level personal weakness claims are blocked when rank reliability is weak; tie-aware Jaccard compares weakest sets and is not an official assessment metric."
+  },
+  "alignment_exclusions": {
+    "official_records": 5000,
+    "accepted_records": 3033,
+    "excluded_records": 1967,
+    "exclusion_rate": 0.3934,
+    "by_reason": {
+      "accepted": 3033,
+      "phoneme_count_mismatch": 1960,
+      "embedding_rows_not_matching_source": 4,
+      "missing_alignment": 3
+    },
+    "accepted_vs_excluded": {
+      "accepted_mean_source_score": 1.879920622154092,
+      "excluded_mean_source_score": 1.8519799032562305,
+      "accepted_low_score_fraction": 0.03936099960218507,
+      "excluded_low_score_fraction": 0.05234041097837187,
+      "accepted_mean_reference_phone_count": 18.165512693702606,
+      "excluded_mean_reference_phone_count": 20.004575495678697,
+      "accepted_mean_recording_duration": 3.8097487636003957,
+      "excluded_mean_recording_duration": 4.315094051855618
+    },
+    "excluded_speakers": 250,
+    "available_corpus_groups": {
+      "language_background": "Mandarin-background non-native English; no alternate language group is available",
+      "age_groups": {
+        "adult": 1072,
+        "child": 895
+      },
+      "genders": {
+        "f": 996,
+        "m": 971
+      }
+    },
+    "caveat": "The exclusions are not assumed missing at random; the accepted candidate may be biased toward recordings with compatible MFA and cache sequences."
+  },
+  "supported_phonemes": [
+    "AA",
+    "AE",
+    "AH",
+    "AO",
+    "AW",
+    "AY",
+    "B",
+    "CH",
+    "D",
+    "DH",
+    "EH",
+    "ER",
+    "EY",
+    "F",
+    "G",
+    "HH",
+    "IH",
+    "IY",
+    "JH",
+    "K",
+    "L",
+    "M",
+    "N",
+    "NG",
+    "OW",
+    "OY",
+    "P",
+    "R",
+    "S",
+    "SH",
+    "T",
+    "TH",
+    "UH",
+    "UW",
+    "V",
+    "W",
+    "Y",
+    "Z",
+    "ZH"
+  ],
+  "unsupported_phonemes": [],
+  "practice_catalogue_entries": 39,
+  "personalized_assessment_readiness": "BLOCKED: intervals are too wide for educational precision and validation/ranking evidence is weak",
+  "general_practice_readiness": "SAFE AS GENERAL PRACTICE ONLY: catalogue is independent of personalized scoring and labelled research-only",
+  "score_range_statistically_supported": true,
+  "score_range_educationally_useful": false,
+  "personal_weakest_phoneme_ranking_reliable": false,
+  "not_enough_evidence_required_when": [
+    "recording/audio/alignment/features fail",
+    "phoneme support is below five observations",
+    "calibrated interval is unavailable or wider than 0.50 native points",
+    "validation evidence is weak for an individual claim",
+    "phoneme is unsupported"
+  ],
+  "training_seconds": 2.156,
+  "production_activation": false,
+  "research_only": true
+}
