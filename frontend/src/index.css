@@ -272,6 +272,7 @@ textarea {
 }
 .approved-brand small { display:none; }
 .approved-sidebar-footer > button:first-child { display:none; }
+.approved-app:not(.approved-dashboard) .approved-sidebar-footer > button:first-child { display:block; }
 .approved-app .tutor-launcher { background:var(--deep)!important; border:0!important; border-radius:99px; color:#fff!important; gap:0; padding:10px 18px!important; box-shadow:var(--shadow); }
 .approved-app .tutor-launcher > span:first-child { display:none; }
 .approved-dashboard { --approved-g:clamp(8px,1.5vh,18px); }
@@ -351,6 +352,21 @@ textarea {
 .approved-app:not(.approved-dashboard) .secondary-page-frame .p-6 { padding: 1.375rem; }
 .approved-app:not(.approved-dashboard) .secondary-page-frame .p-7 { padding: 1.25rem; }
 .approved-app:not(.approved-dashboard) .secondary-page-frame .p-8 { padding: 1.5rem; }
+.grammar-vocabulary-embedded .secondary-page-frame > main > header { display: none; }
+.grammar-vocabulary-embedded .secondary-page-frame > main { padding-top: 0; }
+
+/* Keep legacy secondary-page utility classes aligned with the approved theme
+   when the user switches to dark mode. Dashboard geometry is excluded. */
+[data-theme='dark'] .approved-app:not(.approved-dashboard) [class*="bg-white"] { background-color: var(--shell-surface) !important; }
+[data-theme='dark'] .approved-app:not(.approved-dashboard) [class*="bg-slate-50"] { background-color: var(--shell-control) !important; }
+[data-theme='dark'] .approved-app:not(.approved-dashboard) [class*="bg-slate-950"] { background-color: var(--shell-recommendation) !important; }
+[data-theme='dark'] .approved-app:not(.approved-dashboard) [class*="text-slate-950"],
+[data-theme='dark'] .approved-app:not(.approved-dashboard) [class*="text-slate-900"],
+[data-theme='dark'] .approved-app:not(.approved-dashboard) [class*="text-slate-800"] { color: var(--shell-ink) !important; }
+[data-theme='dark'] .approved-app:not(.approved-dashboard) [class*="text-slate-600"],
+[data-theme='dark'] .approved-app:not(.approved-dashboard) [class*="text-slate-500"],
+[data-theme='dark'] .approved-app:not(.approved-dashboard) [class*="text-slate-400"] { color: var(--shell-muted) !important; }
+[data-theme='dark'] .approved-app:not(.approved-dashboard) [class*="border-slate-"] { border-color: var(--shell-line) !important; }
 
 /* Compact bookshelf: cards stay portrait, readable, and responsive around the
    fixed 250px sidebar. No reader/PDF styles are included here. */

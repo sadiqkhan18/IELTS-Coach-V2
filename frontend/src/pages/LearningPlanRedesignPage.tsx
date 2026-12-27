@@ -66,7 +66,7 @@ export function LearningPlanRedesignPage() {
     <PageFrame>
       <PageHeader
         eyebrow="Adaptive learning"
-        title="Your next best practice."
+        title="Study plan and early warning"
         description="A transparent plan built from your target band, available practice history, and recurring feedback patterns."
         actions={<Link to="/dashboard" className="inline-flex min-h-11 items-center rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">Back to dashboard</Link>}
       />

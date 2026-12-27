@@ -5,7 +5,7 @@ import { clearToken } from '../services/auth'
 
 type Item = { label: string; to: string; end?: boolean }
 const primary: Item[] = [{ label: 'Dashboard', to: '/dashboard', end: true }, { label: 'Speaking', to: '/speaking' }, { label: 'Reading', to: '/reading' }, { label: 'Writing', to: '/writing' }, { label: 'Listening', to: '/listening' }, { label: 'Digital Library', to: '/library' }]
-const more: Item[] = [{ label: 'Practice Studio', to: '/practice' }, { label: 'Phoneme Practice', to: '/pronunciation' }, { label: 'Grammar Practice', to: '/grammar' }, { label: 'Vocabulary', to: '/vocabulary' }, { label: 'Mock Exams', to: '/mock-exam' }, { label: 'AI Tutor', to: '/tutor' }, { label: 'Study Plan', to: '/learning-plan' }, { label: 'Mistake Notebook', to: '/mistakes' }, { label: 'Assessment History', to: '/history' }, { label: 'Speech Analytics', to: '/speech/analytics' }, { label: 'ML Analytics', to: '/ml-analytics' }, { label: 'Diagnostic Assessment', to: '/diagnostic' }]
+const more: Item[] = [{ label: 'Mock test', to: '/mock-exam' }, { label: 'Phoneme practice', to: '/phonemes' }, { label: 'Pronunciation lab', to: '/pronunciation' }, { label: 'Study plan and early warning', to: '/learning-plan' }, { label: 'History', to: '/history' }, { label: 'Grammar & Vocabulary', to: '/grammar-vocabulary' }]
 
 function Links({ items, onNavigate }: { items: Item[]; onNavigate?: () => void }) { return <>{items.map((item) => <NavLink key={item.to} to={item.to} end={item.end} onClick={onNavigate}>{item.label}</NavLink>)}</> }
 
