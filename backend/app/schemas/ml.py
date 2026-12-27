@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class MLAlgorithmStatus(BaseModel):
@@ -31,3 +31,35 @@ class MLPredictionResponse(BaseModel):
     recommendations: list[str]
     message: str
     dataset_hash: str | None = None
+
+
+class ResearchInferenceResponse(BaseModel):
+    research_only: bool = True
+    production_activation: bool = False
+    model_version: str | None = None
+    dataset: str | None = None
+    prediction: int | None = None
+    probability: float | None = None
+    threshold: float | None = None
+    task_type: str | None = None
+    predicted_band: float | None = None
+    native_prediction_0_to_2: float | None = None
+    evidence_status: str | None = None
+    score_range: dict[str, float] | None = None
+    uncertainty_status: str | None = None
+    interpretation: str
+
+
+class EarlyWarningResearchInferenceRequest(BaseModel):
+    features: dict[str, float]
+
+
+class WritingResearchInferenceRequest(BaseModel):
+    essay: str = Field(min_length=250)
+    question: str = Field(min_length=10, max_length=5000)
+
+
+class PronunciationResearchInferenceRequest(BaseModel):
+    embedding: list[float] = Field(min_length=768, max_length=768)
+    base_phoneme: str = Field(min_length=1, max_length=20)
+    duration_seconds: float = Field(ge=0, le=120)

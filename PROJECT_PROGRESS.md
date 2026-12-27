@@ -70,3 +70,11 @@ were started in this recovery session.
 - Preserved the existing 18 shared books, private PDF isolation, PDF.js reader, compact library cards, dashboard, sidebar, and research pronunciation gates.
 - Focused tests, TypeScript, production build, live API acceptance, and mobile browser smoke passed.
 - Physical microphone/speaker audibility and validated phoneme correctness remain evidence limitations; Phase 06 model integration was not started.
+
+## Phase 06 — trained research model integration
+
+- Integrated the three supplied Colab archives with manifest SHA-256 verification, lazy loading, sklearn compatibility handling, and explicit research-only activation gates.
+- Added protected research inference contracts for OULAD early-warning, Task 2 writing, and 768-feature pronunciation artifact checks.
+- Preserved the deterministic learner activity report, existing pronunciation practice, uncertainty safeguards, and live writing examiner.
+- Actual artifact inference passed for all three models; focused tests cover hashes, contracts, minimum evidence, and fail-closed behavior.
+- Added the Phase 06 integration documentation and completion report. Phase 07 was not started.

@@ -43,6 +43,10 @@ def _read_json(path: Path) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
+def _phase06_manifest(name: str) -> dict[str, Any]:
+    return _read_json(_repo_root() / "storage/models/phase06_runtime" / name / "model_manifest.json")
+
+
 def _aware_utc(value: datetime) -> datetime:
     if value.tzinfo is None:
         return value.replace(tzinfo=UTC)
@@ -264,6 +268,19 @@ def _csv_metrics(path: Path, selected_model: str) -> dict[str, float | int | str
 
 def build_writing_research_summary() -> dict[str, Any]:
     root = _repo_root()
+    runtime = _phase06_manifest("writing")
+    if runtime:
+        comparison = runtime.get("holdout_comparison") or []
+        baseline_row = next((row for row in comparison if row.get("Model") == "Mean Baseline"), {})
+        return {
+            "task_type": "task2", "selected_model": runtime.get("model_name", "TF-IDF Ridge"),
+            "eligible_examples": int(runtime.get("eligible_records") or 0), "holdout_rows": int(runtime.get("holdout_samples") or 0),
+            "metrics": {key: value for key, value in (runtime.get("holdout_metrics") or {}).items() if isinstance(value, (int, float, str))},
+            "baseline_metrics": {key: value for key, value in baseline_row.items() if isinstance(value, (int, float, str))},
+            "label_provenance": "publisher-labelled Task 2 research corpus; independent certified examiner provenance was not established",
+            "uncertainty_status": "NOT_VALIDATED", "production_activation": False, "research_only": True, "benchmark_sample_available": bool(runtime.get("holdout_samples")),
+            "limitations": [str(item) for item in runtime.get("limitations", [])][:8],
+        }
     report = _read_json(root / "storage/models/writing_score_research_v1/evaluation_report.json")
     holdout = report.get("holdout_results") or {}
     selected = str(report.get("selected_model") or "compact_random_forest")

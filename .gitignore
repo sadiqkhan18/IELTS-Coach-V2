@@ -14,5 +14,6 @@ storage/library/*
 storage/recordings/*
 storage/chroma/
 storage/ml_artifacts/
+storage/models/phase06_runtime/
 !storage/library/.gitkeep
 !storage/recordings/.gitkeep
