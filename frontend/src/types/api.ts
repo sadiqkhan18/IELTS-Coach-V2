@@ -736,6 +736,52 @@ export interface PronunciationAssessment {
   recording_url: string | null
 }
 
+export interface PhonemeSummary {
+  id: string
+  symbol: string
+  category: 'consonant' | 'short_vowel' | 'long_vowel' | 'diphthong' | string
+  category_label: string
+  sound_name: string
+  example_words: string[]
+}
+
+export interface PhonemeProgress {
+  lesson_id: string
+  status: 'not_started' | 'in_progress' | 'completed' | string
+  answered_question_count: number
+  correct_answer_count: number
+  attempt_count: number
+  latest_accuracy: number | null
+  last_practiced_at: string | null
+  curriculum_version: string
+}
+
+export interface PhonemeLesson extends PhonemeSummary {
+  accent: string
+  english_explanation: string
+  roman_urdu_explanation: string
+  spelling_patterns: string[]
+  practice_sentences: string[]
+  similar_sound: { symbol: string | null; explanation: string } | null
+  common_confusion: string
+  reference_audio_note: string
+  speech_identifier: string | null
+  quiz: Array<{ id: string; type: string; prompt: string; options: string[]; answer: string; explanation: string }>
+  curriculum_version: string
+}
+
+export interface PhonemeQuizResponse {
+  lesson_id: string
+  attempt_id: string
+  total_questions: number
+  correct_answers: number
+  incorrect_answers: number
+  unanswered_questions: number
+  accuracy_percent: number
+  results: Array<{ question_id: string; selected_answer?: string; correct_answer: string; correct: boolean; explanation: string }>
+  progress: PhonemeProgress
+}
+
 export interface MLPrediction {
   capability: 'trained' | 'rule_based' | 'insufficient_data'
   skill: SkillName

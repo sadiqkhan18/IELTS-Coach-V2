@@ -1,4 +1,4 @@
-import type { ActivitySupportReport, AdaptivePlan, AlignmentJobResponse, AuthResponse, CloudQuotaStatus, DashboardOverview, DashboardSummary, DiagnosticQuestion, DiagnosticResult, HealthResponse, LibraryAssistantResponse, LibraryBook, LibraryBookmark, LibraryCollection, LibraryDetail, LibraryHighlight, LibraryNote, ListeningAdvancedGrade, ListeningAdvancedTest, ListeningAnswerValue, ListeningGrade, ListeningHistoryItem, ListeningMistake, ListeningMock, ListeningMockGrade, ListeningModule, ListeningTestSummary, MLResearchStatus, MLPrediction, PracticeActivity, PracticeSession, Preferences, PronunciationAssessment, PronunciationEvidence, PronunciationStatus, ReadingGrade, ReadingMistake, ReadingPassage, ReadingReadAloudResponse, ReadingTest, ReadingTestGrade, ReadingWordRetryResponse, SpeakingCatalog, SpeakingExaminerResponse, SpeakingHistoryItem, SpeakingMistake, SpeakingMockComplete, SpeakingPart, SpeechAnalysis, SpeechStatus, TranscriptionResponse, TutorConversation, TutorConversationDetail, TutorLearningSummary, TutorMessage, TutorQuiz, TutorQuizAnswerResult, User, VocabularyCatalogResponse, VocabularyEntry, VocabularyNotebookEntry, VocabularyQuiz, VocabularyQuizResult, VocabularySummary, WritingCatalog, WritingDraftAnalysis, WritingExaminerResponse, WritingMistake, WritingMockResponse, WritingResearchSummary, WritingTaskType, WritingType } from '../types/api'
+import type { ActivitySupportReport, AdaptivePlan, AlignmentJobResponse, AuthResponse, CloudQuotaStatus, DashboardOverview, DashboardSummary, DiagnosticQuestion, DiagnosticResult, HealthResponse, LibraryAssistantResponse, LibraryBook, LibraryBookmark, LibraryCollection, LibraryDetail, LibraryHighlight, LibraryNote, ListeningAdvancedGrade, ListeningAdvancedTest, ListeningAnswerValue, ListeningGrade, ListeningHistoryItem, ListeningMistake, ListeningMock, ListeningMockGrade, ListeningModule, ListeningTestSummary, MLResearchStatus, MLPrediction, PhonemeLesson, PhonemeProgress, PhonemeQuizResponse, PhonemeSummary, PracticeActivity, PracticeSession, Preferences, PronunciationAssessment, PronunciationEvidence, PronunciationStatus, ReadingGrade, ReadingMistake, ReadingPassage, ReadingReadAloudResponse, ReadingTest, ReadingTestGrade, ReadingWordRetryResponse, SpeakingCatalog, SpeakingExaminerResponse, SpeakingHistoryItem, SpeakingMistake, SpeakingMockComplete, SpeakingPart, SpeechAnalysis, SpeechStatus, TranscriptionResponse, TutorConversation, TutorConversationDetail, TutorLearningSummary, TutorMessage, TutorQuiz, TutorQuizAnswerResult, User, VocabularyCatalogResponse, VocabularyEntry, VocabularyNotebookEntry, VocabularyQuiz, VocabularyQuizResult, VocabularySummary, WritingCatalog, WritingDraftAnalysis, WritingExaminerResponse, WritingMistake, WritingMockResponse, WritingResearchSummary, WritingTaskType, WritingType } from '../types/api'
 
 import type { GrammarSession, GrammarSessionHistory, GrammarSubmitResult, GrammarTopic } from '../types/api'
 
@@ -463,6 +463,16 @@ export function getPronunciationStatus() {
 
 export function getPronunciationPracticeCatalogue() {
   return request<PronunciationEvidence>('/pronunciation/catalogue')
+}
+
+export function getPhonemeCurriculum() { return request<PhonemeSummary[]>('/phoneme-academy/curriculum') }
+export function getPhonemeLesson(lessonId: string) { return request<PhonemeLesson>(`/phoneme-academy/lessons/${encodeURIComponent(lessonId)}`) }
+export function getPhonemeProgress() { return request<PhonemeProgress[]>('/phoneme-academy/progress') }
+export function savePhonemeProgress(lessonId: string, payload: { status: 'not_started' | 'in_progress' | 'completed'; answered_question_count: number }) {
+  return request<PhonemeProgress>(`/phoneme-academy/lessons/${encodeURIComponent(lessonId)}/progress`, { method: 'PUT', body: JSON.stringify(payload) })
+}
+export function submitPhonemeQuiz(lessonId: string, answers: Record<string, string>, attemptId: string) {
+  return request<PhonemeQuizResponse>(`/phoneme-academy/lessons/${encodeURIComponent(lessonId)}/quiz`, { method: 'POST', body: JSON.stringify({ answers, attempt_id: attemptId }) })
 }
 
 export async function analyzePronunciation(file: File, referenceText: string, referenceVariant: 'british' | 'american'): Promise<PronunciationAssessment> {

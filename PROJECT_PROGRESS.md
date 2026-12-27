@@ -61,3 +61,12 @@ were started in this recovery session.
 - Preserved live API data, authentication, database integration, existing routes, and model safeguards.
 - Captured original/before/after desktop, laptop, and mobile evidence under `docs/phase03_1/visual-comparison/`.
 - Final TypeScript/build, target save, theme, Tutor, More navigation, console, and mobile overflow checks passed.
+
+## Phase 05 — Phoneme Academy and Digital Library enhancement
+
+- Added 44 original British-English classroom phoneme lessons and 220 deterministic quiz questions.
+- Added English/Roman Urdu guidance, synthetic example playback, browser recording practice, filters, quiz explanations, and authenticated progress persistence using existing activity events.
+- Added the original 11-page English Phonetics and Pronunciation handbook to the shared Digital Library.
+- Preserved the existing 18 shared books, private PDF isolation, PDF.js reader, compact library cards, dashboard, sidebar, and research pronunciation gates.
+- Focused tests, TypeScript, production build, live API acceptance, and mobile browser smoke passed.
+- Physical microphone/speaker audibility and validated phoneme correctness remain evidence limitations; Phase 06 model integration was not started.

@@ -25,6 +25,7 @@ from app.routers.ml import router as ml_router
 from app.routers.research_integration import router as research_integration_router
 from app.routers.practice import router as practice_router
 from app.routers.pronunciation import router as pronunciation_router
+from app.routers.phoneme_academy import router as phoneme_academy_router
 from app.routers.reading import router as reading_router
 from app.routers.speech import router as speech_router
 from app.routers.speaking import router as speaking_examiner_router
@@ -85,6 +86,7 @@ app.include_router(users_router, prefix="/users")
 app.include_router(writing_router)
 app.include_router(practice_router, prefix="/practice")
 app.include_router(pronunciation_router)
+app.include_router(phoneme_academy_router)
 app.include_router(reading_router)
 app.include_router(dashboard_router, prefix="/dashboard")
 app.include_router(diagnostic_router)

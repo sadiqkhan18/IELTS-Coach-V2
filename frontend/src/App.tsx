@@ -21,7 +21,7 @@ const ListeningExaminerRedesignPage = lazy(() => import('./pages/ListeningExamin
 const ListeningMockExperienceRedesignPage = lazy(() => import('./pages/ListeningMockExperienceRedesignPage').then((module) => ({ default: module.ListeningMockExperienceRedesignPage })))
 const AdvancedListeningWorkspacePage = lazy(() => import('./pages/AdvancedListeningWorkspacePage').then((module) => ({ default: module.AdvancedListeningWorkspacePage })))
 const PronunciationLabRedesignPage = lazy(() => import('./pages/PronunciationLabRedesignPage').then((module) => ({ default: module.PronunciationLabRedesignPage })))
-const PhonemePracticePage = lazy(() => import('./pages/PhonemePracticePage').then((module) => ({ default: module.PhonemePracticePage })))
+const PhonemeAcademyPage = lazy(() => import('./pages/PhonemeAcademyPage').then((module) => ({ default: module.PhonemeAcademyPage })))
 const GrammarVocabularyPage = lazy(() => import('./pages/GrammarVocabularyPage').then((module) => ({ default: module.GrammarVocabularyPage })))
 const LearningPlanRedesignPage = lazy(() => import('./pages/LearningPlanRedesignPage').then((module) => ({ default: module.LearningPlanRedesignPage })))
 const DiagnosticRedesignPage = lazy(() => import('./pages/DiagnosticRedesignPage').then((module) => ({ default: module.DiagnosticRedesignPage })))
@@ -65,7 +65,7 @@ function App() {
             <Route path="/listening" element={<AdvancedListeningWorkspacePage />} />
             <Route path="/listening/modules" element={<ListeningExaminerRedesignPage />} />
             <Route path="/pronunciation" element={<PronunciationLabRedesignPage />} />
-            <Route path="/phonemes" element={<PhonemePracticePage />} />
+            <Route path="/phonemes" element={<PhonemeAcademyPage />} />
             <Route path="/learning-plan" element={<LearningPlanRedesignPage />} />
             <Route path="/diagnostic" element={<DiagnosticRedesignPage />} />
             <Route path="/writing" element={<WritingWorkspaceRedesignPage />} />

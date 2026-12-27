@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+from io import BytesIO
 from pathlib import Path
 import re
 from uuid import uuid4
 
 from app.config import get_settings
+
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import A4
 
 
 STARTER_BOOKS = (
@@ -36,6 +42,25 @@ STARTER_BOOKS = STARTER_BOOKS + (
     {"slug": "english-short-stories-collection", "title": "English Short Stories Collection", "author": "IELTS-Coach editorial team", "description": "An original collection of short, accessible stories with reading prompts and reflection notes.", "category": "English short stories", "difficulty": "intermediate", "pages": ["English Short Stories Collection\nTable of contents\n\n1. The Borrowed Map\n2. The Quiet Platform\n3. A Note in the Garden\n4. Story reflection\n\nThese stories are original IELTS-Coach text for independent reading. Read for meaning first; then notice the choices that shape each story.", "The Borrowed Map\n\nNadia found a map inside a second-hand atlas. One path was drawn in blue and ended at a hill outside town. She followed it on Saturday and found a bench with a view of the river. The map did not reveal treasure, but it gave her a new route home.", "The Quiet Platform\n\nAt six each morning, Arun waited on the quiet platform with a notebook. He wrote one sentence about the people who passed. One day a woman read a sentence over his shoulder and added a better ending. They began exchanging sentences before the train arrived.", "A Note in the Garden\n\nA small note asked the gardener to leave the gate open for one evening. Instead of ignoring it, she asked the neighbours. They discovered that an elderly resident wanted to see the jasmine after sunset. The garden became a shared place for an hour.", "Story reflection\n\nFor each story, identify the setting, the change, and the decision that connects them. Support an interpretation with a detail from the text. A good reading note is brief, specific, and honest about uncertainty."]},
 )
 
+# Phase 05 original handbook.  It is intentionally a compact, chapter-based
+# resource and uses the same shared-book seeding path as the existing library.
+STARTER_BOOKS = STARTER_BOOKS + (
+    {"slug": "english-phonetics-pronunciation-handbook", "title": "English Phonetics and Pronunciation", "author": "IELTS-Coach editorial team", "description": "An original 44-sound British English classroom handbook with IPA, Roman Urdu guidance, examples, practice sentences, and review activities.", "category": "Pronunciation", "difficulty": "foundation", "pages": [
+        "English Phonetics and Pronunciation\nIELTS-Coach Learning Handbook\nTraditional British English classroom inventory\nOriginal project-owned educational content",
+        "Contents\n\n1. How to use this handbook\n2. Consonants\n3. Short vowels\n4. Long vowels\n5. Diphthongs\n6. Minimal comparisons\n7. Practice and review\n8. Glossary and answers",
+        "How to use this handbook\n\nIPA symbols are teaching labels, not pronunciation scores. Read the English explanation, read the Roman Urdu prompt, listen to example words, and say the practice sentence. English sound inventories vary by accent; this handbook uses a conventional British classroom inventory. No anatomy illustrations are used.",
+        "Consonants: /p/ /b/ /t/ /d/ /k/ /g/ /f/ /v/ /θ/ /ð/ /s/ /z/\n\nUse pairs such as pen/baby, tea/day, key/go, fine/very, think/this, and see/zoo. Compare the two sounds only as a listening practice. Spelling is a clue, not a guarantee. Roman Urdu tip: awaaz ko pehle aahista lafz mein sunain, phir poora lafz bolain.",
+        "Consonants: /ʃ/ /ʒ/ /h/ /tʃ/ /dʒ/ /m/ /n/ /ŋ/ /l/ /r/ /j/ /w/\n\nExamples include she, vision, house, chair, job, me, name, sing, light, red, yes, and we. Make a three-word sentence with one target sound. If a transcript is available, it can show words and timing; it does not prove phoneme correctness.",
+        "Short vowels: /ɪ/ /e/ /æ/ /ɒ/ /ʌ/ /ʊ/ /ə/\n\nPractise sit, bed, cat, hot, cup, book, and about. Contrast short vowels with a clear word pair, then use the sound in a sentence. Roman Urdu tip: chhoti vowel ko kheenchne ke bajaye mukhtasar aur saaf bolain; har lafz ko apne context mein yaad karain.",
+        "Long vowels: /iː/ /ɑː/ /ɔː/ /uː/ /ɜː/\n\nPractise see, car, thought, food, and bird. A long vowel is a teaching description of duration and quality, not permission to exaggerate it. Read the example words at normal speed after one slow repetition.",
+        "Diphthongs: /eɪ/ /aɪ/ /ɔɪ/ /əʊ/ /aʊ/ /ɪə/ /eə/ /ʊə/\n\nPractise day, my, boy, go, now, near, air, and tour. Notice the movement between two positions in the sound. Do not treat an accent difference as an error by default; use intelligibility and repeatable evidence as your practice goals.",
+        "Practice sentences\n\nThe three students think carefully.\nThe green bird waits near the old road.\nA young learner reads a clear example aloud.\n\nRead once for meaning, once slowly for the target sound, and once naturally. Record yourself only with permission and keep the recording private.",
+        "Minimal comparisons\n\nCompare /θ/ and /ð/ in think and this, /p/ and /b/ in pen and Ben, /s/ and /z/ in sip and zip, /ɪ/ and /iː/ in sit and seat, and /ʊ/ and /uː/ in full and fool. The point is to hear and practise a contrast, not to assign a personal score.",
+        "Review activities\n\nChoose five sounds and write one example word for each. Read three practice sentences. Circle the spelling that helped you and mark one word where spelling did not predict the sound. Complete the website quiz for the selected lesson, then review every explanation before trying again.",
+        "Glossary and answer guidance\n\nIPA: a shared symbol system for representing speech sounds. Consonant: a sound made with a narrowing or closure. Vowel: a sound made with an open vocal tract. Diphthong: a vowel movement within one syllable. Schwa: the /ə/ symbol used in many unstressed syllables. Quiz answers are shown after deterministic grading; quiz accuracy is not an IELTS band or pronunciation correctness score.",
+    ]},
+)
+
 
 def storage_root() -> Path:
     configured = Path(get_settings().library_storage_directory)
@@ -57,39 +82,46 @@ def _escape_pdf(text: str) -> str:
 
 
 def build_original_pdf(pages: list[str]) -> bytes:
-    """Create a small, valid text PDF for original application booklets."""
-    page_ids = list(range(3, 3 + len(pages)))
-    content_ids = list(range(3 + len(pages), 3 + (len(pages) * 2)))
-    font_id = 3 + (len(pages) * 2)
-    objects: dict[int, bytes] = {
-        1: b"<< /Type /Catalog /Pages 2 0 R >>",
-        2: f"<< /Type /Pages /Kids [{' '.join(f'{item} 0 R' for item in page_ids)}] /Count {len(pages)} >>".encode(),
-        font_id: b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-    }
-    for index, page_id in enumerate(page_ids):
-        content_id = content_ids[index]
-        lines = pages[index].splitlines() or [""]
-        commands = ["BT", "/F1 18 Tf", "72 740 Td"]
-        for line_index, line in enumerate(lines):
-            if line_index == 1:
-                commands.extend(["0 -30 Td", "/F1 12 Tf"])
-            elif line_index > 1:
-                commands.append("0 -20 Td")
-            commands.append(f"({_escape_pdf(line[:110])}) Tj")
-        commands.append("ET")
-        stream = "\n".join(commands).encode("ascii")
-        objects[page_id] = f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 {font_id} 0 R >> >> /Contents {content_id} 0 R >>".encode()
-        objects[content_id] = f"<< /Length {len(stream)} >>\nstream\n".encode() + stream + b"\nendstream"
-    output = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
-    offsets = [0]
-    for object_id in range(1, font_id + 1):
-        offsets.append(len(output))
-        output.extend(f"{object_id} 0 obj\n".encode() + objects[object_id] + b"\nendobj\n")
-    xref = len(output)
-    output.extend(f"xref\n0 {font_id + 1}\n0000000000 65535 f \n".encode())
-    output.extend("".join(f"{offset:010d} 00000 n \n" for offset in offsets[1:]).encode())
-    output.extend(f"trailer\n<< /Size {font_id + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode())
-    return bytes(output)
+    """Create readable, wrapped original booklet pages with IPA-capable font."""
+    output = BytesIO()
+    pdf = canvas.Canvas(output, pagesize=A4)
+    font_name = "Helvetica"
+    for candidate in (Path("C:/Windows/Fonts/arial.ttf"), Path("C:/Windows/Fonts/DejaVuSans.ttf"), Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")):
+        if candidate.exists():
+            try:
+                pdfmetrics.registerFont(TTFont("IELTSUnicode", str(candidate)))
+                font_name = "IELTSUnicode"
+                break
+            except (OSError, ValueError):
+                continue
+    width, height = A4
+    for page_number, page in enumerate(pages, 1):
+        text = pdf.beginText(48, height - 58)
+        text.setFont(font_name, 17)
+        lines_written = 0
+        for raw_line in (page.splitlines() or [""]):
+            line = raw_line.strip()
+            size = 17 if lines_written == 0 else 10.5
+            text.setFont(font_name, size)
+            words = line.split() or [""]
+            current = ""
+            for word in words:
+                candidate = f"{current} {word}".strip()
+                if current and pdfmetrics.stringWidth(candidate, font_name, size) > width - 96:
+                    text.textLine(current)
+                    lines_written += 1
+                    current = word
+                else:
+                    current = candidate
+            text.textLine(current)
+            lines_written += 1
+        text.setFont(font_name, 8)
+        text.textLine("")
+        text.textLine(f"IELTS-Coach original learning content  ·  Page {page_number}")
+        pdf.drawText(text)
+        pdf.showPage()
+    pdf.save()
+    return output.getvalue()
 
 
 def ensure_starter_pdf(book: dict[str, object]) -> tuple[str, int]:
