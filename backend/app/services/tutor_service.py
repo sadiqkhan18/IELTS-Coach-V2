@@ -505,6 +505,7 @@ class TutorService:
         )
         answer = ""
         source = "rule_based"
+        provider_unavailable = False
         corrections = _conversation_corrections(message) if correction_preference != "conversation_only" else []
         mode = "free_conversation"
         uncertainty = None
@@ -520,9 +521,14 @@ class TutorService:
                 mode = str(parsed.get("mode") or "free_conversation")[:40]
                 uncertainty = str(parsed.get("uncertainty"))[:500] if parsed.get("uncertainty") else None
         except Exception:
-            answer = ""
+            # Never present deterministic fallback text as an AI answer.
+            provider_unavailable = True
         if not answer:
-            answer = self._fallback(message, context, knowledge["sources"])
+            if provider_unavailable:
+                answer = "The configured AI Tutor provider did not return a response within its safe time limit. No AI-generated answer was produced. Please retry, or continue with the evidence-based practice modules while the provider is unavailable."
+                source = "provider_unavailable"
+            else:
+                answer = self._fallback(message, context, knowledge["sources"])
         if source == "rule_based" and quiz:
             answer += "\n\nI prepared a short interactive quiz below. Submit each answer to see an explanation."
         return {

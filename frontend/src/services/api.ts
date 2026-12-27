@@ -5,6 +5,7 @@ import type { GrammarSession, GrammarSessionHistory, GrammarSubmitResult, Gramma
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8001').replace(/\/$/, '')
 const DEFAULT_REQUEST_TIMEOUT_MS = 30_000
 const AUDIO_REQUEST_TIMEOUT_MS = 120_000
+const TUTOR_REQUEST_TIMEOUT_MS = 35_000
 
 async function fetchWithTimeout(input: RequestInfo | URL, options: RequestInit = {}, timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS): Promise<Response> {
   const controller = new AbortController()
@@ -46,13 +47,13 @@ export async function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
   return response.json() as Promise<HealthResponse>
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function request<T>(path: string, options: RequestInit = {}, timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS): Promise<T> {
   const headers = new Headers(options.headers)
   headers.set('Content-Type', 'application/json')
   const token = localStorage.getItem('ielts_coach_token')
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
-  const response = await fetchWithTimeout(`${apiBaseUrl}${path}`, { ...options, headers })
+  const response = await fetchWithTimeout(`${apiBaseUrl}${path}`, { ...options, headers }, timeoutMs)
   const body = await response.json().catch(() => null) as { detail?: string } | null
   if (!response.ok) throw new Error(body?.detail ?? `Request failed with ${response.status}`)
   return body as T
@@ -196,7 +197,7 @@ export function deleteTutorConversation(conversationId: number) {
 }
 
 export function sendTutorMessage(conversationId: number, content: string, personalizationEnabled?: boolean, correctionPreference: 'immediate' | 'gentle' | 'end_of_session' | 'conversation_only' = 'gentle') {
-  return request<TutorMessage>(`/tutor/conversations/${conversationId}/messages`, { method: 'POST', body: JSON.stringify({ content, personalization_enabled: personalizationEnabled, correction_preference: correctionPreference }) })
+  return request<TutorMessage>(`/tutor/conversations/${conversationId}/messages`, { method: 'POST', body: JSON.stringify({ content, personalization_enabled: personalizationEnabled, correction_preference: correctionPreference }) }, TUTOR_REQUEST_TIMEOUT_MS)
 }
 
 export function getTutorDailySummary() {

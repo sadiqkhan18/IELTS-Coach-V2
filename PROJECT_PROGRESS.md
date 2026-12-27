@@ -78,3 +78,11 @@ were started in this recovery session.
 - Preserved the deterministic learner activity report, existing pronunciation practice, uncertainty safeguards, and live writing examiner.
 - Actual artifact inference passed for all three models; focused tests cover hashes, contracts, minimum evidence, and fail-closed behavior.
 - Added the Phase 06 integration documentation and completion report. Phase 07 was not started.
+
+## Phase 07 — AI Tutor stabilization and system audit
+
+- Fixed the floating Tutor's confirmed cancellation race that caused permanent loading after conversation initialization.
+- Added truthful provider-unavailable handling, aligned bounded Tutor timeouts, retry controls, and whitespace input validation.
+- Live Chromium smoke passed for registration, dashboard, Tutor greeting response, route navigation, Digital Library PDF opening/search/bookmark, mobile layout, overflow, and console checks.
+- Backend focused regression passed; the full suite recorded 173 passed, 3 skipped, and one pre-existing missing phoneme calibration CSV blocker.
+- Added the complete bug inventory, Tutor verification, regression, library, grammar/vocabulary, ML, security, performance, design, and Phase 07 completion reports. Phase 08 was not started.

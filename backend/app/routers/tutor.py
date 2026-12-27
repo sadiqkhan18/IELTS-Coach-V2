@@ -111,17 +111,20 @@ def send_message(
     current_user: User = Depends(get_current_user),
 ) -> TutorMessageRead:
     conversation = _owned_conversation(db, conversation_id, current_user)
+    content = payload.content.strip()
+    if not content:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Tutor messages cannot be blank")
     personalization = conversation.personalization_enabled if payload.personalization_enabled is None else payload.personalization_enabled
-    user_message = TutorMessage(conversation_id=conversation.id, role="user", content=payload.content.strip())
+    user_message = TutorMessage(conversation_id=conversation.id, role="user", content=content)
     cloud_consent = has_cloud_ai_consent(db, current_user.id)
-    if not _is_simple_greeting(payload.content):
+    if not _is_simple_greeting(content):
         try:
             reserve_if_cloud_enabled(db, current_user.id, cloud_consent)
         except CloudQuotaExceeded as exc:
             raise HTTPException(status_code=429, detail=str(exc), headers={"Retry-After": str(exc.retry_after_seconds)}) from exc
     db.add(user_message)
     history = [{"role": item.role, "content": item.content} for item in conversation.messages[-8:]]
-    result = tutor_service.reply(db, current_user, payload.content.strip(), personalization, cloud_consent, payload.correction_preference, history)
+    result = tutor_service.reply(db, current_user, content, personalization, cloud_consent, payload.correction_preference, history)
     assistant_message = TutorMessage(
         conversation_id=conversation.id,
         role="assistant",
