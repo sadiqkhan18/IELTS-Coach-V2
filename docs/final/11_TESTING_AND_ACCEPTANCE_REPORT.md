@@ -1,0 +1,40 @@
+# Testing and Acceptance Report
+
+## Automated checks
+
+| Check | Result | Notes |
+|---|---|---|
+| Backend Pytest | 174 passed, 3 skipped in the verified baseline | Skips are environment/resource guards; reasons are retained in the test output and prior phase reports |
+| TypeScript | Passed | `npm run build` runs `tsc --noEmit` first |
+| Vite production build | Passed | Existing source compiled successfully |
+| Playwright baseline | 3 passed | Existing `frontend/e2e/phase07_1.spec.ts` covers registration/navigation/Tutor, Reading/Grammar, Vocabulary/Phoneme/Library/mobile |
+| Phase 08 browser capture | Passed | 21 sanitized screenshots; 0 console errors; 0 page errors; no measured overflow |
+| Health/readiness | Passed | `ok` / `ready`; PostgreSQL connected |
+| OpenAPI | Passed | 121 live paths captured to `docs/final/openapi.json` |
+| Alembic | Passed | `0010_grammar_activity (head)` |
+| Research inference | Passed | Three supplied models inferred with compatible inputs |
+
+## Browser acceptance matrix
+
+The shared catalogue audit found 19 actual project-owned PDFs: 18 ten-page booklets and the eleven-page `english-phonetics-pronunciation-handbook.pdf`. Byte-level PDF page counts matched the recorded catalogue values, and the PDF.js audit rendered page 1 of every shared book with no reader error.
+
+| ID | Module | Actual result | Evidence | Status |
+|---|---|---|---|---|
+| A01 | Login/registration | Dedicated sanitized learner registered and dashboard opened | `01-login.png`, `02-registration.png`, `03-dashboard-light.png` | PASS |
+| A02 | Dashboard themes | Light and dark routes rendered | `03-dashboard-light.png`, `04-dashboard-dark.png` | PASS |
+| A03 | Speaking | Workspace loaded without console errors | `05-speaking.png` | PASS (route/UI) |
+| A04 | Listening | Workspace and directory loaded | `06-listening.png` | PASS (route/UI) |
+| A05 | Reading | Workspace loaded | `07-reading.png` | PASS (route/UI) |
+| A06 | Writing | Workspace loaded | `08-writing.png` | PASS (route/UI) |
+| A07 | Mock exam | Mock hub loaded | `09-mock-exam.png` | PASS (route/UI) |
+| A08 | Phoneme Academy | Curriculum loaded; lesson and quiz result captured | `10-phoneme-academy.png`, `17-phoneme-lesson.png`, `18-phoneme-quiz-result.png` | PASS |
+| A09 | Pronunciation/early warning | Lab and study-plan/report routes loaded | `11-pronunciation-lab.png`, `12-study-plan-early-warning.png` | PASS (route/UI) |
+| A10 | History/grammar/vocabulary | Consolidated pages loaded | `13-assessment-history.png`, `14-grammar-vocabulary.png` | PASS (route/UI) |
+| A11 | Library | 19 shared-book directory rendered (18 existing plus the 11-page Phonetics handbook); compact cards | `15-digital-library.png`, `library-pdf-summary.json` | PASS |
+| A12 | Reader | PDF.js rendered page 1 for all 19 shared PDFs; shared reader opened | `19-library-reader.png`, `library-pdf-summary.json` | PASS |
+| A13 | Tutor | Full page and floating drawer opened | `16-ai-tutor.png`, `20-ai-tutor-drawer.png` | PASS (UI); real provider separately verified |
+| A14 | Responsive | 390px dashboard rendered without overflow | `21-mobile-dashboard.png`, summary JSON | PASS |
+
+## Manual/environment-dependent acceptance
+
+Browser recording implementation, uploaded-audio processing contracts, and speech unavailable states are covered by code/tests. Physical microphone permission, actual live speech-to-text, and audible playback were not observed in this headless acceptance run and remain manual tasks. Groq was not required because Ollama was configured and verified.

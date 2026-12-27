@@ -1,0 +1,8 @@
+flowchart TD
+  Choose[Choose skill, track, or mock] --> Load[Load deterministic catalogue]
+  Load --> Work[Answer, record, or draft in browser]
+  Work --> Submit[Submit once with session/attempt id]
+  Submit --> Grade[Deterministic grading or bounded AI assessment]
+  Grade --> Save[Persist owned session, mistakes, and activity]
+  Save --> History[History and dashboard aggregation]
+  Save --> Retry[Retry selected content intentionally]

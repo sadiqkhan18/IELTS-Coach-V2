@@ -1,0 +1,17 @@
+flowchart TB
+  subgraph EW[Early warning research]
+    OULAD[OULAD activity] --> F1[Strict day-30 features]
+    F1 --> RF[Random Forest]
+    RF --> EWO[Research probability + threshold]
+  end
+  subgraph PR[Pronunciation research]
+    WAV[Audio + SpeechOcean762 boundaries] --> W2V[Frozen Wav2Vec2 layer 6]
+    W2V --> EMB[768-d mean-frame embeddings]
+    EMB --> PRF[Random Forest native 0-2]
+    PRF --> CAL[Speaker-grouped calibration gate]
+  end
+  subgraph WR[Writing research]
+    ESSAY[Task 2 essay + question] --> TF[TF-IDF and linguistic features]
+    TF --> RIDGE[Ridge regression]
+    RIDGE --> WRO[Research band + calibration gate]
+  end

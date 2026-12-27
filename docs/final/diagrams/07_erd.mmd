@@ -1,0 +1,25 @@
+erDiagram
+  users ||--o{ practice_sessions : owns
+  users ||--o{ grammar_practice_sessions : owns
+  users ||--o{ diagnostic_assessments : owns
+  users ||--o{ student_preferences : owns
+  users ||--o{ tutor_conversations : owns
+  tutor_conversations ||--o{ tutor_messages : contains
+  users ||--o{ student_vocabulary : owns
+  student_vocabulary ||--o{ vocabulary_reviews : has
+  users ||--o{ vocabulary_reviews : owns
+  users ||--o{ vocabulary_quiz_attempts : owns
+  users ||--o{ learning_activity_events : creates
+  practice_sessions ||--o{ learning_activity_events : records
+  users ||--o{ library_reading_progress : owns
+  library_books ||--o{ library_reading_progress : tracks
+  users ||--o{ library_bookmarks : owns
+  library_books ||--o{ library_bookmarks : has
+  users ||--o{ library_notes : owns
+  library_books ||--o{ library_notes : has
+  users ||--o{ library_highlights : owns
+  library_books ||--o{ library_highlights : has
+  users ||--o{ library_collections : owns
+  library_collections ||--o{ library_collection_items : contains
+  library_books ||--o{ library_collection_items : appears_in
+  users ||--o{ cloud_ai_usage : consumes

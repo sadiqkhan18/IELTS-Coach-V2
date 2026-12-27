@@ -1,0 +1,14 @@
+sequenceDiagram
+  participant S as Student
+  participant FE as Tutor UI
+  participant API as Tutor service
+  participant C as PostgreSQL context
+  participant O as Ollama qwen3:4b
+  S->>FE: Open drawer / send message
+  FE->>API: authenticated message
+  API->>C: learner preferences, history, mistakes, consent
+  C-->>API: owned context
+  API->>O: bounded grounded request (think=false, 512 tokens)
+  O-->>API: provider response or timeout
+  API->>C: persist conversation and uncertainty metadata
+  API-->>FE: actual response, provider, retryable error if needed

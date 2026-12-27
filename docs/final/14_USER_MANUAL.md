@@ -1,0 +1,35 @@
+# Student User Manual
+
+## 1. Account and dashboard
+
+Open the V2 frontend, choose **Create an account**, enter your name, email, password, and target band, then sign in. The dashboard shows your owned progress, practice rhythm, mistakes, vocabulary, reading progress, skill indicators, and next useful move. Use Profile and Preferences to update your target.
+
+## 2. Practice modules
+
+Use the fixed sidebar for Speaking, Reading, Writing, Listening, or Digital Library. Select a reviewed activity, answer or record, and submit once. Results explain whether a score is deterministic, a coaching estimate, or unavailable. Practice estimates are not official IELTS scores.
+
+Speaking provides Part 1/2/3 topics, cue-card preparation, timers, recording, transcript/coaching feedback where resources are available, and history. Listening provides section navigation, labelled synthetic playback, answer persistence, deterministic grading, explanations, and saved attempts. Reading supports Academic and General Training content, passage evidence, deterministic grading, and read-aloud evidence. Writing supports task selection, editor, word count, draft analysis, feedback, and mock workflows.
+
+## 3. Grammar and vocabulary
+
+Open Grammar & Vocabulary. Grammar sessions keep legitimate written-answer formats and show explanations after submission. Vocabulary includes dictionary lookup, saved notebook words, flashcards/review, Urdu content where available, and quiz grading. If a translation is unavailable, the application says so instead of inventing one.
+
+## 4. Phoneme Academy and Pronunciation Lab
+
+Phoneme Academy contains 44 lessons and 220 deterministic quiz questions with English and Roman Urdu guidance, example words, sentences, synthetic playback, and browser recording practice. Quiz accuracy is learning evidence, not proof of pronunciation correctness. Pronunciation Lab shows general dataset-based practice priorities and honest evidence status. `Not enough evidence` means the supplied research calibration does not support a personal score range or weakness claim.
+
+## 5. Library and reader
+
+Digital Library shows compact cards for shared original booklets and any private rights-cleared uploads. Choose **Read now**, then use PDF.js controls for previous/next page, page number, zoom, rotation, fullscreen, search, bookmarks, notes, highlights, and continue reading. Private uploads remain tied to your account; confirm you have the right to store a PDF.
+
+## 6. Study plan, history, and Tutor
+
+Study Plan and early warning shows transparent support reasons based on records before a selected cutoff. History shows owned attempts and mistakes. Open the floating **Ask Tutor** button or Full Tutor, type an IELTS question, and send. The local provider may take several seconds; a timeout is shown with retry rather than a fabricated response. Voice input requires browser microphone permission.
+
+## 7. Theme and sign out
+
+Use the theme button in the sidebar or mobile bar to switch light/dark mode. Choose **Sign out** when finished. Never share your password, token, private recording, or uploaded PDF.
+
+## Screenshot guide
+
+Actual sanitized screenshots are in `screenshots/`, including `03-dashboard-light.png`, `05-speaking.png`, `10-phoneme-academy.png`, `15-digital-library.png`, `19-library-reader.png`, and `21-mobile-dashboard.png`.

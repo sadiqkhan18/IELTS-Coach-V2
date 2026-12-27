@@ -1,0 +1,33 @@
+# Teacher Demonstration Guide (10–15 minutes)
+
+## Suggested sequence
+
+1. Introduce the IELTS preparation problem and the narrowed, evidence-aware scope.
+2. Start the two local services and show `/health` and `/ready`.
+3. Register a disposable learner and show the approved dashboard in light and dark themes.
+4. Open Speaking or Reading to demonstrate a normal deterministic practice workflow.
+5. Open Phoneme Academy, start a lesson, and submit the deterministic quiz.
+6. Open Pronunciation Lab and explain the general practice list versus personal weakness claim; show `NOT_ENOUGH_EVIDENCE`.
+7. Open Study Plan and explain strict pre-cutoff activity/score support rules.
+8. Run the three actual research demonstrations from the project root:
+
+```powershell
+python scripts\verify_phase06_inference.py
+```
+
+Use the existing model integration instructions and manifests; the command must load the supplied artifacts and print status/latency, not a hardcoded output. The archives remain outside the source release at `D:\IELTS-COACH-V2-MODELS` and are identified by the fingerprints in `10_MODEL_EVALUATION_AND_LIMITATIONS.md`.
+
+9. Explain early-warning metrics and OULAD transfer limitations.
+10. Explain Wav2Vec2 features, speaker-disjoint evaluation, and pronunciation calibration.
+11. Show the writing label audit and Task 2 Ridge metrics; state that it is research-only, not examiner-certified.
+12. Open the Tutor drawer and, if Ollama is running, send one bounded IELTS question. Show the actual provider metadata and latency.
+13. Open Digital Library and reader controls, then explain ownership and PDF validation.
+14. Show architecture, database ERD, OpenAPI, test results, and the release manifest.
+
+## Backup path
+
+If Ollama, speech hardware, or a microphone is unavailable, demonstrate the captured Tutor drawer, deterministic Phoneme quiz, Library reader, and stored model evidence. State the environment limitation explicitly. Do not claim a synthetic route proves live speech or provider generation.
+
+## Evidence locations
+
+`docs/final/screenshots/`, `docs/final/openapi.json`, `docs/PHASE06_COMPLETION_REPORT.md`, `docs/PHASE07_1_BLOCKER_RESOLUTION_REPORT.md`, and the model manifests under the ignored local runtime directory.

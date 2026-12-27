@@ -1,0 +1,19 @@
+# Project Release Manifest
+
+## Archive
+
+`release/IELTS-Coach-V2-Sadiq-Ullah-34.zip`
+
+The archive is built from a sanitized allowlist and excludes active `.env` files, learner databases, password hashes, tokens, recordings, private uploads, raw datasets, `node_modules`, virtual environments, browser caches, temporary test output, model binaries, and model caches. It includes source, migrations, dependency manifests/locks, `.env.example` files, startup scripts, tests, original educational content/shared PDFs, final reports, editable diagrams, generated OpenAPI, model manifests/instructions, and verification scripts.
+
+## Verification checklist
+
+- [ ] ZIP contents list contains no `.env`, `node_modules`, `*.joblib`, database backup, recording, or private upload.
+- [ ] Required `backend/app`, `backend/alembic`, `frontend/src`, tests, scripts, `docs/final`, and shared library PDFs are present.
+- [ ] The archive extracts into a temporary directory without overwriting the active project.
+- [ ] The extracted documentation includes the OpenAPI JSON, diagrams, screenshots, and technical PDF.
+- [ ] Model archives remain preserved at the authorized external path and are supplied by fingerprint/import instructions rather than copied blindly.
+
+## Source checkpoint
+
+The old project `D:\IELTS PROJECT` is read-only reference material. The active V2 tree is the only implementation/release source. The approved HTML remains byte-identical to its recorded baseline.

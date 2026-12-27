@@ -1,0 +1,13 @@
+flowchart LR
+  U[Student / teacher] --> FE[React + TypeScript + Vite frontend]
+  FE --> API[FastAPI REST API]
+  API --> AUTH[JWT authentication and ownership checks]
+  API --> DB[(PostgreSQL ielts_coach_v2)]
+  API --> CONTENT[Deterministic IELTS content and PDF library]
+  API --> AI[Ollama qwen3:4b<br/>optional Groq]
+  API --> SPEECH[Speech processing services]
+  API --> ML[Research model runtime]
+  ML --> EW[Early warning RF]
+  ML --> PR[Wav2Vec2 + RF pronunciation]
+  ML --> WR[TF-IDF + Ridge writing]
+  API --> OBS[Health, readiness, reports]

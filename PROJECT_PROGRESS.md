@@ -94,3 +94,13 @@ were started in this recovery session.
 - Restored the exact ignored Phase 04 calibration holdout and residual CSVs from the read-only previous project after SHA-256, configuration, row-count, and speaker-disjointness checks; the calibration regression now passes.
 - Added meaningful Playwright coverage for registration, approved navigation, Tutor UI, Reading, Grammar, Vocabulary, Phoneme Academy, Digital Library PDF actions, and mobile overflow. The suite passes 3/3 against the canonical 5174 frontend.
 - Full backend regression passes 174 tests with 3 documented skips. TypeScript and Vite production build pass. Physical speech resources and Groq remain environment/user-dependent. Phase 08 was not started.
+## Phase 08 — final acceptance and submission preparation
+
+- Final proposal and teacher-requirement audit completed.
+- Live API OpenAPI captured with 121 paths; PostgreSQL head verified at `0010_grammar_activity`.
+- Backend regression: 174 passed, 3 skipped, 19 warnings; TypeScript/Vite build passed; existing Playwright suite 3 passed.
+- Live browser acceptance captured 21 sanitized screenshots with zero console/page errors and no measured horizontal overflow.
+- All 19 shared PDFs rendered through PDF.js; 18 ten-page booklets and the 11-page Phonetics handbook verified.
+- Actual three-model inference rerun through `scripts/verify_phase06_inference.py`; research-only and uncertainty gates preserved.
+- Final documentation, technical PDF, editable Mermaid diagrams, OpenAPI JSON, and sanitized release archive prepared under `docs/final/` and `release/`.
+- Physical microphone, live speech-to-text, audible playback, and optional Groq remain explicitly manual/environment-dependent.

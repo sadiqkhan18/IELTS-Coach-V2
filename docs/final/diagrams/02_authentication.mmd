@@ -1,0 +1,13 @@
+sequenceDiagram
+  participant B as Browser
+  participant A as FastAPI auth
+  participant P as PostgreSQL
+  B->>A: POST /auth/register or /auth/login
+  A->>P: lookup user / persist Argon2 hash
+  P-->>A: user record
+  A-->>B: short-lived JWT access token
+  B->>A: protected request + Bearer token
+  A->>A: decode token and load current user
+  A->>P: ownership-scoped query
+  P-->>A: permitted data only
+  A-->>B: response

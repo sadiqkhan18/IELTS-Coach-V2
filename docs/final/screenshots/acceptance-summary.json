@@ -1,0 +1,199 @@
+{
+  "generated_at": "2026-12-27T19:19:02.356Z",
+  "base_url": "http://127.0.0.1:5174",
+  "screenshots": [
+    {
+      "name": "01-login",
+      "route": "/login",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "02-registration",
+      "route": "/register",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "03-dashboard-light",
+      "route": "/dashboard",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "04-dashboard-dark",
+      "route": "/dashboard",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "05-speaking",
+      "route": "/speaking",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "06-listening",
+      "route": "/listening",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "07-reading",
+      "route": "/reading",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "08-writing",
+      "route": "/writing",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "09-mock-exam",
+      "route": "/mock-exam",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "10-phoneme-academy",
+      "route": "/phonemes",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "11-pronunciation-lab",
+      "route": "/pronunciation",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "12-study-plan-early-warning",
+      "route": "/learning-plan",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "13-assessment-history",
+      "route": "/history",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "14-grammar-vocabulary",
+      "route": "/grammar-vocabulary",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "15-digital-library",
+      "route": "/library",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "16-ai-tutor",
+      "route": "/tutor",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "17-phoneme-lesson",
+      "route": "/phonemes",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "18-phoneme-quiz-result",
+      "route": "/phonemes",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "19-library-reader",
+      "route": "/library/reader/19",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "20-ai-tutor-drawer",
+      "route": "/dashboard",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "21-mobile-dashboard",
+      "route": "/dashboard",
+      "viewport": 390,
+      "documentWidth": 390,
+      "bodyWidth": 390,
+      "horizontalOverflow": false
+    }
+  ],
+  "console_error_count": 0,
+  "page_error_count": 0,
+  "console_errors": [],
+  "page_errors": [],
+  "all_captured_routes_without_overflow": true
+}
