@@ -56,7 +56,7 @@ function App() {
             <Route path="/practice/results/:sessionId" element={<PracticeResultExperiencePage />} />
             <Route path="/grammar" element={<Navigate to="/grammar-vocabulary?tab=grammar" replace />} />
             <Route path="/grammar-vocabulary" element={<GrammarVocabularyPage />} />
-            <Route path="/vocabulary" element={<Navigate to="/grammar-vocabulary?tab=vocabulary" replace />} />
+            <Route path="/vocabulary" element={<VocabularyBuilderPage />} />
             <Route path="/speech" element={<SpeechStudioRedesignPage />} />
             <Route path="/speech/analytics" element={<SpeechAnalyticsRedesignPage />} />
             <Route path="/speaking" element={<SpeakingVoiceExaminerRedesignPage />} />
@@ -74,7 +74,6 @@ function App() {
             <Route path="/reading/drill" element={<AdvancedReadAloudCoachPage />} />
             <Route path="/profile/preferences" element={<ProfilePreferencesRedesignPage />} />
             <Route path="/tutor" element={<AITutorRedesignPage />} />
-            <Route path="/vocabulary" element={<VocabularyBuilderPage />} />
             <Route path="/library/books/:bookId" element={<LibraryReaderPage />} />
             <Route path="/library/reader/:bookId" element={<LibraryReaderPage />} />
             <Route path="/library" element={<LibraryPage />} />
