@@ -321,3 +321,16 @@ textarea {
   .approved-dashboard .approved-dashboard-page > main { padding:24px 16px 40px; }
   .approved-dashboard .approved-dashboard-header > div:last-child { width:100%; }
 }
+
+/* Fixed desktop rail: only the navigation region may scroll independently. */
+@media (min-width:761px) {
+  .approved-wrap { display:block; min-height:100vh; }
+  .approved-sidebar { position:fixed; inset:0 auto 0 0; width:250px; height:100vh; overflow:hidden; display:flex; flex-direction:column; }
+  .approved-sidebar > .approved-brand { flex:0 0 auto; }
+  .approved-sidebar > nav { flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; scrollbar-gutter:stable; }
+  .approved-sidebar-footer { flex:0 0 auto; }
+  .approved-content { margin-left:250px; min-width:0; }
+}
+@media (max-width:760px) {
+  .approved-content { margin-left:0; }
+}
