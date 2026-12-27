@@ -7,8 +7,9 @@ type PageFrameProps = {
 }
 
 export function PageFrame({ children, maxWidth = 'max-w-7xl', className = '' }: PageFrameProps) {
+  const frameClassName = className.includes('approved-dashboard-page') ? className : `secondary-page-frame ${className}`
   return (
-    <div className={`relative z-10 min-h-screen bg-transparent text-[var(--shell-ink)] ${className}`}>
+    <div className={`relative z-10 min-h-screen bg-transparent text-[var(--shell-ink)] ${frameClassName}`}>
       <main className={`mx-auto w-full ${maxWidth} px-4 py-6 sm:px-8 sm:py-8 lg:px-10`}>
         {children}
       </main>

@@ -334,3 +334,41 @@ textarea {
 @media (max-width:760px) {
   .approved-content { margin-left:0; }
 }
+
+/* Targeted secondary-page compaction. The approved dashboard is deliberately
+   excluded so its typography, geometry, and spacing remain unchanged. */
+.approved-app:not(.approved-dashboard) .secondary-page-frame > main {
+  gap: 18px;
+  padding-top: clamp(14px, 2.5vw, 32px);
+  padding-bottom: 48px;
+}
+.approved-app:not(.approved-dashboard) .secondary-page-frame h1 { font-size: clamp(1.65rem, 2.3vw, 2rem) !important; }
+.approved-app:not(.approved-dashboard) .secondary-page-frame .border-b.pb-7 { padding-bottom: 1.25rem; }
+.approved-app:not(.approved-dashboard) .secondary-page-frame .mt-8 { margin-top: 1.5rem; }
+.approved-app:not(.approved-dashboard) .secondary-page-frame .mt-10 { margin-top: 2rem; }
+.approved-app:not(.approved-dashboard) .secondary-page-frame .rounded-3xl { border-radius: 1rem; }
+.approved-app:not(.approved-dashboard) .secondary-page-frame .gap-6 { gap: 1.25rem; }
+.approved-app:not(.approved-dashboard) .secondary-page-frame .p-6 { padding: 1.375rem; }
+.approved-app:not(.approved-dashboard) .secondary-page-frame .p-7 { padding: 1.25rem; }
+.approved-app:not(.approved-dashboard) .secondary-page-frame .p-8 { padding: 1.5rem; }
+
+/* Compact bookshelf: cards stay portrait, readable, and responsive around the
+   fixed 250px sidebar. No reader/PDF styles are included here. */
+.library-book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.library-book-card { min-width: 0; }
+.library-book-card > div:first-child { aspect-ratio: 3 / 4; }
+.library-book-card button { min-height: 2.5rem !important; padding: 0.5rem 0.65rem !important; font-size: 0.75rem; }
+.library-book-card button:only-child { width: 100%; }
+
+@media (min-width: 761px) {
+  .library-book-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+}
+@media (max-width: 760px) {
+  .approved-app:not(.approved-dashboard) .secondary-page-frame > main { padding: 20px 16px 36px; }
+  .library-book-grid { grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; }
+}
