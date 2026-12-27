@@ -37,3 +37,11 @@ authenticated backend/database checks, real microphone and audio playback,
 and optional model-backed inference. They must be run one at a time with a
 port check and a memory check before any speech inference. No such services
 were started in this recovery session.
+
+## Phase 02 — approved React shell conversion
+
+- Added the approved 3D landscape visual system as the active React application shell.
+- Preserved existing protected routes, API services, learning modules, PDF.js integration, and model safeguards.
+- TypeScript and elevated Vite production build passed; V2 preview is running on port 5174.
+- Original approved HTML remains unchanged with its expected SHA-256.
+- Full authenticated visual comparison and Playwright regression remain pending because the V2 backend/database is not configured and the current Playwright web-server setup conflicts with the required 5174 preview.
