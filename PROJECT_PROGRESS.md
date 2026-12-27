@@ -54,3 +54,10 @@ were started in this recovery session.
 - Corrected the frontend API default from legacy port 8000 to V2 port 8001.
 - Completed authenticated browser verification at all required viewports, including navigation, overflow, theme, and console checks.
 - Backend pytest collection still requires a test `DATABASE_URL`; the disposable rerun was stopped after stalling and its temporary database was removed.
+
+## Phase 03.1 — exact visual correction
+
+- Corrected the active dashboard against the approved HTML’s measured layout, colors, typography, compact controls, recommendation card, Tutor pill, sidebar order, and responsive behavior.
+- Preserved live API data, authentication, database integration, existing routes, and model safeguards.
+- Captured original/before/after desktop, laptop, and mobile evidence under `docs/phase03_1/visual-comparison/`.
+- Final TypeScript/build, target save, theme, Tutor, More navigation, console, and mobile overflow checks passed.

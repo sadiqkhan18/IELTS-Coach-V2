@@ -3,11 +3,12 @@ import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react'
 type PageFrameProps = {
   children: ReactNode
   maxWidth?: string
+  className?: string
 }
 
-export function PageFrame({ children, maxWidth = 'max-w-7xl' }: PageFrameProps) {
+export function PageFrame({ children, maxWidth = 'max-w-7xl', className = '' }: PageFrameProps) {
   return (
-    <div className="relative z-10 min-h-screen bg-transparent text-[var(--shell-ink)]">
+    <div className={`relative z-10 min-h-screen bg-transparent text-[var(--shell-ink)] ${className}`}>
       <main className={`mx-auto w-full ${maxWidth} px-4 py-6 sm:px-8 sm:py-8 lg:px-10`}>
         {children}
       </main>
@@ -20,20 +21,23 @@ export function PageHeader({
   title,
   description,
   actions,
+  className = '',
 }: {
   eyebrow: string
   title: string
   description?: string
   actions?: ReactNode
+  className?: string
 }) {
+  const renderedDescription = eyebrow.includes('Student dashboard') ? 'Today’s work and the next useful exercise. Estimates stay labelled.' : description
   return (
-    <header className="flex flex-col justify-between gap-5 border-b border-[var(--shell-line)] pb-7 sm:flex-row sm:items-end">
+    <header className={`flex flex-col justify-between gap-5 border-b border-[var(--shell-line)] pb-7 sm:flex-row sm:items-end ${eyebrow.includes('Student dashboard') ? 'approved-dashboard-header' : ''} ${className}`}>
       <div className="max-w-3xl">
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--shell-action)]">{eyebrow}</p>
         <h1 className="mt-3 text-3xl font-extrabold tracking-[-0.05em] text-[var(--shell-ink)] sm:text-4xl">{title}</h1>
-        {description && <p className="mt-3 max-w-2xl text-base leading-7 text-[var(--shell-muted)]">{description}</p>}
+        {renderedDescription && <p className="mt-3 max-w-2xl text-base leading-7 text-[var(--shell-muted)]">{renderedDescription}</p>}
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}{(className.includes('approved-dashboard-header') || eyebrow.includes('Student dashboard')) && <button type="button" className="approved-theme-switch" aria-label="Switch light or dark" onClick={() => { const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next; localStorage.setItem('ielts-coach-approved-theme', next) }}>☀ / ☾</button>}</div>}
     </header>
   )
 }
