@@ -25,14 +25,14 @@ assert.equal(await page.getByRole('link', { name: 'Open', exact: true }).count()
 assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'dashboard must not overflow horizontally')
 
 await page.goto(frontend + '/library', { waitUntil: 'domcontentloaded' })
-await page.waitForSelector('.library-book-card')
-assert.ok((await page.locator('.library-book-card').count()) >= 1, 'library must render real book cards')
+await page.waitForSelector('.library-exact-card')
+assert.ok((await page.locator('.library-exact-card').count()) >= 1, 'library must render real book cards')
 for (const name of ['All', 'Academic', 'General', 'Grammar', 'Vocabulary', 'Reading', 'Writing', 'Speaking', 'Listening', 'Pronunciation', 'Saved']) {
   assert.equal(await page.getByRole('button', { name, exact: true }).count(), 1, 'library filter missing: ' + name)
 }
-const cardBox = await page.locator('.library-book-card').first().boundingBox()
-const coverBox = await page.locator('.library-book-card .relative').first().boundingBox()
-const libraryCardCount = await page.locator('.library-book-card').count()
+const cardBox = await page.locator('.library-exact-card').first().boundingBox()
+const coverBox = await page.locator('.library-exact-card .relative').first().boundingBox()
+const libraryCardCount = await page.locator('.library-exact-card').count()
 assert.ok(cardBox && cardBox.width >= 180 && cardBox.width < 360, 'library cards must remain compact')
 assert.ok(coverBox && coverBox.height / coverBox.width > 1.2 && coverBox.height / coverBox.width < 1.45, 'book covers must remain portrait and undistorted')
 

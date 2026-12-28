@@ -35,7 +35,7 @@ const MockExamHubPage = lazy(() => import('./pages/MockExamHubPage').then((modul
 const HistoryPage = lazy(() => import('./pages/HistoryPage').then((module) => ({ default: module.HistoryPage })))
 const MLResearchAnalyticsPage = lazy(() => import('./pages/MLResearchAnalyticsPage').then((module) => ({ default: module.MLResearchAnalyticsPage })))
 const VocabularyBuilderPage = lazy(() => import('./pages/VocabularyBuilderPage').then((module) => ({ default: module.VocabularyBuilderPage })))
-const LibraryPage = lazy(() => import('./pages/LibraryRestoredPage').then((module) => ({ default: module.LibraryRestoredPage })))
+const LibraryPage = lazy(() => import('./pages/LibraryExactRestoredPage').then((module) => ({ default: module.LibraryExactRestoredPage })))
 const LibraryReaderPage = lazy(() => import('./pages/LibraryReaderPage').then((module) => ({ default: module.LibraryReaderPage })))
 
 function App() {

@@ -126,3 +126,12 @@ were started in this recovery session.
 - Fresh browser regression passed with 4 dashboard summary cells, 4 skill cards, 19 library cards, 44 phoneme lessons, one active Listening question, mobile no-overflow, and zero console errors.
 - TypeScript and an isolated Vite build passed; targeted backend suites passed after the shared-PDF backup path correction.
 - Fresh physical microphone, live Whisper transcription, and speaker audibility remain owner-confirmation requirements. The final report is docs/final/FINAL_DESIGN_AND_FUNCTIONAL_REPAIR_REPORT.md; Phase 09 was not started.
+
+## Exact Digital Library and Speaking layout restoration
+
+- Restored the active Digital Library to the approved sequence: heading, search/filter card, inline authenticated upload card, compact Recently opened section, and responsive catalogue.
+- Preserved all 19 real shared PDF records and authenticated PDF cover rendering; catalogue uses four desktop columns with responsive three/two/one-column fallbacks and portrait 3:4 covers.
+- Restored the active Speaking route to a compact cue-card workflow with a single-column main recording workspace, while retaining recording, upload, playback, STT/feedback, retry, transcript fallback, evidence, and history behavior.
+- Captured approved-reference and after screenshots for Digital Library and Speaking at 1920x1080, 1440x900, 1366x768, 1280x720, and 390x844 under `docs/final/visual-restoration/library-speaking/`.
+- Targeted browser restoration and cross-page regression passed with zero console/page errors and no mobile horizontal overflow; TypeScript and Vite production build passed.
+- The approved HTML SHA-256 remains unchanged. Phase 09 was not started.

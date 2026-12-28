@@ -342,11 +342,11 @@ export function SpeakingVoiceExaminerRedesignPage() {
   }
 
   return (
-    <PageFrame>
+    <PageFrame className="speaking-restored-page">
       <PageHeader
         eyebrow="Speaking examiner · voice workflow"
-        title="Speak naturally. Review the evidence."
-        description="Record Parts 1, 2, and 3, then review the transcript, coaching signals, timing evidence, and saved attempts in one workspace."
+        title="Speaking: cue card"
+        description="Practice Parts 1, 2, and 3, record your response, and review transcript-supported coaching evidence."
         actions={<><SecondaryButton type="button" onClick={() => void playPrompt()} disabled={!prompt}>Hear examiner question</SecondaryButton><SecondaryButton type="button" onClick={() => window.location.assign('/speech/analytics')}>Speech analytics</SecondaryButton></>}
       />
 
@@ -354,9 +354,9 @@ export function SpeakingVoiceExaminerRedesignPage() {
       {isLoading && <div className="mt-8"><StatusMessage tone="info">Loading speaking topics and saved attempts…</StatusMessage></div>}
       {!isLoading && !part && <div className="mt-8"><EmptyState title="Speaking topics are unavailable" description="The speaking topic service did not return a Part 1, 2, or 3 prompt. Try again when the backend is available." /></div>}
 
-      {part && <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
-        <div className="space-y-6">
-          <Panel className="p-5 sm:p-6">
+      {part && <div className="speaking-restored-layout mt-5 flex flex-col gap-4">
+        <div className="speaking-topic-block space-y-4">
+          <Panel className="speaking-topic-card p-4 sm:p-5">
             <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Speaking parts">
               {([1, 2, 3] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={selectedPart === item} onClick={() => choosePart(item)} className={`min-h-11 rounded-lg px-4 py-2.5 text-sm font-bold ${selectedPart === item ? 'bg-[var(--shell-ink)] text-[var(--shell-surface)]' : 'border border-[var(--shell-line)] text-[var(--shell-muted)] hover:bg-[var(--shell-hover)]'}`}>Part {item}</button>)}
               <SecondaryButton type="button" className="ml-auto" onClick={chooseRandomTopic}>Random topic</SecondaryButton>
@@ -372,13 +372,13 @@ export function SpeakingVoiceExaminerRedesignPage() {
           </Panel>
           <Panel className="p-5 sm:p-6"><div className="flex items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--shell-action)]">Mistake memory</p><h2 className="mt-2 text-xl font-bold text-[var(--shell-ink)]">Difficult words and corrections</h2></div><span className="text-xs font-semibold text-[var(--shell-muted)]">{mistakes.length} saved</span></div><div className="mt-4 space-y-3">{mistakes.slice(0, 5).map((mistake) => <div key={mistake.id} className="rounded-xl border border-[var(--shell-line)] bg-[var(--shell-control)] p-3 text-sm"><p className="font-semibold text-[var(--shell-ink)]">{mistake.evidence}</p><p className="mt-1 text-xs text-[var(--shell-muted)]">{mistake.category} · {mistake.correction}</p></div>)}{mistakes.length === 0 && <p className="text-sm text-[var(--shell-muted)]">Save a difficult phrase from an assessment report to build a private practice list.</p>}</div></Panel>
 
-          <Panel className="p-5 sm:p-6">
+          <Panel className="speaking-history-card p-4 sm:p-5">
             <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--shell-action)]">Saved attempts</p><h2 className="mt-2 text-xl font-bold text-[var(--shell-ink)]">Speaking history</h2></div><span className="text-xs font-semibold text-[var(--shell-muted)]">{history.length} saved</span></div>
             <div className="mt-4 space-y-3">{history.slice(0, 5).map((item) => <div key={item.session_id} className="rounded-xl border border-[var(--shell-line)] bg-[var(--shell-control)] p-4"><div className="flex items-center justify-between gap-3"><p className="text-sm font-bold text-[var(--shell-ink)]">Part {item.part ?? '—'} · {item.score !== null && item.score !== undefined ? `Band ${item.score.toFixed(1)}` : 'Feedback only'}</p>{item.recording_url && <button type="button" onClick={() => void playHistory(item.session_id)} className="text-xs font-bold text-[var(--shell-action)] underline">Play recording</button>}</div><p className="mt-2 line-clamp-2 text-xs leading-5 text-[var(--shell-muted)]">{item.transcript}</p></div>)}{history.length === 0 && <p className="rounded-xl border border-dashed border-[var(--shell-line)] p-4 text-sm text-[var(--shell-muted)]">Your saved speaking attempts will appear here after the first submission.</p>}{historyAudioUrl && <audio controls className="w-full" src={historyAudioUrl} aria-label="Previous speaking recording playback" />}</div>
           </Panel>
         </div>
 
-        <Panel className="p-5 sm:p-6">
+        <Panel className="speaking-workspace-card p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--shell-action)]">Voice response</p><h2 className="mt-2 text-xl font-bold text-[var(--shell-ink)]">Record your answer</h2></div><div className="rounded-lg bg-[var(--shell-control)] px-3 py-2 text-right"><p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--shell-muted)]">Suggested limit</p><p className="mt-1 text-sm font-bold text-[var(--shell-ink)]">{formatSeconds(part.response_seconds)}</p></div></div>
           <div className="mt-5"><Waveform analyser={analyser} active={recordingState === 'recording'} /></div>
           <div className="mt-4 flex flex-wrap items-center gap-3"><PrimaryButton type="button" onClick={() => void startRecording()} disabled={recordingState !== 'idle'}>{recordingState === 'recording' ? 'Recording…' : 'Start recording'}</PrimaryButton><SecondaryButton type="button" onClick={recordingState === 'paused' ? resumeRecording : pauseRecording} disabled={recordingState === 'idle'}>{recordingState === 'paused' ? 'Resume' : 'Pause'}</SecondaryButton><SecondaryButton type="button" onClick={stopRecording} disabled={recordingState === 'idle'}>Stop</SecondaryButton><span className="text-sm font-semibold text-[var(--shell-muted)]">{formatSeconds(recordingSeconds)} {recordingState === 'paused' ? '· paused' : ''}</span></div>

@@ -395,3 +395,62 @@ textarea {
   .approved-app:not(.approved-dashboard) .secondary-page-frame > main { padding: 20px 16px 36px; }
   .library-book-grid { grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; }
 }
+
+/* Exact layout restoration for the active library and speaking routes. These
+   selectors are page-scoped so the approved dashboard and other modules keep
+   their existing geometry. */
+.library-exact-page .library-filter-card { background: var(--shell-surface); }
+.library-exact-page .library-filter-buttons { min-width: 0; }
+.library-exact-page .library-exact-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.library-exact-page .library-exact-card { min-width: 0; }
+.library-exact-page .library-exact-cover { width: min(100%, 148px); margin-inline: auto; }
+.library-exact-page .library-exact-cover > div { aspect-ratio: 3 / 4; }
+.library-exact-page .library-recent-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.library-exact-page .library-recent-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  flex: 1 1 230px;
+  min-width: 0;
+  gap: 2px 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--shell-line);
+  border-radius: 10px;
+  background: var(--shell-control);
+}
+.library-exact-page .library-recent-entry:hover { background: var(--shell-hover); }
+.library-exact-page .library-recent-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; font-weight: 800; color: var(--shell-ink); }
+.library-exact-page .library-recent-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; grid-column: 1 / 2; font-size: 0.68rem; color: var(--shell-muted); }
+.library-exact-page .library-recent-action { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 0.68rem; font-weight: 800; color: var(--shell-action); }
+
+.speaking-restored-page .speaking-restored-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.speaking-restored-page .speaking-topic-block { display: contents; }
+.speaking-restored-page .speaking-topic-card { order: 1; }
+.speaking-restored-page .speaking-workspace-card { order: 2; }
+.speaking-restored-page .speaking-topic-block > section:nth-child(2) { order: 3; }
+.speaking-restored-page .speaking-history-card { order: 4; }
+.speaking-restored-page .speaking-topic-card h2 { font-size: clamp(1.25rem, 2.4vw, 1.65rem); }
+.speaking-restored-page .speaking-workspace-card canvas { height: 72px; }
+.speaking-restored-page .speaking-workspace-card audio { max-height: 40px; }
+.speaking-restored-page .speaking-workspace-card .mt-8 { margin-top: 1.25rem; }
+
+@media (max-width: 1050px) {
+  .library-exact-page .library-exact-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .library-exact-page .library-exact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .library-exact-page .library-upload-card { padding: 16px; }
+  .speaking-restored-page .speaking-restored-layout { gap: 12px; }
+  .speaking-restored-page .speaking-topic-card,
+  .speaking-restored-page .speaking-workspace-card,
+  .speaking-restored-page .speaking-topic-block > section:nth-child(2),
+  .speaking-restored-page .speaking-history-card { padding: 14px; }
+}
+@media (max-width: 479px) {
+  .library-exact-page .library-exact-grid { grid-template-columns: minmax(0, 1fr); }
+  .library-exact-page .library-exact-cover { width: min(100%, 170px); }
+}
