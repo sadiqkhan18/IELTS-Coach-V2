@@ -73,6 +73,8 @@ The verified backend baseline is 174 passed and 3 skipped; TypeScript and Vite p
 
 Physical microphone permission, live speech-to-text, and audible playback were not observed in the headless run. Browser recording and unavailable-state code paths remain implemented, but those hardware outcomes are reported as manual rather than passed.
 
+The subsequent final manual-testing pass refreshed the automated evidence and recorded a conditional acceptance: the owner must still confirm physical microphone, audible playback, live STT, and a complete voice-examiner cycle. The detailed checklist and evidence are in `manual-testing/`.
+
 ## Release and installation
 
 The installation guide uses `scripts/start_backend.ps1` and `scripts/start_frontend.ps1`, which use the V2 working directory and protect against duplicate listeners. The sanitized ZIP contains source, migrations, manifests, tests, startup scripts, shared educational PDFs, final docs, diagrams, API JSON, and model instructions/fingerprints. It excludes secrets, private data, raw datasets, model binaries/caches, and dependencies that should be installed locally.

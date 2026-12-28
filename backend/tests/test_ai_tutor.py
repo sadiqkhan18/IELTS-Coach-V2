@@ -76,3 +76,39 @@ def test_supported_conversation_correction_has_valid_source_span_and_urdu() -> N
     assert "are" in correction["suggestion"].lower()
     assert "اس" in correction["explanation_urdu"]
     assert "How is you today?"[correction["start"] : correction["end"]] == correction["original"]
+
+
+def test_english_teacher_patterns_cover_common_learner_sentences() -> None:
+    examples = {
+        "I was today fine.": "I was fine today",
+        "Yesterday I go to university.": "Yesterday I went to university",
+        "She don't like reading books.": "She doesn’t like reading books",
+        "I want improve my English.": "I want to improve my English",
+        "I am agree with you.": "I agree with you",
+    }
+
+    for sentence, expected in examples.items():
+        corrections = _conversation_corrections(sentence)
+        assert corrections
+        assert corrections[0]["suggestion"] == expected
+        assert corrections[0]["source"] == "confirmed_text_pattern"
+        assert corrections[0]["natural_alternative"] == expected
+        assert corrections[0]["roman_urdu_explanation"]
+
+
+def test_common_english_teacher_correction_does_not_call_provider(monkeypatch) -> None:
+    def fail_provider(**_kwargs):
+        raise AssertionError("supported sentence corrections should not call the model")
+
+    monkeypatch.setattr("app.services.tutor_service.get_model_provider", fail_provider)
+    result = TutorService().reply(
+        None,
+        SimpleNamespace(full_name="English Learner"),
+        "I want improve my English.",
+        personalization_enabled=True,
+        cloud_consent=False,
+    )
+
+    assert result["source"] == "rule_based_grammar"
+    assert result["mode"] == "english_teacher"
+    assert result["corrections"][0]["suggestion"] == "I want to improve my English"

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { EmptyState, PageFrame, PageHeader, Panel, PrimaryButton, ProgressBar, SecondaryButton, StatusMessage } from '../components/PagePrimitives'
 import { getListeningHistory, getListeningMistakes, getListeningTest, getListeningTests, getListeningTestPlaybackText, gradeListeningTest } from '../services/api'
+import { speakSyntheticText } from '../services/speechPlayback'
 import type { ListeningAdvancedGrade, ListeningAdvancedQuestion, ListeningAdvancedTest, ListeningAnswerValue, ListeningHistoryItem, ListeningMistake, ListeningTestSummary } from '../types/api'
 import { ListeningMockExperienceRedesignPage } from './ListeningMockExperienceRedesignPage'
 
@@ -62,6 +63,7 @@ export function AdvancedListeningWorkspacePage() {
   const [mistakes, setMistakes] = useState<ListeningMistake[]>([])
   const [answers, setAnswers] = useState<Record<string, ListeningAnswerValue>>({})
   const [sectionIndex, setSectionIndex] = useState(0)
+  const [questionIndex, setQuestionIndex] = useState(0)
   const [playedSections, setPlayedSections] = useState<string[]>([])
   const [elapsed, setElapsed] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
@@ -69,7 +71,7 @@ export function AdvancedListeningWorkspacePage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [legacyFallback, setLegacyFallback] = useState(false)
-  const speechRef = useRef<SpeechSynthesisUtterance | null>(null)
+  const speechCancelRef = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     getListeningTests().then((items) => {
@@ -78,7 +80,7 @@ export function AdvancedListeningWorkspacePage() {
     }).catch(() => setLegacyFallback(true)).finally(() => setIsLoading(false))
     getListeningHistory().then(setHistory).catch(() => undefined)
     getListeningMistakes().then(setMistakes).catch(() => undefined)
-    return () => { window.speechSynthesis.cancel(); speechRef.current = null }
+    return () => { speechCancelRef.current?.(); speechCancelRef.current = null }
   }, [])
 
   useEffect(() => {
@@ -91,7 +93,7 @@ export function AdvancedListeningWorkspacePage() {
     setError('')
     try {
       const test = await getListeningTest(testId)
-      window.speechSynthesis.cancel(); setActiveTest(test); setGrade(null); setAnswers({}); setPlayedSections([]); setSectionIndex(0); setElapsed(0)
+      speechCancelRef.current?.(); speechCancelRef.current = null; setActiveTest(test); setGrade(null); setAnswers({}); setPlayedSections([]); setSectionIndex(0); setQuestionIndex(0); setElapsed(0)
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load this Listening test') }
   }
 
@@ -101,14 +103,15 @@ export function AdvancedListeningWorkspacePage() {
     setError('')
     try {
       const playback = await getListeningTestPlaybackText(activeTest.id, section.id)
-      window.speechSynthesis.cancel()
-      const utterance = new SpeechSynthesisUtterance(playback.text)
-      utterance.rate = 0.86
-      utterance.onstart = () => { setIsPlaying(true); setPlayedSections((current) => [...new Set([...current, section.id])]) }
-      utterance.onend = () => setIsPlaying(false)
-      utterance.onerror = () => { setIsPlaying(false); setError('Browser speech playback failed before completion. Retry this section if it has not started.') }
-      speechRef.current = utterance
-      window.speechSynthesis.speak(utterance)
+      setIsPlaying(true)
+      const playbackHandle = speakSyntheticText(playback.text, {
+        rate: 0.86,
+        onStart: () => setPlayedSections((current) => [...new Set([...current, section.id])]),
+      })
+      speechCancelRef.current = playbackHandle.cancel
+      await playbackHandle.promise
+      if (speechCancelRef.current === playbackHandle.cancel) speechCancelRef.current = null
+      setIsPlaying(false)
     } catch (cause) { setIsPlaying(false); setError(cause instanceof Error ? cause.message : 'Unable to play this section') }
   }
 
@@ -124,7 +127,36 @@ export function AdvancedListeningWorkspacePage() {
   }
 
   const activeSection = activeTest?.sections[sectionIndex]
+  const activeQuestion = activeSection?.questions[questionIndex]
+  const overallQuestionNumber = activeTest && activeSection ? activeTest.sections.slice(0, sectionIndex).reduce((total, item) => total + item.questions.length, 0) + questionIndex + 1 : 0
   const answered = useMemo(() => Object.values(answers).filter((value) => Array.isArray(value) ? value.length > 0 : value.trim().length > 0).length, [answers])
+
+  function selectSection(index: number) {
+    setSectionIndex(index)
+    setQuestionIndex(0)
+  }
+
+  function previousQuestion() {
+    if (!activeTest || !activeSection) return
+    if (questionIndex > 0) setQuestionIndex((value) => value - 1)
+    else if (sectionIndex > 0) {
+      const previous = activeTest.sections[sectionIndex - 1]
+      setSectionIndex((value) => value - 1)
+      setQuestionIndex(Math.max(previous.questions.length - 1, 0))
+    }
+  }
+
+  function nextQuestion() {
+    if (!activeTest || !activeSection) return
+    if (questionIndex < activeSection.questions.length - 1) setQuestionIndex((value) => value + 1)
+    else if (sectionIndex < activeTest.sections.length - 1) {
+      setSectionIndex((value) => value + 1)
+      setQuestionIndex(0)
+    }
+  }
+
+  const isFirstQuestion = sectionIndex === 0 && questionIndex === 0
+  const isLastQuestion = !!activeTest && !!activeSection && sectionIndex === activeTest.sections.length - 1 && questionIndex === activeSection.questions.length - 1
 
   if (legacyFallback) return <ListeningMockExperienceRedesignPage />
   return <PageFrame>
@@ -133,8 +165,8 @@ export function AdvancedListeningWorkspacePage() {
     {isLoading && <div className="mt-8"><StatusMessage tone="info">Loading Listening tests…</StatusMessage></div>}
     {!isLoading && summaries.length === 0 && <div className="mt-8"><EmptyState title="Listening tests unavailable" description="No complete reviewed Listening tests were returned by the backend." /></div>}
     {summaries.length > 0 && <Panel className="mt-8 p-5 sm:p-6"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--shell-action)]">Test directory</p><h2 className="mt-2 text-xl font-bold text-[var(--shell-ink)]">Choose a complete mock</h2></div><span className="text-sm text-[var(--shell-muted)]">{summaries.length} reviewed tests · {summaries.length * 40} questions</span></div><div className="mt-5 grid gap-3 lg:grid-cols-3">{summaries.map((summary) => <button key={summary.id} type="button" onClick={() => void chooseTest(summary.id)} className={`rounded-xl border p-4 text-left transition ${activeTest?.id === summary.id ? 'border-teal-500 bg-teal-50' : 'border-[var(--shell-line)] bg-[var(--shell-control)] hover:bg-[var(--shell-hover)]'}`}><div className="flex items-start justify-between gap-3"><span className="text-xs font-bold uppercase tracking-wide text-[var(--shell-action)]">{summary.difficulty}</span><span className="text-xs text-[var(--shell-muted)]">{summary.duration_minutes} min</span></div><p className="mt-3 font-bold text-[var(--shell-ink)]">{summary.title}</p><p className="mt-2 text-xs text-[var(--shell-muted)]">{summary.section_count} sections · {summary.total_questions} questions · {summary.completed_attempts} completed</p></button>)}</div></Panel>}
-    {activeTest && !grade && activeSection && <div className="mt-6"><div className="flex flex-wrap items-center gap-3"><div className="flex gap-2" role="tablist" aria-label="Listening mock sections">{activeTest.sections.map((section, index) => <button key={section.id} type="button" role="tab" aria-selected={sectionIndex === index} onClick={() => setSectionIndex(index)} className={`min-h-11 rounded-lg px-4 py-2.5 text-sm font-bold ${sectionIndex === index ? 'bg-[var(--shell-ink)] text-white' : 'border border-[var(--shell-line)] text-[var(--shell-muted)] hover:bg-[var(--shell-hover)]'}`}>Section {index + 1}</button>)}</div><span className="ml-auto text-sm font-semibold text-[var(--shell-muted)]">{answered}/{activeTest.total_questions} answered · {formatClock(elapsed)}</span></div><div className="mt-5 grid gap-6 xl:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)]"><Panel className="bg-[var(--shell-ink)] p-6 text-white"><p className="text-xs font-bold uppercase tracking-[0.14em] text-teal-300">Section {sectionIndex + 1} · {activeSection.speaker_context}</p><h2 className="mt-3 text-2xl font-extrabold tracking-[-0.04em] text-white">{activeSection.title}</h2><p className="mt-3 text-sm leading-6 text-slate-300">{activeSection.speaker_context} Playback is one-time in this mock. Transcript review opens after submission.</p><PrimaryButton type="button" className="mt-8 bg-teal-300 text-slate-950" disabled={isPlaying || playedSections.includes(activeSection.id)} onClick={() => void playSection()}>{isPlaying ? 'Playing…' : playedSections.includes(activeSection.id) ? 'Section played' : 'Play synthetic audio'}</PrimaryButton><p className="mt-4 text-xs leading-5 text-slate-400">Browser speech synthesis · script delivery is inspectable and not strong exam security.</p></Panel><Panel className="p-6"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--shell-action)]">Questions {sectionIndex * 10 + 1}–{sectionIndex * 10 + 10}</p><h2 className="mt-2 text-xl font-bold text-[var(--shell-ink)]">Answer what you heard</h2></div><span className="text-xs text-[var(--shell-muted)]">{activeSection.question_count} in this section</span></div><div className="mt-6 space-y-6">{activeSection.questions.map((question) => <fieldset key={question.id}><legend className="text-sm font-bold leading-6 text-[var(--shell-ink)]"><span className="mr-2 text-[var(--shell-action)]">{question.number}.</span>{question.prompt}</legend><AnswerField question={question} value={answers[question.id]} onChange={(value) => setAnswers((current) => ({ ...current, [question.id]: value }))} /></fieldset>)}</div></Panel></div><div className="mt-5 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-[var(--shell-muted)]">Section {sectionIndex + 1} of {activeTest.sections.length} · answers are preserved when you switch sections.</p><div className="flex gap-3">{sectionIndex > 0 && <SecondaryButton type="button" onClick={() => setSectionIndex((value) => value - 1)}>Previous</SecondaryButton>}{sectionIndex < activeTest.sections.length - 1 && <PrimaryButton type="button" onClick={() => setSectionIndex((value) => value + 1)}>Next section</PrimaryButton>}{sectionIndex === activeTest.sections.length - 1 && <PrimaryButton type="button" disabled={isSubmitting} onClick={() => void submit()}>{isSubmitting ? 'Grading…' : 'Submit listening mock'}</PrimaryButton>}</div></div></div>}
-    {grade && <Results grade={grade} mistakes={mistakes} onReset={() => { setGrade(null); setAnswers({}); setPlayedSections([]); setSectionIndex(0); setElapsed(0) }} />}
+    {activeTest && !grade && activeSection && activeQuestion && <div className="mt-6"><div className="flex flex-wrap items-center gap-3"><div className="flex gap-2" role="tablist" aria-label="Listening mock sections">{activeTest.sections.map((section, index) => <button key={section.id} type="button" role="tab" aria-selected={sectionIndex === index} onClick={() => selectSection(index)} className={`min-h-11 rounded-lg px-4 py-2.5 text-sm font-bold ${sectionIndex === index ? 'bg-[var(--shell-ink)] text-white' : 'border border-[var(--shell-line)] text-[var(--shell-muted)] hover:bg-[var(--shell-hover)]'}`}>Section {index + 1}</button>)}</div><span className="ml-auto text-sm font-semibold text-[var(--shell-muted)]">{answered}/{activeTest.total_questions} answered · {formatClock(elapsed)}</span></div><div className="mt-5 grid gap-6 xl:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)]"><Panel className="bg-[var(--shell-ink)] p-6 text-white"><p className="text-xs font-bold uppercase tracking-[0.14em] text-teal-300">Section {sectionIndex + 1} · {activeSection.speaker_context}</p><h2 className="mt-3 text-2xl font-extrabold tracking-[-0.04em] text-white">{activeSection.title}</h2><p className="mt-3 text-sm leading-6 text-slate-300">{activeSection.speaker_context} Playback is one-time in this mock. Transcript review opens after submission.</p><PrimaryButton type="button" className="mt-8 bg-teal-300 text-slate-950" disabled={isPlaying || playedSections.includes(activeSection.id)} onClick={() => void playSection()}>{isPlaying ? 'Playing…' : playedSections.includes(activeSection.id) ? 'Section played' : 'Play synthetic audio'}</PrimaryButton><p className="mt-4 text-xs leading-5 text-slate-300">Browser speech synthesis · script delivery is inspectable and not strong exam security. Retry remains available if the browser reports a playback error.</p></Panel><Panel className="p-6"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--shell-action)]">Section {sectionIndex + 1} · Question {questionIndex + 1} of {activeSection.questions.length} · Overall {overallQuestionNumber}/{activeTest.total_questions}</p><h2 className="mt-2 text-xl font-bold text-[var(--shell-ink)]">Answer what you heard</h2></div><span className="text-xs font-semibold text-[var(--shell-muted)]">{answered}/{activeTest.total_questions} answered</span></div><div className="mt-6"><fieldset><legend className="text-sm font-bold leading-6 text-[var(--shell-ink)]"><span className="mr-2 text-[var(--shell-action)]">{activeQuestion.number}.</span>{activeQuestion.prompt}</legend><AnswerField question={activeQuestion} value={answers[activeQuestion.id]} onChange={(value) => setAnswers((current) => ({ ...current, [activeQuestion.id]: value }))} /></fieldset></div></Panel></div><div className="mt-5 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-[var(--shell-muted)]">Question {overallQuestionNumber} of {activeTest.total_questions} · answers are preserved when you move between questions and sections.</p><div className="flex gap-3">{!isFirstQuestion && <SecondaryButton type="button" onClick={previousQuestion}>Previous</SecondaryButton>}{!isLastQuestion && <PrimaryButton type="button" onClick={nextQuestion}>Next question</PrimaryButton>}{isLastQuestion && <PrimaryButton type="button" disabled={isSubmitting} onClick={() => void submit()}>{isSubmitting ? 'Grading…' : 'Submit listening mock'}</PrimaryButton>}</div></div></div>}
+    {grade && <Results grade={grade} mistakes={mistakes} onReset={() => { setGrade(null); setAnswers({}); setPlayedSections([]); setSectionIndex(0); setQuestionIndex(0); setElapsed(0) }} />}
     {history.length > 0 && !grade && <Panel className="mt-6 p-6"><h2 className="text-xl font-bold text-[var(--shell-ink)]">Listening history</h2><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{history.slice(0, 6).map((item) => <div key={item.session_id} className="rounded-xl border border-[var(--shell-line)] bg-[var(--shell-control)] p-4 text-sm"><p className="font-bold text-[var(--shell-ink)]">{item.test_title}</p><p className="mt-1 text-[var(--shell-muted)]">{item.correct_answers}/{item.total_questions} · {item.score?.toFixed(1) ?? '—'} band estimate</p></div>)}</div></Panel>}
   </PageFrame>
 }

@@ -1,15 +1,18 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { EmptyState, PageFrame, PageHeader, Panel, PrimaryButton, SecondaryButton, StatusMessage } from '../components/PagePrimitives'
 import { getListeningMock, getListeningPlaybackText, getPracticeSessions, gradeListeningMock, playListeningAudio } from '../services/api'
+import { speakSyntheticText } from '../services/speechPlayback'
 import type { ListeningMock, ListeningMockGrade, ListeningModule, PracticeSession } from '../types/api'
 
 function formatClock(seconds: number) {
   return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
 }
 
-function AnswerOptions({ module, answers, onAnswer }: { module: ListeningModule; answers: Record<string, string>; onAnswer: (questionId: string, answer: string) => void }) {
-  return <div className="space-y-6">{module.questions.map((question, index) => <fieldset key={question.id}><legend className="text-sm font-bold leading-6 text-[var(--shell-ink)]">{index + 1}. {question.prompt}</legend><div className="mt-3 grid gap-2 sm:grid-cols-3">{question.options.map((option) => <label key={option} className={`flex min-h-11 cursor-pointer items-center rounded-lg border px-3 py-2.5 text-sm font-semibold transition ${answers[question.id] === option ? 'border-[var(--shell-action)] bg-teal-50 text-teal-900' : 'border-[var(--shell-line)] text-[var(--shell-muted)] hover:bg-[var(--shell-hover)]'}`}><input className="sr-only" type="radio" name={question.id} value={option} checked={answers[question.id] === option} onChange={() => onAnswer(question.id, option)} />{option}</label>)}</div></fieldset>)}</div>
+function AnswerOptions({ module, questionIndex, answers, onAnswer }: { module: ListeningModule; questionIndex: number; answers: Record<string, string>; onAnswer: (questionId: string, answer: string) => void }) {
+  const question = module.questions[questionIndex]
+  if (!question) return null
+  return <fieldset><legend className="text-sm font-bold leading-6 text-[var(--shell-ink)]">{questionIndex + 1}. {question.prompt}</legend><div className="mt-3 grid gap-2 sm:grid-cols-3">{question.options.map((option) => <label key={option} className={`flex min-h-11 cursor-pointer items-center rounded-lg border px-3 py-2.5 text-sm font-semibold transition ${answers[question.id] === option ? 'border-[var(--shell-action)] bg-teal-50 text-teal-900' : 'border-[var(--shell-line)] text-[var(--shell-muted)] hover:bg-[var(--shell-hover)]'}`}><input className="sr-only" type="radio" name={question.id} value={option} checked={answers[question.id] === option} onChange={() => onAnswer(question.id, option)} />{option}</label>)}</div></fieldset>
 }
 
 function MockResults({ grade, mock, onNewTest }: { grade: ListeningMockGrade; mock: ListeningMock | null; onNewTest: () => void }) {
@@ -26,12 +29,14 @@ export function ListeningMockExperienceRedesignPage() {
   const [history, setHistory] = useState<PracticeSession[]>([])
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [sectionIndex, setSectionIndex] = useState(0)
+  const [questionIndex, setQuestionIndex] = useState(0)
   const [playedSections, setPlayedSections] = useState<string[]>([])
   const [elapsed, setElapsed] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
+  const speechCancelRef = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     Promise.all([getListeningMock(), getPracticeSessions('listening')]).then(([loadedMock, loadedHistory]) => { setMock(loadedMock); setHistory(loadedHistory) }).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'Unable to load the listening mock')).finally(() => setIsLoading(false))
@@ -59,12 +64,12 @@ export function ListeningMockExperienceRedesignPage() {
         await audio.play()
       } else {
         const playback = await getListeningPlaybackText(active.id)
-        window.speechSynthesis.cancel()
-        const utterance = new SpeechSynthesisUtterance(playback.text)
-        utterance.rate = 0.85
-        utterance.onend = () => setIsPlaying(false)
         setIsPlaying(true)
-        window.speechSynthesis.speak(utterance)
+        const playbackHandle = speakSyntheticText(playback.text, { rate: 0.85 })
+        speechCancelRef.current = playbackHandle.cancel
+        await playbackHandle.promise
+        speechCancelRef.current = null
+        setIsPlaying(false)
       }
       setPlayedSections((current) => [...new Set([...current, active.id])])
     } catch (cause) { setIsPlaying(false); setError(cause instanceof Error ? cause.message : 'Unable to play this section') }
@@ -82,18 +87,20 @@ export function ListeningMockExperienceRedesignPage() {
   }
 
   function startNewTest() {
-    window.speechSynthesis.cancel(); setGrade(null); setAnswers({}); setPlayedSections([]); setSectionIndex(0); setElapsed(0); setError('')
+    speechCancelRef.current?.(); speechCancelRef.current = null; setGrade(null); setAnswers({}); setPlayedSections([]); setSectionIndex(0); setQuestionIndex(0); setElapsed(0); setError('')
   }
+
+  const activeQuestion = active?.questions[questionIndex]
 
   return <PageFrame>
     <PageHeader eyebrow="Listening mock · protected review" title="Listen once. Answer from memory." description="Complete the reviewed two-section pilot, then inspect explanations and transcripts only after grading. This is local practice content, not an official IELTS test." actions={<SecondaryButton type="button" onClick={() => window.location.assign('/listening/modules')}>Section practice</SecondaryButton>} />
     {error && <div className="mt-6"><StatusMessage tone={grade ? 'info' : 'error'}>{error}</StatusMessage></div>}
     {isLoading && <div className="mt-8"><StatusMessage tone="info">Loading listening sections and saved history…</StatusMessage></div>}
     {!isLoading && !mock && <div className="mt-8"><EmptyState title="Listening mock unavailable" description="The listening mock service did not return a test. Try again when the backend is available." /></div>}
-    {mock && !grade && active && <div className="mt-8">
-      <div className="flex flex-wrap items-center gap-2"><div className="flex gap-2" role="tablist" aria-label="Listening mock sections">{mock.sections.map((section, index) => <button key={section.id} type="button" role="tab" aria-selected={sectionIndex === index} onClick={() => setSectionIndex(index)} className={`min-h-11 rounded-lg px-4 py-2.5 text-sm font-bold ${sectionIndex === index ? 'bg-[var(--shell-ink)] text-[var(--shell-surface)]' : 'border border-[var(--shell-line)] text-[var(--shell-muted)] hover:bg-[var(--shell-hover)]'}`}>Section {index + 1}</button>)}</div><span className="ml-auto text-sm font-semibold text-[var(--shell-muted)]">{answered}/{mock.total_questions} answered · {playedSections.length}/{mock.sections.length} played · {formatClock(elapsed)}</span></div>
-      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]"><Panel className="bg-[var(--shell-ink)] p-6 text-white"><p className="text-xs font-bold uppercase tracking-[0.14em] text-sky-300">Section {sectionIndex + 1} · {active.accent}</p><h2 className="mt-3 text-2xl font-extrabold tracking-[-0.04em]">{active.title}</h2><p className="mt-3 text-sm leading-6 text-slate-300">Playback is limited to one attempt in this mock. Transcript review opens after submission.</p><PrimaryButton type="button" className="mt-8 bg-sky-400 text-slate-950" disabled={isPlaying || playedSections.includes(active.id)} onClick={() => void playSection()}>{isPlaying ? 'Playing…' : playedSections.includes(active.id) ? 'Section played' : 'Play section'}</PrimaryButton></Panel><Panel className="p-6"><div className="flex items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--shell-action)]">Questions</p><h2 className="mt-2 text-xl font-bold text-[var(--shell-ink)]">Answer from what you heard</h2></div><span className="text-xs text-[var(--shell-muted)]">Required review: {mock.total_questions} questions</span></div><div className="mt-6"><AnswerOptions module={active} answers={answers} onAnswer={(questionId, answer) => setAnswers((current) => ({ ...current, [questionId]: answer }))} /></div></Panel></div>
-      <PrimaryButton type="button" className="mt-6" disabled={isSubmitting} onClick={() => void submit()}>{isSubmitting ? 'Grading mock…' : 'Submit listening mock'}</PrimaryButton>
+    {mock && !grade && active && activeQuestion && <div className="mt-8">
+      <div className="flex flex-wrap items-center gap-2"><div className="flex gap-2" role="tablist" aria-label="Listening mock sections">{mock.sections.map((section, index) => <button key={section.id} type="button" role="tab" aria-selected={sectionIndex === index} onClick={() => { setSectionIndex(index); setQuestionIndex(0) }} className={`min-h-11 rounded-lg px-4 py-2.5 text-sm font-bold ${sectionIndex === index ? 'bg-[var(--shell-ink)] text-[var(--shell-surface)]' : 'border border-[var(--shell-line)] text-[var(--shell-muted)] hover:bg-[var(--shell-hover)]'}`}>Section {index + 1}</button>)}</div><span className="ml-auto text-sm font-semibold text-[var(--shell-muted)]">{answered}/{mock.total_questions} answered · {playedSections.length}/{mock.sections.length} played · {formatClock(elapsed)}</span></div>
+      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]"><Panel className="bg-[var(--shell-ink)] p-6 text-white"><p className="text-xs font-bold uppercase tracking-[0.14em] text-sky-300">Section {sectionIndex + 1} · {active.accent}</p><h2 className="mt-3 text-2xl font-extrabold tracking-[-0.04em]">{active.title}</h2><p className="mt-3 text-sm leading-6 text-slate-300">Playback is limited to one attempt in this mock. Transcript review opens after submission.</p><PrimaryButton type="button" className="mt-8 bg-sky-400 text-slate-950" disabled={isPlaying || playedSections.includes(active.id)} onClick={() => void playSection()}>{isPlaying ? 'Playing…' : playedSections.includes(active.id) ? 'Section played' : 'Play section'}</PrimaryButton><p className="mt-4 text-xs leading-5 text-slate-300">Browser voice is a transparent fallback. Retry is available if playback reports an error.</p></Panel><Panel className="p-6"><div className="flex items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--shell-action)]">Question {questionIndex + 1} of {active.questions.length}</p><h2 className="mt-2 text-xl font-bold text-[var(--shell-ink)]">Answer from what you heard</h2></div><span className="text-xs font-semibold text-[var(--shell-muted)]">{answered}/{mock.total_questions} answered</span></div><div className="mt-6"><AnswerOptions module={active} questionIndex={questionIndex} answers={answers} onAnswer={(questionId, answer) => setAnswers((current) => ({ ...current, [questionId]: answer }))} /></div><div className="mt-6 flex flex-wrap justify-between gap-3">{questionIndex > 0 && <SecondaryButton type="button" onClick={() => setQuestionIndex((value) => value - 1)}>Previous</SecondaryButton>}{questionIndex < active.questions.length - 1 && <PrimaryButton type="button" onClick={() => setQuestionIndex((value) => value + 1)}>Next question</PrimaryButton>}{questionIndex === active.questions.length - 1 && <PrimaryButton type="button" disabled={isSubmitting} onClick={() => void submit()}>{isSubmitting ? 'Grading mock…' : 'Submit listening mock'}</PrimaryButton>}</div>
+      </Panel></div>
     </div>}
     {grade && <div className="mt-8"><MockResults grade={grade} mock={mock} onNewTest={startNewTest} /></div>}
     {history.length > 0 && <Panel className="mt-8 p-6"><h2 className="text-xl font-bold text-[var(--shell-ink)]">Saved result history</h2><div className="mt-4 grid gap-3 sm:grid-cols-2">{history.slice(0, 4).map((session) => <div key={session.id} className="rounded-xl border border-[var(--shell-line)] bg-[var(--shell-control)] p-4 text-sm"><p className="font-bold text-[var(--shell-ink)]">{session.score?.toFixed(1) ?? '—'} estimated band</p><p className="mt-1 text-[var(--shell-muted)]">{session.duration_seconds}s · {new Date(session.completed_at).toLocaleDateString()}</p></div>)}</div></Panel>}

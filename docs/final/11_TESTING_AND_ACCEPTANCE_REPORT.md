@@ -38,3 +38,7 @@ The shared catalogue audit found 19 actual project-owned PDFs: 18 ten-page bookl
 ## Manual/environment-dependent acceptance
 
 Browser recording implementation, uploaded-audio processing contracts, and speech unavailable states are covered by code/tests. Physical microphone permission, actual live speech-to-text, and audible playback were not observed in this headless acceptance run and remain manual tasks. Groq was not required because Ollama was configured and verified.
+
+## Final targeted Speaking/Listening/Tutor correction
+
+The follow-up correction is recorded in `manual-testing/SPEAKING_LISTENING_TUTOR_IMPROVEMENT_REPORT.md`. TypeScript passed, the Vite production build passed with 76 transformed modules using isolated output, and the focused Tutor run reached 11 passing test dots before a Windows test-runner shutdown hang. Speaking now preserves failed recordings for retry, Listening handles synthetic speech start/error/end events and one-question navigation, and the Tutor exposes evidence-backed English-teacher correction fields. Physical audio, live STT, and audible playback remain `MANUAL_CONFIRMATION_REQUIRED`.

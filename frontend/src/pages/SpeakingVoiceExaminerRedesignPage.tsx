@@ -5,6 +5,7 @@ import { AlignmentEvidencePanel } from '../components/AlignmentEvidencePanel'
 import { EmptyState, PageFrame, PageHeader, Panel, PrimaryButton, SecondaryButton, StatusMessage } from '../components/PagePrimitives'
 import { evaluateSpeakingAudio, evaluateSpeakingText, getAlignmentJob, getSpeakingCatalog, getSpeakingHistory, getSpeakingMistakes, getSpeakingParts, getSpeakingRecording, saveSpeakingDifficultWord, synthesizeSpeech } from '../services/api'
 import { fileFromRecording, validateAudioFile } from '../services/audio'
+import { speakSyntheticText } from '../services/speechPlayback'
 import type { AlignedWord, SpeakingCatalog, SpeakingExaminerResponse, SpeakingHistoryItem, SpeakingMistake, SpeakingPart } from '../types/api'
 
 type RecordingState = 'idle' | 'recording' | 'paused'
@@ -140,7 +141,7 @@ export function SpeakingVoiceExaminerRedesignPage() {
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [analysisStage, setAnalysisStage] = useState<'idle' | 'uploading' | 'transcribing' | 'feedback' | 'alignment' | 'completed'>('idle')
+  const [analysisStage, setAnalysisStage] = useState<'idle' | 'uploading' | 'transcribing' | 'feedback' | 'alignment' | 'completed' | 'failed'>('idle')
   const recorderRef = useRef<MediaRecorder | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const chunksRef = useRef<Blob[]>([])
@@ -248,8 +249,10 @@ export function SpeakingVoiceExaminerRedesignPage() {
       chunksRef.current = []; streamRef.current = stream; recorderRef.current = recorder; audioContextRef.current = audioContext; setAnalyser(nextAnalyser)
       recorder.ondataavailable = (event) => { if (event.data.size > 0) chunksRef.current.push(event.data) }
       recorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' })
-        const nextFile = fileFromRecording(blob, 'speaking-response.webm')
+        const mimeType = recorder.mimeType || 'audio/webm'
+        const blob = new Blob(chunksRef.current, { type: mimeType })
+        const extension = mimeType.includes('mp4') ? 'mp4' : mimeType.includes('ogg') ? 'ogg' : 'webm'
+        const nextFile = fileFromRecording(blob, `speaking-response.${extension}`)
         if (!nextFile) { setError('No audio was captured. Please record again.'); setRecordingState('idle'); stream.getTracks().forEach((track) => track.stop()); return }
         setSelectedFile(nextFile)
         stream.getTracks().forEach((track) => track.stop())
@@ -286,8 +289,12 @@ export function SpeakingVoiceExaminerRedesignPage() {
       const url = URL.createObjectURL(blob)
       setExaminerUrl((current) => { if (current) URL.revokeObjectURL(current); return url })
       const audio = new Audio(url); await audio.play()
-    } catch {
-      if ('speechSynthesis' in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(prompt))
+    } catch (cause) {
+      try {
+        await speakSyntheticText(prompt, { rate: 0.9 }).promise
+      } catch (fallbackError) {
+        setError(fallbackError instanceof Error ? fallbackError.message : cause instanceof Error ? cause.message : 'Unable to play the examiner prompt')
+      }
     }
   }
 
@@ -304,7 +311,13 @@ export function SpeakingVoiceExaminerRedesignPage() {
       setHistory((current) => [{ session_id: response.session_id, part: selectedPart, prompt, transcript: response.transcript, score: response.feedback.overall_band, duration_seconds: Math.round(response.duration_seconds ?? 0), completed_at: new Date().toISOString(), recording_url: response.recording_url }, ...current])
       getSpeakingMistakes().then(setMistakes).catch(() => undefined)
       setAnalysisStage('completed')
-    } catch (submitError) { setError(submitError instanceof Error ? submitError.message : 'Unable to analyze speaking'); setAnalysisStage('idle') } finally { setIsSubmitting(false) }
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : 'Unable to analyze speaking')
+      // Keep the captured File and its preview so the learner can retry or use
+      // the optional transcript fallback. Never replace an unavailable STT
+      // result with a fabricated transcript or score.
+      setAnalysisStage('failed')
+    } finally { setIsSubmitting(false) }
   }
 
   async function saveDifficultWord(word: string) {
@@ -371,7 +384,7 @@ export function SpeakingVoiceExaminerRedesignPage() {
           <div className="mt-4 flex flex-wrap items-center gap-3"><PrimaryButton type="button" onClick={() => void startRecording()} disabled={recordingState !== 'idle'}>{recordingState === 'recording' ? 'Recording…' : 'Start recording'}</PrimaryButton><SecondaryButton type="button" onClick={recordingState === 'paused' ? resumeRecording : pauseRecording} disabled={recordingState === 'idle'}>{recordingState === 'paused' ? 'Resume' : 'Pause'}</SecondaryButton><SecondaryButton type="button" onClick={stopRecording} disabled={recordingState === 'idle'}>Stop</SecondaryButton><span className="text-sm font-semibold text-[var(--shell-muted)]">{formatSeconds(recordingSeconds)} {recordingState === 'paused' ? '· paused' : ''}</span></div>
           {audioUrl && <audio controls className="mt-5 w-full" src={audioUrl} aria-label="Your speaking recording playback" />}
           <div className="mt-5 flex flex-wrap gap-3"><label className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-[var(--shell-line)] bg-[var(--shell-surface)] px-4 py-2.5 text-sm font-bold text-[var(--shell-ink)] hover:bg-[var(--shell-hover)]">Upload recording<input className="sr-only" type="file" accept="audio/*" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)} /></label><SecondaryButton type="button" onClick={resetRecording}>Retake</SecondaryButton></div>
-          <div className="mt-5 border-t border-[var(--shell-line)] pt-5"><PrimaryButton type="button" className="w-full" disabled={(!file && !manualTranscript.trim()) || isSubmitting} onClick={() => void submit()}>{isSubmitting ? 'Transcribing and analyzing…' : 'Analyze my speaking'}</PrimaryButton>{analysisStage !== 'idle' && <p className="mt-3 rounded-lg bg-[var(--shell-control)] px-3 py-2 text-xs font-semibold text-[var(--shell-muted)]" role="status">Analysis: {analysisStage === 'uploading' ? 'Uploading audio' : analysisStage === 'transcribing' ? 'Transcribing response' : analysisStage === 'feedback' ? 'Generating coaching feedback' : analysisStage === 'alignment' ? 'Optional alignment running' : 'Completed'}</p>}<button type="button" onClick={() => setShowTextFallback((shown) => !shown)} className="mt-4 text-xs font-bold text-[var(--shell-action)] underline">{showTextFallback ? 'Hide' : 'Use'} optional transcript fallback</button>{showTextFallback && <textarea className="mt-3 min-h-28 w-full rounded-lg border border-[var(--shell-line)] bg-[var(--shell-control)] px-4 py-3 text-sm text-[var(--shell-ink)] outline-none placeholder:text-[var(--shell-muted)] focus:border-[var(--shell-action)]" value={manualTranscript} onChange={(event) => setManualTranscript(event.target.value)} placeholder="Use only when microphone or speech-to-text is unavailable…" aria-label="Optional speaking transcript fallback" />}</div>
+          <div className="mt-5 border-t border-[var(--shell-line)] pt-5"><PrimaryButton type="button" className="w-full" disabled={(!file && !manualTranscript.trim()) || isSubmitting} onClick={() => void submit()}>{isSubmitting ? 'Transcribing and analyzing…' : analysisStage === 'failed' ? 'Retry speaking analysis' : 'Analyze my speaking'}</PrimaryButton>{analysisStage !== 'idle' && <p className={`mt-3 rounded-lg px-3 py-2 text-xs font-semibold ${analysisStage === 'failed' ? 'border border-amber-200 bg-amber-50 text-amber-900' : 'bg-[var(--shell-control)] text-[var(--shell-muted)]'}`} role="status">Analysis: {analysisStage === 'uploading' ? 'Uploading audio' : analysisStage === 'transcribing' ? 'Transcribing response' : analysisStage === 'feedback' ? 'Generating coaching feedback' : analysisStage === 'alignment' ? 'Optional alignment running' : analysisStage === 'failed' ? 'Unavailable — recording preserved for retry' : 'Completed'}</p>}{analysisStage === 'failed' && file && <p className="mt-2 text-xs leading-5 text-[var(--shell-muted)]">The audio was captured, but no configured speech-to-text provider returned a transcript. Retry after configuring Whisper or use the optional transcript fallback; no score was invented.</p>}<button type="button" onClick={() => setShowTextFallback((shown) => !shown)} className="mt-4 text-xs font-bold text-[var(--shell-action)] underline">{showTextFallback ? 'Hide' : 'Use'} optional transcript fallback</button>{showTextFallback && <textarea className="mt-3 min-h-28 w-full rounded-lg border border-[var(--shell-line)] bg-[var(--shell-control)] px-4 py-3 text-sm text-[var(--shell-ink)] outline-none placeholder:text-[var(--shell-muted)] focus:border-[var(--shell-action)]" value={manualTranscript} onChange={(event) => setManualTranscript(event.target.value)} placeholder="Use only when microphone or speech-to-text is unavailable…" aria-label="Optional speaking transcript fallback" />}</div>
           {result && <div className="mt-8 border-t border-[var(--shell-line)] pt-8"><div className="mb-5 flex items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--shell-action)]">Assessment report</p><h2 className="mt-2 text-xl font-bold text-[var(--shell-ink)]">What the response shows</h2></div><span className="rounded-full bg-[var(--shell-control)] px-3 py-1.5 text-xs font-bold text-[var(--shell-muted)]">Session {result.session_id}</span></div><SpeakingResult result={result} audioUrl={audioUrl} onFollowUp={continueWithFollowUp} onSaveWord={(word) => void saveDifficultWord(word)} /></div>}
         </Panel>
       </div>}

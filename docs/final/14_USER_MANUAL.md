@@ -33,3 +33,5 @@ Use the theme button in the sidebar or mobile bar to switch light/dark mode. Cho
 ## Screenshot guide
 
 Actual sanitized screenshots are in `screenshots/`, including `03-dashboard-light.png`, `05-speaking.png`, `10-phoneme-academy.png`, `15-digital-library.png`, `19-library-reader.png`, and `21-mobile-dashboard.png`.
+
+For the final hardware acceptance procedure, see `manual-testing/02_PHYSICAL_HARDWARE_VERIFICATION.md`. Physical audio observations are intentionally separate from automated browser evidence.

@@ -53,3 +53,7 @@ Ollama should expose the configured `qwen3:4b`. Groq can be enabled only by ente
 - `/ready` not ready: check PostgreSQL and the database URL, then restart only the V2 backend.
 - Tutor unavailable: inspect `/ai/status`; Ollama may be stopped or the request may have timed out. Retry from the UI.
 - Microphone unavailable: grant browser permission and configure optional speech resources; the UI must retain its honest unavailable state.
+
+## Final manual verification
+
+After startup, use `docs/final/manual-testing/02_PHYSICAL_HARDWARE_VERIFICATION.md` for the owner-confirmed microphone, recording, playback, and speech-to-text procedure. Do not mark those checks passed from a headless browser run alone.

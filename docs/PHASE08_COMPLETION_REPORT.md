@@ -2,7 +2,7 @@
 
 ## Final status
 
-Phase 08 final acceptance, documentation, and submission preparation are complete for the implemented local scope. No Phase 09 work was started. The approved frontend was preserved; the original approved HTML was not modified and remains SHA-256 `31C06B748351AA5A9F3427116B6DA75BC3FBBB8C8ADBE91A082A8A52229FB496`.
+Phase 08 final acceptance, documentation, and submission preparation are complete for the implemented local scope. This subsequent manual-testing pass is **conditional** until the owner confirms the physical audio procedure. No Phase 09 work was started. The approved frontend was preserved; the original approved HTML was not modified and remains SHA-256 `31C06B748351AA5A9F3427116B6DA75BC3FBBB8C8ADBE91A082A8A52229FB496`.
 
 The exact final Git commit ID is supplied in the final handoff after the requested commit is created. This report is included in that Phase 08 checkpoint.
 
@@ -64,7 +64,7 @@ The current shared catalogue contains 19 project-owned PDFs: 18 existing ten-pag
 - OpenAPI: `docs/final/openapi.json`
 - Diagrams: `docs/final/diagrams/`
 - Screenshots and sanitized summaries: `docs/final/screenshots/`
-- Release ZIP: `release/IELTS-Coach-V2-Sadiq-Ullah-34.zip` (**11,812,610 bytes**; 477 files; extracted into a disposable workspace and verified)
+- Release ZIP: `release/IELTS-Coach-V2-Sadiq-Ullah-34.zip` (521 files; byte size and SHA-256 recorded in `release/IELTS-Coach-V2-Sadiq-Ullah-34.zip.sha256`; extracted into a disposable workspace and verified)
 
 ## Restart commands
 
@@ -85,3 +85,11 @@ The scripts use the correct V2 working directories and reject duplicate listener
 3. Optionally configure Groq manually in Git-ignored `backend/.env` if an authorized key is available.
 
 These limitations are disclosed rather than treated as successful automated checks. The project is ready for final local submission, with research activation and hardware verification intentionally still bounded.
+
+## Manual-testing supplement
+
+Fresh evidence, statuses, and the exact owner procedure are in `docs/final/manual-testing/`. Automated acceptance remains passing, while physical microphone, audible playback, live STT, and full voice-examiner interaction remain `MANUAL_CONFIRMATION_REQUIRED`. The bounded Tutor diagnostic recorded one actual Ollama response followed by a truthful provider-unavailable response; it is not reported as two successful provider turns.
+
+## Subsequent targeted correction
+
+The final Speaking, Listening, and English Tutor improvement is documented in `docs/final/manual-testing/SPEAKING_LISTENING_TUTOR_IMPROVEMENT_REPORT.md`. It preserves failed Speaking recordings for retry, adds event-safe synthetic Listening playback and one-question navigation, improves evidence-backed English-teacher corrections and bounded Tutor context, and fixes only the reported contrast cases. TypeScript, the isolated Vite production build, and the focused Tutor assertions passed before a Windows test-runner shutdown hang; the full rerun was not reported as passed. Physical microphone, audible playback, and live STT remain conditional; Phase 09 was not started.

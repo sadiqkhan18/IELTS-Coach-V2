@@ -43,6 +43,7 @@ class OllamaService:
                     "stream": False,
                     "format": "json",
                     "think": settings.ollama_think,
+                    "keep_alive": "10m",
                     "options": {
                         "temperature": 0.2,
                         "num_predict": settings.ollama_num_predict,

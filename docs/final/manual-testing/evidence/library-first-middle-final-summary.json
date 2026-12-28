@@ -1,0 +1,596 @@
+{
+  "generated_at": "2026-12-27T20:04:08.990Z",
+  "book_count": 19,
+  "all_samples_rendered": true,
+  "results": [
+    {
+      "id": 19,
+      "title": "English Phonetics and Pronunciation",
+      "recorded_page_count": 11,
+      "pages": [
+        {
+          "expected": 1,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 137,
+          "rendered": true
+        },
+        {
+          "expected": 6,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 966,
+          "rendered": true
+        },
+        {
+          "expected": 11,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1071,
+          "rendered": true
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "IELTS Academic Reading Handbook",
+      "recorded_page_count": 10,
+      "pages": [
+        {
+          "expected": 1,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 161,
+          "rendered": true
+        },
+        {
+          "expected": 5,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1029,
+          "rendered": true
+        },
+        {
+          "expected": 10,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1082,
+          "rendered": true
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "IELTS General Training Reading Practice",
+      "recorded_page_count": 10,
+      "pages": [
+        {
+          "expected": 1,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 178,
+          "rendered": true
+        },
+        {
+          "expected": 5,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1016,
+          "rendered": true
+        },
+        {
+          "expected": 10,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1140,
+          "rendered": true
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Vocabulary Builder in Context",
+      "recorded_page_count": 10,
+      "pages": [
+        {
+          "expected": 1,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 153,
+          "rendered": true
+        },
+        {
+          "expected": 5,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1033,
+          "rendered": true
+        },
+        {
+          "expected": 10,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1119,
+          "rendered": true
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "English Speaking and Conversation Studio",
+      "recorded_page_count": 10,
+      "pages": [
+        {
+          "expected": 1,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 158,
+          "rendered": true
+        },
+        {
+          "expected": 5,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1047,
+          "rendered": true
+        },
+        {
+          "expected": 10,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1055,
+          "rendered": true
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Academic Writing Foundations",
+      "recorded_page_count": 10,
+      "pages": [
+        {
+          "expected": 1,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 149,
+          "rendered": true
+        },
+        {
+          "expected": 5,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1065,
+          "rendered": true
+        },
+        {
+          "expected": 10,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1055,
+          "rendered": true
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "General Training Writing Guide",
+      "recorded_page_count": 10,
+      "pages": [
+        {
+          "expected": 1,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 160,
+          "rendered": true
+        },
+        {
+          "expected": 5,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1000,
+          "rendered": true
+        },
+        {
+          "expected": 10,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1025,
+          "rendered": true
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Listening Strategies Lab",
+      "recorded_page_count": 10,
+      "pages": [
+        {
+          "expected": 1,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 150,
+          "rendered": true
+        },
+        {
+          "expected": 5,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 981,
+          "rendered": true
+        },
+        {
+          "expected": 10,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1054,
+          "rendered": true
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Common English Mistakes",
+      "recorded_page_count": 10,
+      "pages": [
+        {
+          "expected": 1,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 144,
+          "rendered": true
+        },
+        {
+          "expected": 5,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1056,
+          "rendered": true
+        },
+        {
+          "expected": 10,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1138,
+          "rendered": true
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "English Short Stories Collection",
+      "recorded_page_count": 10,
+      "pages": [
+        {
+          "expected": 1,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 160,
+          "rendered": true
+        },
+        {
+          "expected": 5,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1351,
+          "rendered": true
+        },
+        {
+          "expected": 10,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1136,
+          "rendered": true
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "English Grammar Workshop",
+      "recorded_page_count": 10,
+      "pages": [
+        {
+          "expected": 1,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 140,
+          "rendered": true
+        },
+        {
+          "expected": 5,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1043,
+          "rendered": true
+        },
+        {
+          "expected": 10,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1090,
+          "rendered": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Vocabulary Through Context",
+      "recorded_page_count": 10,
+      "pages": [
+        {
+          "expected": 1,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 147,
+          "rendered": true
+        },
+        {
+          "expected": 5,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1122,
+          "rendered": true
+        },
+        {
+          "expected": 10,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1168,
+          "rendered": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Short Stories Reading Room",
+      "recorded_page_count": 10,
+      "pages": [
+        {
+          "expected": 1,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 147,
+          "rendered": true
+        },
+        {
+          "expected": 5,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1345,
+          "rendered": true
+        },
+        {
+          "expected": 10,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1202,
+          "rendered": true
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Study Skills for Independent Readers",
+      "recorded_page_count": 10,
+      "pages": [
+        {
+          "expected": 1,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 171,
+          "rendered": true
+        },
+        {
+          "expected": 5,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1087,
+          "rendered": true
+        },
+        {
+          "expected": 10,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1008,
+          "rendered": true
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Reading Research Methods",
+      "recorded_page_count": 10,
+      "pages": [
+        {
+          "expected": 1,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 157,
+          "rendered": true
+        },
+        {
+          "expected": 5,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1061,
+          "rendered": true
+        },
+        {
+          "expected": 10,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1103,
+          "rendered": true
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Classic Reading Companion",
+      "recorded_page_count": 10,
+      "pages": [
+        {
+          "expected": 1,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 165,
+          "rendered": true
+        },
+        {
+          "expected": 5,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1046,
+          "rendered": true
+        },
+        {
+          "expected": 10,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1093,
+          "rendered": true
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "IELTS Reading Strategies",
+      "recorded_page_count": 10,
+      "pages": [
+        {
+          "expected": 1,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 150,
+          "rendered": true
+        },
+        {
+          "expected": 5,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1034,
+          "rendered": true
+        },
+        {
+          "expected": 10,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1020,
+          "rendered": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Grammar in Context",
+      "recorded_page_count": 10,
+      "pages": [
+        {
+          "expected": 1,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 130,
+          "rendered": true
+        },
+        {
+          "expected": 5,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1171,
+          "rendered": true
+        },
+        {
+          "expected": 10,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1192,
+          "rendered": true
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "title": "Clear Academic Paragraphs",
+      "recorded_page_count": 10,
+      "pages": [
+        {
+          "expected": 1,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 142,
+          "rendered": true
+        },
+        {
+          "expected": 5,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1186,
+          "rendered": true
+        },
+        {
+          "expected": 10,
+          "pageElement": true,
+          "canvasWidth": "595",
+          "error": null,
+          "textLayerLength": 1266,
+          "rendered": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "generated_at": "2026-12-27T20:02:30.027Z",
+  "message_count": 2,
+  "messages": [
+    {
+      "provider": "ollama:qwen3:4b",
+      "response_length": 253,
+      "uncertainty_present": true,
+      "latency_ms": 22991.98
+    },
+    {
+      "provider": "provider_unavailable",
+      "response_length": 225,
+      "uncertainty_present": false,
+      "latency_ms": 37090.83
+    }
+  ],
+  "actual_non_greeting_responses": true,
+  "same_conversation": true,
+  "secrets_printed": false
+}

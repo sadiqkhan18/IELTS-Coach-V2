@@ -16,3 +16,11 @@ The backend deliberately refuses to start without `DATABASE_URL`; no V2 migratio
 ## Verification
 
 Backend tests run from the project root with `python -m pytest backend/tests`. Frontend checks run with `npm run build` from `frontend` when dependencies are installed. See `docs/PHASE01_COMPLETION_REPORT.md` for actual results and limitations.
+
+## Final manual acceptance
+
+Fresh automated acceptance evidence and the owner-confirmed hardware procedure are documented in [`docs/final/manual-testing/`](./docs/final/manual-testing/). The current automated result is conditional: physical microphone, audible playback, live speech-to-text, and a complete voice examiner cycle require owner confirmation. Run the services with `scripts/start_backend.ps1` and `scripts/start_frontend.ps1`, then follow `02_PHYSICAL_HARDWARE_VERIFICATION.md` before treating the system as unconditionally accepted.
+
+## Final manual acceptance
+
+Fresh automated acceptance evidence and the owner-confirmed hardware procedure are documented in [`docs/final/manual-testing/`](./docs/final/manual-testing/). The current automated result is conditional: physical microphone, audible playback, live speech-to-text, and a complete voice examiner cycle require owner confirmation. Run the services with `scripts/start_backend.ps1` and `scripts/start_frontend.ps1`, then follow `02_PHYSICAL_HARDWARE_VERIFICATION.md` before treating the system as unconditionally accepted.

@@ -3,18 +3,19 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import { EmptyState, PageFrame, PageHeader, Panel, PrimaryButton, SecondaryButton, StatusMessage } from '../components/PagePrimitives'
-import { answerTutorQuiz, confirmTutorAction, createTutorConversation, createTutorQuiz, deleteTutorConversation, getTutorConversation, getTutorConversations, getTutorDailySummary, getTutorWeeklySummary, sendTutorMessage, synthesizeTutorSpeech, transcribeAudio } from '../services/api'
+import { answerTutorQuiz, confirmTutorAction, createTutorConversation, createTutorQuiz, deleteTutorConversation, getSpeechStatus, getTutorConversation, getTutorConversations, getTutorDailySummary, getTutorWeeklySummary, sendTutorMessage, synthesizeTutorSpeech, transcribeAudio } from '../services/api'
 import { fileFromRecording } from '../services/audio'
+import { cancelSyntheticSpeech, speakSyntheticText } from '../services/speechPlayback'
 import type { TutorConversation, TutorLearningSummary, TutorMessage, TutorQuizAnswerResult } from '../types/api'
 
 function CorrectionCard({ correction }: { correction: NonNullable<TutorMessage['corrections']>[number] }) {
-  return <article className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-bold uppercase tracking-[0.12em] text-amber-800">{correction.category.replace('_', ' ')}</p><span className="text-xs text-amber-800">{correction.confidence} confidence</span></div><p className="mt-3 text-sm font-semibold">{correction.original} → {correction.suggestion}</p><p className="mt-2 text-sm leading-6">{correction.explanation}</p><details className="mt-2 text-xs"><summary className="cursor-pointer font-bold">Explain in Urdu</summary><p className="mt-2 leading-5">{correction.explanation_urdu}</p></details><p className="mt-3 text-xs text-amber-800">Text evidence: characters {correction.start}–{correction.end}. Review before accepting.</p></article>
+  return <article className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-bold uppercase tracking-[0.12em] text-amber-800">{correction.category.replace('_', ' ')}</p><span className="text-xs text-amber-800">{correction.confidence} confidence</span></div><p className="mt-3 text-sm font-semibold">{correction.original} → {correction.suggestion}</p><p className="mt-2 text-sm leading-6">{correction.explanation}</p>{correction.natural_alternative && correction.natural_alternative !== correction.suggestion && <p className="mt-2 text-sm"><span className="font-semibold">Natural alternative:</span> {correction.natural_alternative}</p>}<details className="mt-2 text-xs"><summary className="cursor-pointer font-bold">Explain in Urdu / Roman Urdu</summary><p className="mt-2 leading-5">{correction.explanation_urdu}</p><p className="mt-2 leading-5">{correction.roman_urdu_explanation ?? 'Is jumlay mein yeh istemal zyada fitri aur durust hai.'}</p></details><p className="mt-3 text-xs text-amber-800">Text evidence: characters {correction.start}–{correction.end}. Review before accepting.</p></article>
 }
 
 function MessageCard({ message, quizAnswers, quizResult, onQuizAnswer, onSubmitQuiz, onConfirmAction, onSpeak }: { message: TutorMessage; quizAnswers: Record<string, string>; quizResult: TutorQuizAnswerResult | null; onQuizAnswer: (questionId: string, answer: string) => void; onSubmitQuiz: (messageId: number) => void; onConfirmAction: (action: string, value?: number) => void; onSpeak?: (content: string) => void }) {
   const speak = (content: string) => onSpeak ? onSpeak(content) : ('speechSynthesis' in window ? window.speechSynthesis.speak(new SpeechSynthesisUtterance(content)) : undefined)
-  return <article className={`rounded-2xl border p-4 sm:p-5 ${message.role === 'user' ? 'ml-auto max-w-2xl border-[var(--shell-ink)] bg-[var(--shell-ink)] text-white' : 'max-w-3xl border-[var(--shell-line)] bg-[var(--shell-surface)] text-[var(--shell-ink)]'}`}>
-    <div className="flex items-center justify-between gap-3"><p className={`text-[11px] font-bold uppercase tracking-[0.12em] ${message.role === 'user' ? 'text-teal-200' : 'text-[var(--shell-action)]'}`}>{message.role === 'user' ? 'You' : 'AI tutor'}</p><time className={`text-[11px] ${message.role === 'user' ? 'text-slate-400' : 'text-[var(--shell-muted)]'}`} dateTime={message.created_at}>{new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>
+  return <article className={`rounded-2xl border p-4 sm:p-5 ${message.role === 'user' ? 'ml-auto max-w-2xl border-[var(--shell-action)] bg-[var(--shell-control)] text-[var(--shell-ink)]' : 'max-w-3xl border-[var(--shell-line)] bg-[var(--shell-surface)] text-[var(--shell-ink)]'}`}>
+    <div className="flex items-center justify-between gap-3"><p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--shell-action)]">{message.role === 'user' ? 'You' : message.provider === 'rule_based_grammar' ? 'English teacher · supported correction' : 'AI tutor'}</p><time className="text-[11px] text-[var(--shell-muted)]" dateTime={message.created_at}>{new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>
     <p className="mt-3 whitespace-pre-wrap text-sm leading-7">{message.content}</p>
     {message.role === 'assistant' && <div className="mt-4 flex flex-wrap gap-3"><button type="button" onClick={() => void navigator.clipboard?.writeText(message.content)} className="text-xs font-bold text-[var(--shell-action)] underline">Copy</button><button type="button" onClick={() => speak(message.content)} className="text-xs font-bold text-[var(--shell-action)] underline">Speak reply</button></div>}
     {message.role === 'assistant' && (message.corrections ?? []).map((correction) => <CorrectionCard key={correction.issue_id} correction={correction} />)}
@@ -43,6 +44,7 @@ export function AITutorRedesignPage() {
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [dailySummary, setDailySummary] = useState<TutorLearningSummary | null>(null)
   const [weeklySummary, setWeeklySummary] = useState<TutorLearningSummary | null>(null)
+  const [piperAvailable, setPiperAvailable] = useState(false)
   const [activeMode, setActiveMode] = useState('Free English Conversation')
   const recorder = useRef<MediaRecorder | null>(null)
   const chunks = useRef<Blob[]>([])
@@ -72,6 +74,7 @@ export function AITutorRedesignPage() {
     getTutorConversations().then(async (items) => { setConversations(items); if (items[0]) await loadConversation(items[0].id); else await newConversation() }).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'Unable to load tutor conversations')).finally(() => setIsLoading(false))
     void getTutorDailySummary().then(setDailySummary).catch(() => setDailySummary(null))
     void getTutorWeeklySummary().then(setWeeklySummary).catch(() => setWeeklySummary(null))
+    void getSpeechStatus().then((status) => setPiperAvailable(Boolean(status.piper.configured && status.piper.executable_available))).catch(() => setPiperAvailable(false))
     return () => { if (recorder.current?.state === 'recording') recorder.current.stop(); audio.current?.pause(); if (audioUrl.current) URL.revokeObjectURL(audioUrl.current) }
   }, [])
 
@@ -79,6 +82,17 @@ export function AITutorRedesignPage() {
     if (!voiceEnabled) return
     audio.current?.pause()
     if (audioUrl.current) URL.revokeObjectURL(audioUrl.current)
+    if (!piperAvailable) {
+      try {
+        setIsSpeaking(true)
+        const playback = speakSyntheticText(content, { rate: 0.95 })
+        await playback.promise
+      } catch {
+        // Voice is optional; keep the text response available when a browser
+        // has no speech voice or a local Piper service is unavailable.
+      } finally { setIsSpeaking(false) }
+      return
+    }
     try {
       setIsSpeaking(true)
       const blob = await synthesizeTutorSpeech(content)
@@ -90,11 +104,15 @@ export function AITutorRedesignPage() {
       await nextAudio.play()
     } catch {
       setIsSpeaking(false)
-      if ('speechSynthesis' in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(content))
+      try {
+        setIsSpeaking(true)
+        await speakSyntheticText(content, { rate: 0.95 }).promise
+      } catch { /* Optional voice failure does not invalidate the tutor text. */ }
+      setIsSpeaking(false)
     }
   }
 
-  function stopSpeaking() { audio.current?.pause(); audio.current = null; if ('speechSynthesis' in window) window.speechSynthesis.cancel(); setIsSpeaking(false) }
+  function stopSpeaking() { audio.current?.pause(); audio.current = null; cancelSyntheticSpeech(); setIsSpeaking(false) }
 
   async function sendContent(content: string) {
     if (!content || !conversationId || isBusy) return

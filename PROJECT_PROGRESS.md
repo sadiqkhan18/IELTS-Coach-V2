@@ -104,3 +104,17 @@ were started in this recovery session.
 - Actual three-model inference rerun through `scripts/verify_phase06_inference.py`; research-only and uncertainty gates preserved.
 - Final documentation, technical PDF, editable Mermaid diagrams, OpenAPI JSON, and sanitized release archive prepared under `docs/final/` and `release/`.
 - Physical microphone, live speech-to-text, audible playback, and optional Groq remain explicitly manual/environment-dependent.
+
+## Final manual testing and acceptance verification
+
+- Fresh backend regression: 174 passed, 3 skipped, 19 warnings; TypeScript/Vite and Playwright 3/3 passed.
+- Auth/ownership acceptance with disposable users passed; health/readiness, database identity, CORS, Alembic head, and duplicate startup guards passed.
+- Fresh browser capture covered required desktop/mobile viewports, both themes, approved routes, and Tutor; 0 console/page errors and no measured overflow.
+- PDF.js rendered first/middle/final samples for all 19 shared books (57/57); model archives were re-hashed and actual inference rerun.
+- Tutor diagnostic recorded one actual Ollama response and one truthful provider-unavailable response.
+- Added `docs/final/manual-testing/` with ten reports and sanitized evidence.
+- Final Speaking/Listening/Tutor correction: recordings and previews are preserved after STT failure, MIME-safe filenames and retry states are used, and the current missing Whisper/Groq resources remain truthfully disclosed.
+- Listening now uses retry-safe browser speech events and a one-question-at-a-time flow across the advanced, section-practice, and legacy mock workspaces while preserving answers, timers, scoring, and history.
+- Tutor now provides immediate evidence-backed English-teacher corrections for supported learner patterns, optional natural alternatives/Roman Urdu, bounded context, and Ollama keep-alive. Only the reported Tutor and Listening contrast cases were changed.
+- TypeScript and isolated Vite production build passed; focused Tutor assertions reached 11 passing test dots before the Windows runner hung during shutdown, so the new full suite is not claimed as passed. Physical audio/STT checks remain conditional; Phase 09 was not started.
+- Overall status is `CONDITIONAL ACCEPTANCE — REMAINING VERIFICATION REQUIRED` pending owner-confirmed microphone, live speech-to-text, audible playback, and voice-examiner tests.

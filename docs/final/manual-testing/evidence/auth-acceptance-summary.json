@@ -1,0 +1,34 @@
+{
+  "generated_at": "2026-12-27T20:01:05.089Z",
+  "statuses": {
+    "registration": 201,
+    "duplicate": 409,
+    "blank_registration": 422,
+    "invalid_login": 401,
+    "valid_login": 200,
+    "profile_before": 200,
+    "profile_updated": 200,
+    "preferences_updated": 200,
+    "protected_without_token": 401,
+    "invalid_token": 401,
+    "second_registration": 201,
+    "cross_user_conversation": 404,
+    "protected_after_logout": 401
+  },
+  "checks": {
+    "registration": true,
+    "duplicate_registration_rejected": true,
+    "empty_registration_rejected": true,
+    "wrong_password_rejected": true,
+    "valid_login": true,
+    "authenticated_profile_read": true,
+    "profile_update": true,
+    "preferences_update": true,
+    "protected_without_token": true,
+    "invalid_token_rejected": true,
+    "cross_user_conversation_denied": true,
+    "protected_after_logout": true
+  },
+  "all_passed": true,
+  "secrets_printed": false
+}

@@ -1,0 +1,178 @@
+{
+  "generated_at": "2026-12-27T20:00:14.750Z",
+  "viewports": [
+    [
+      1920,
+      1080
+    ],
+    [
+      1440,
+      900
+    ],
+    [
+      1366,
+      768
+    ],
+    [
+      1280,
+      720
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      1440,
+      1000
+    ]
+  ],
+  "route_count": 17,
+  "evidence": [
+    {
+      "name": "dashboard-light-1920x1080",
+      "route": "/dashboard",
+      "viewport": 1920,
+      "documentWidth": 1920,
+      "bodyWidth": 1920,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "dashboard-light-1440x900",
+      "route": "/dashboard",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "dashboard-light-1366x768",
+      "route": "/dashboard",
+      "viewport": 1366,
+      "documentWidth": 1366,
+      "bodyWidth": 1366,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "dashboard-light-1280x720",
+      "route": "/dashboard",
+      "viewport": 1280,
+      "documentWidth": 1280,
+      "bodyWidth": 1280,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "dashboard-light-390x844",
+      "route": "/dashboard",
+      "viewport": 390,
+      "documentWidth": 390,
+      "bodyWidth": 390,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "dashboard-light-1440x1000",
+      "route": "/dashboard",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "speaking",
+      "route": "/speaking",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "reading",
+      "route": "/reading",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "writing",
+      "route": "/writing",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "listening",
+      "route": "/listening",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "library",
+      "route": "/library",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "mock",
+      "route": "/mock-exam",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "phonemes",
+      "route": "/phonemes",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "pronunciation",
+      "route": "/pronunciation",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "study-plan",
+      "route": "/learning-plan",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "history",
+      "route": "/history",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "grammar-vocabulary",
+      "route": "/grammar-vocabulary",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "horizontalOverflow": false
+    }
+  ],
+  "console_error_count": 0,
+  "page_error_count": 0,
+  "console_errors": [],
+  "page_errors": [],
+  "browser_capabilities": {
+    "mediaDevices": true,
+    "mediaRecorder": true,
+    "speechSynthesis": true
+  },
+  "no_measured_horizontal_overflow": true
+}

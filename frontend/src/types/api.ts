@@ -44,9 +44,11 @@ export interface TutorCorrection {
   issue_id: string
   original: string
   suggestion: string
+  natural_alternative?: string
   category: string
   explanation: string
   explanation_urdu: string
+  roman_urdu_explanation?: string
   start: number
   end: number
   confidence: string
