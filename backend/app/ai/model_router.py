@@ -1,5 +1,7 @@
 """Provider selection boundary for AI services."""
 
+from typing import Any
+
 from app.ai.groq_service import GroqService
 from app.ai.ollama_service import OllamaService
 from app.config import get_settings
@@ -16,4 +18,33 @@ def get_model_provider(cloud_consent: bool = False) -> OllamaService | GroqServi
     if settings.groq_enabled and cloud_consent and settings.groq_api_key:
         return GroqService()
     return OllamaService()
+
+
+def generate_json_with_fallback(
+    provider: OllamaService | GroqService,
+    prompt: str,
+    system_prompt: str | None = None,
+) -> tuple[dict[str, Any], OllamaService | GroqService, bool]:
+    """Make one primary request and, only for Groq failures, one local retry.
+
+    Provider selection, including the explicit cloud-consent boundary, happens
+    before this helper is called. A Groq failure never triggers another Groq
+    request, and local Ollama is never used to bypass that boundary.
+    """
+
+    try:
+        if system_prompt is None:
+            parsed = provider.generate_json(prompt)
+        else:
+            parsed = provider.generate_json(prompt, system_prompt)
+        return parsed, provider, False
+    except Exception as primary_error:
+        if getattr(provider, "provider_name", "") != "groq":
+            raise
+        fallback = OllamaService()
+        try:
+            return fallback.generate_json(prompt), fallback, True
+        except Exception:
+            # Keep the original safe provider error; it contains no secret.
+            raise primary_error
 

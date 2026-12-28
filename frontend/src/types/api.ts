@@ -819,9 +819,9 @@ export interface SpeakingDetailedFeedback {
   speaking_speed_wpm: number
   vocabulary: Record<string, unknown>
   sample_answer: string | null
-  sample_answer_status: 'qwen3' | 'unavailable'
+  sample_answer_status: 'qwen3' | 'groq' | 'unavailable'
   follow_up_questions: string[]
-  follow_up_source: 'qwen3' | 'catalog_fallback' | 'unavailable'
+  follow_up_source: 'qwen3' | 'groq' | 'catalog_fallback' | 'unavailable'
   rag_sources: Array<Record<string, unknown>>
   recording_available: boolean
   model_versions: Record<string, string | null>

@@ -18,9 +18,9 @@ class SpeakingDetailedFeedback(BaseModel):
     speaking_speed_wpm: float
     vocabulary: dict[str, object]
     sample_answer: str | None = None
-    sample_answer_status: Literal["qwen3", "unavailable"]
+    sample_answer_status: Literal["qwen3", "groq", "unavailable"]
     follow_up_questions: list[str] = Field(default_factory=list)
-    follow_up_source: Literal["qwen3", "catalog_fallback", "unavailable"]
+    follow_up_source: Literal["qwen3", "groq", "catalog_fallback", "unavailable"]
     rag_sources: list[dict[str, object]] = Field(default_factory=list)
     recording_available: bool = False
     model_versions: dict[str, str | None] = Field(default_factory=dict)

@@ -93,6 +93,38 @@ def test_model_router_keeps_local_provider_without_cloud_consent(monkeypatch):
     assert isinstance(get_model_provider(cloud_consent=True), GroqService)
 
 
+def test_groq_failure_uses_one_local_fallback_without_retrying_groq(monkeypatch):
+    calls = []
+
+    class FakeGroq:
+        provider_name = "groq"
+        model = "openai/gpt-oss-20b"
+
+        def generate_json(self, _prompt):
+            calls.append("groq")
+            raise GroqError("Groq rate limit reached; retry later")
+
+    class FakeOllama:
+        provider_name = "ollama"
+        model = "qwen3:4b"
+
+        def generate_json(self, _prompt):
+            calls.append("ollama")
+            return {"answer": "Local fallback response"}
+
+    monkeypatch.setattr("app.ai.model_router.OllamaService", FakeOllama)
+
+    from app.ai.model_router import generate_json_with_fallback
+
+    result, provider, used_fallback = generate_json_with_fallback(FakeGroq(), "Return JSON")
+
+    assert result == {"answer": "Local fallback response"}
+    assert provider.provider_name == "ollama"
+    assert provider.model == "qwen3:4b"
+    assert used_fallback is True
+    assert calls == ["groq", "ollama"]
+
+
 def test_stt_uses_groq_before_loading_local_whisper(monkeypatch, tmp_path):
     audio_path = tmp_path / "sample.wav"
     audio_path.write_bytes(b"audio")

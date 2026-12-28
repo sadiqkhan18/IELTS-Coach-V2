@@ -45,7 +45,7 @@ The reusable command is `python scripts\verify_phase06_inference.py`. It loads t
 
 ## AI Tutor and speech status
 
-The configured local provider is Ollama `qwen3:4b` with `OLLAMA_THINK=false` and `OLLAMA_NUM_PREDICT=512`. A real authenticated non-greeting response was verified in 20.96 seconds in Phase 07.1; the Tutor UI and error/retry paths were captured again in Phase 08. Groq is optional and remains disabled without a local key. Physical microphone, live speech-to-text, and audible playback are not claimed as passed because they require user hardware/resources.
+The configured local fallback is Ollama `qwen3:4b` with `OLLAMA_THINK=false` and `OLLAMA_NUM_PREDICT=512`. The authorized Groq integration is now enabled in the Git-ignored local environment with `openai/gpt-oss-20b` and `whisper-large-v3-turbo`; authenticated model discovery returned 11 models. Eight consecutive consented Tutor turns averaged 799 ms on Groq, while one local Ollama comparison took 6,599 ms. Groq remains consent-gated for learner data. Physical microphone, live speech-to-text, and audible playback are not claimed as passed because they require user hardware/resources; no unauthorized audio was uploaded.
 
 ## Phoneme Academy and Library
 
@@ -88,7 +88,7 @@ These limitations are disclosed rather than treated as successful automated chec
 
 ## Manual-testing supplement
 
-Fresh evidence, statuses, and the exact owner procedure are in `docs/final/manual-testing/`. Automated acceptance remains passing, while physical microphone, audible playback, live STT, and full voice-examiner interaction remain `MANUAL_CONFIRMATION_REQUIRED`. The bounded Tutor diagnostic recorded one actual Ollama response followed by a truthful provider-unavailable response; it is not reported as two successful provider turns.
+Fresh evidence, statuses, and the exact owner procedure are in `docs/final/manual-testing/`. Groq verification, measured latency, Writing/Speaking feedback, and one-shot fallback are in `docs/final/manual-testing/04_GROQ_PROVIDER_VERIFICATION.md`. Automated acceptance remains passing, while physical microphone, audible playback, live STT, and full voice-examiner interaction remain `MANUAL_CONFIRMATION_REQUIRED`.
 
 ## Subsequent targeted correction
 

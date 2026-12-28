@@ -18,7 +18,7 @@ The approved HTML SHA-256 remains:
 
 The browser recording path now keeps the actual MediaRecorder MIME type and chooses a matching `.webm`, `.mp4`, or `.ogg` filename. If the backend cannot transcribe the upload, the captured File and preview remain available, the analysis state becomes `failed`, the exact API error remains visible, and the primary action becomes `Retry speaking analysis`. The optional transcript fallback remains available.
 
-The current local environment still has no `WHISPER_MODEL_PATH`, no local Whisper weights, and Groq is disabled without consent/API configuration. Therefore a live recorded upload cannot honestly produce a transcript here. The UI now says this directly and never substitutes a fabricated transcript, score, or pronunciation result.
+The current local environment still has no `WHISPER_MODEL_PATH` and no local Whisper weights. Groq is configured and verified for consented text requests and is available for consented Whisper requests, but no explicitly authorized audio fixture was present for this run. Therefore a live recorded upload is not claimed here. The UI and backend never substitute a fabricated transcript, score, or pronunciation result.
 
 ### Listening
 

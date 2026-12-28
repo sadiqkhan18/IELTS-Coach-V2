@@ -6,7 +6,7 @@ import re
 from hashlib import sha256
 from collections.abc import Mapping
 
-from app.ai.model_router import get_model_provider
+from app.ai.model_router import generate_json_with_fallback, get_model_provider
 from app.ai.rag_service import get_rag_service
 from app.services.evaluator_service import Evaluation, _band
 
@@ -234,8 +234,9 @@ def _ollama_writing_evaluation(task_type: str, prompt: str, response: str, cloud
     examiner_prompt = f"""Act as a careful IELTS writing examiner for {TASK_LABELS[task_type]}. Task prompt: {prompt}\nCandidate response: {response}\nReturn JSON only with keys: overall_band (number 0-9), summary (string), criteria (array of exactly four objects with name, score, comment), strengths (array of strings), improvements (array of strings), grammar_notes (array of strings), vocabulary_notes (array of strings). Use the official-style criteria for this task type. Be constructive, do not invent task details, and identify that the result is a coaching estimate rather than an official score. Use the retrieved notes only as guidance.{rag_context}"""
     try:
         provider = get_model_provider(cloud_consent=True) if cloud_consent else get_model_provider()
-        parsed = provider.generate_json(examiner_prompt)
-        provider_name = getattr(provider, "provider_name", "ollama")
+        parsed, response_provider, _used_fallback = generate_json_with_fallback(provider, examiner_prompt)
+        provider_name = getattr(response_provider, "provider_name", "ollama")
+        provider_suffix = " (Groq fallback)" if _used_fallback else ""
         criteria = _validated_criteria(parsed.get("criteria"), task_type)
         strengths = _validated_string_list(parsed.get("strengths"))
         improvements = _validated_string_list(parsed.get("improvements"))
@@ -256,7 +257,7 @@ def _ollama_writing_evaluation(task_type: str, prompt: str, response: str, cloud
             improvements=improvements,
             grammar_notes=grammar_notes,
             vocabulary_notes=vocabulary_notes,
-            evaluator_source=f"{provider_name}:{provider.model}",
+            evaluator_source=f"{provider_name}:{response_provider.model}{provider_suffix}",
             rag_sources=rag_sources,
         )
     except (KeyError, TypeError, ValueError, RuntimeError):

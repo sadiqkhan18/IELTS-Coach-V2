@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from app.ai.model_router import get_model_provider
+from app.ai.model_router import generate_json_with_fallback, get_model_provider
 from app.ai.rag_service import get_rag_service
 from app.services.module_catalog import SPEAKING_PARTS
 
@@ -76,15 +76,15 @@ def generate_sample_answer(part: int, prompt: str, cloud_consent: bool = False) 
     context, sources = _rag_context(f"IELTS Speaking Part {part} sample response criteria for: {prompt}")
     try:
         provider = get_model_provider(cloud_consent=True) if cloud_consent else get_model_provider()
-        parsed = provider.generate_json(
+        parsed, response_provider, _used_fallback = generate_json_with_fallback(provider, (
             f"""Create one illustrative IELTS Speaking Part {part} practice answer for this prompt: {prompt}
 Return JSON only: {{\"sample_answer\": \"...\"}}. Keep it natural and clearly illustrative, not an official Band 9 answer. Do not mention unavailable personal facts.{context}"""
-        )
+        ))
         sample = parsed.get("sample_answer")
         if isinstance(sample, str) and sample.strip():
             # Keep the existing response contract; model_versions records the
             # actual provider on the parent feedback object.
-            return sample.strip(), "qwen3", sources
+            return sample.strip(), "groq" if getattr(response_provider, "provider_name", "ollama") == "groq" else "qwen3", sources
     except Exception:
         pass
     return None, "unavailable", sources
@@ -94,19 +94,19 @@ def generate_follow_up(part: int, prompt: str, transcript: str, cloud_consent: b
     context, sources = _rag_context(f"IELTS Speaking Part {part} follow-up question for prompt {prompt} and answer {transcript}")
     try:
         provider = get_model_provider(cloud_consent=True) if cloud_consent else get_model_provider()
-        parsed = provider.generate_json(
+        parsed, response_provider, _used_fallback = generate_json_with_fallback(provider, (
             f"""Generate one relevant IELTS Speaking Part {part} examiner follow-up question.
 Prompt: {prompt}
 Candidate answer: {transcript}
 Return JSON only: {{\"questions\": [\"one question\"]}}. Ask a question that naturally develops the candidate's answer and do not grade the candidate.{context}"""
-        )
+        ))
         questions = parsed.get("questions")
         if isinstance(questions, list):
             clean = [str(question).strip() for question in questions if str(question).strip()][:2]
             if clean:
                 # Keep the existing response contract; the caller records the
                 # actual provider separately for diagnostics.
-                return clean, "qwen3", sources
+                return clean, "groq" if getattr(response_provider, "provider_name", "ollama") == "groq" else "qwen3", sources
     except Exception:
         pass
     catalog = next((item for item in SPEAKING_PARTS if item["part"] == part), None)

@@ -10,6 +10,7 @@
 | Playwright baseline | 3 passed | Existing `frontend/e2e/phase07_1.spec.ts` covers registration/navigation/Tutor, Reading/Grammar, Vocabulary/Phoneme/Library/mobile |
 | Phase 08 browser capture | Passed | 21 sanitized screenshots; 0 console errors; 0 page errors; no measured overflow |
 | Health/readiness | Passed | `ok` / `ready`; PostgreSQL connected |
+| Groq provider | Passed | Authenticated `/models`; 11 models; `openai/gpt-oss-20b` and `whisper-large-v3-turbo` available |
 | OpenAPI | Passed | 121 live paths captured to `docs/final/openapi.json` |
 | Alembic | Passed | `0010_grammar_activity (head)` |
 | Research inference | Passed | Three supplied models inferred with compatible inputs |
@@ -37,8 +38,8 @@ The shared catalogue audit found 19 actual project-owned PDFs: 18 ten-page bookl
 
 ## Manual/environment-dependent acceptance
 
-Browser recording implementation, uploaded-audio processing contracts, and speech unavailable states are covered by code/tests. Physical microphone permission, actual live speech-to-text, and audible playback were not observed in this headless acceptance run and remain manual tasks. Groq was not required because Ollama was configured and verified.
+Browser recording implementation, uploaded-audio processing contracts, and speech unavailable states are covered by code/tests. Physical microphone permission, actual live speech-to-text, and audible playback were not observed in this headless acceptance run and remain manual tasks. Groq text authentication, Tutor, Speaking, Writing, fallback, and latency checks are documented in `manual-testing/04_GROQ_PROVIDER_VERIFICATION.md`; no audio was uploaded because no authorized audio fixture was present.
 
 ## Final targeted Speaking/Listening/Tutor correction
 
-The follow-up correction is recorded in `manual-testing/SPEAKING_LISTENING_TUTOR_IMPROVEMENT_REPORT.md`. TypeScript passed, the Vite production build passed with 76 transformed modules using isolated output, and the focused Tutor run reached 11 passing test dots before a Windows test-runner shutdown hang. Speaking now preserves failed recordings for retry, Listening handles synthetic speech start/error/end events and one-question navigation, and the Tutor exposes evidence-backed English-teacher correction fields. Physical audio, live STT, and audible playback remain `MANUAL_CONFIRMATION_REQUIRED`.
+The follow-up correction is recorded in `manual-testing/SPEAKING_LISTENING_TUTOR_IMPROVEMENT_REPORT.md`. Groq reuse and measured fallback behavior are recorded in `manual-testing/04_GROQ_PROVIDER_VERIFICATION.md`. TypeScript passed, the Vite production build passed with 76 transformed modules using isolated output, and the focused Tutor run reached 11 passing test dots before a Windows test-runner shutdown hang. Speaking now preserves failed recordings for retry, Listening handles synthetic speech start/error/end events and one-question navigation, and the Tutor exposes evidence-backed English-teacher correction fields. Physical audio, live STT, and audible playback remain `MANUAL_CONFIRMATION_REQUIRED`.

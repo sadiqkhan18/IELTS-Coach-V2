@@ -109,12 +109,12 @@ def _evaluate_transcript(
         speaking_speed_wpm=analysis.pace_wpm,
         vocabulary=vocabulary_analysis(transcript),
         sample_answer=sample_answer,
-        sample_answer_status="qwen3" if sample_source == "qwen3" else "unavailable",
+        sample_answer_status=sample_source if sample_source in {"qwen3", "groq"} else "unavailable",
         follow_up_questions=follow_up_questions,
         follow_up_source=follow_up_source,
         rag_sources=[*sample_sources, *follow_up_sources],
         recording_available=recording_path is not None,
-        model_versions={"stt": f"{transcription_provider}:{get_settings().groq_whisper_model if transcription_provider == 'groq_whisper' else (get_settings().whisper_model_path or 'unconfigured')}", "llm": f"{get_settings().ollama_model} or transparent local fallback", "pronunciation": "MFA boundaries only when explicitly run; otherwise unavailable"},
+        model_versions={"stt": f"{transcription_provider}:{get_settings().groq_whisper_model if transcription_provider == 'groq_whisper' else (get_settings().whisper_model_path or 'unconfigured')}", "llm": f"sample={sample_source};follow_up={follow_up_source}", "pronunciation": "MFA boundaries only when explicitly run; otherwise unavailable"},
     )
     feedback = evaluation.as_dict()
     feedback.update({

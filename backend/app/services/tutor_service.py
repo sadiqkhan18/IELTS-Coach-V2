@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.ai.model_router import get_model_provider
+from app.ai.model_router import generate_json_with_fallback, get_model_provider
 from app.ai.rag_service import get_rag_service
 from app.models.practice_session import PracticeSession
 from app.models.ai_tutor import TutorConversation, TutorMessage
@@ -525,15 +525,17 @@ class TutorService:
         uncertainty = None
         try:
             provider = get_model_provider(cloud_consent=True) if cloud_consent else get_model_provider()
-            parsed = provider.generate_json(prompt)
+            parsed, response_provider, used_fallback = generate_json_with_fallback(provider, prompt)
             candidate = parsed.get("answer")
             if isinstance(candidate, str) and candidate.strip():
                 answer = candidate.strip()[:4_000]
-                source = f"{getattr(provider, 'provider_name', 'ollama')}:{provider.model}"
+                source = f"{getattr(response_provider, 'provider_name', 'ollama')}:{response_provider.model}"
                 provider_corrections = _validated_corrections(parsed.get("corrections"), message)
                 if provider_corrections and correction_preference != "conversation_only": corrections = provider_corrections
                 mode = str(parsed.get("mode") or "free_conversation")[:40]
                 uncertainty = str(parsed.get("uncertainty"))[:500] if parsed.get("uncertainty") else None
+                if used_fallback:
+                    uncertainty = (uncertainty + " " if uncertainty else "") + "Groq was unavailable, so this response came from the local Ollama fallback."
         except Exception:
             # Never present deterministic fallback text as an AI answer.
             provider_unavailable = True

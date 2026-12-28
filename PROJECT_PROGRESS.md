@@ -103,7 +103,7 @@ were started in this recovery session.
 - All 19 shared PDFs rendered through PDF.js; 18 ten-page booklets and the 11-page Phonetics handbook verified.
 - Actual three-model inference rerun through `scripts/verify_phase06_inference.py`; research-only and uncertainty gates preserved.
 - Final documentation, technical PDF, editable Mermaid diagrams, OpenAPI JSON, and sanitized release archive prepared under `docs/final/` and `release/`.
-- Physical microphone, live speech-to-text, audible playback, and optional Groq remain explicitly manual/environment-dependent.
+- Physical microphone, live speech-to-text, and audible playback remain explicitly manual/environment-dependent. Authorized Groq text integration is now verified with consent gating; no audio fixture was uploaded.
 
 ## Final manual testing and acceptance verification
 

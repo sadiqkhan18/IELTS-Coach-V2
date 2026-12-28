@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from app.ai.model_router import get_model_provider
+from app.ai.model_router import generate_json_with_fallback, get_model_provider
 
 
 @dataclass
@@ -125,10 +125,11 @@ def _ollama_evaluation(skill: str, response: str, cloud_consent: bool = False) -
     prompt = f"""Evaluate this IELTS {skill} practice response. Return JSON only with keys: overall_band (number 0-9), summary (string), criteria (array of objects with name, score, comment), strengths (array of strings), improvements (array of strings), grammar_notes (array of strings), vocabulary_notes (array of strings). Be constructive and do not claim to assess pronunciation from text. Use the coaching notes only as guidance, and never invent source details. Response:\n{response}{knowledge_context}"""
     try:
         provider = get_model_provider(cloud_consent=True) if cloud_consent else get_model_provider()
-        parsed = provider.generate_json(prompt)
+        parsed, response_provider, _used_fallback = generate_json_with_fallback(provider, prompt)
         parsed["overall_band"] = _band(float(parsed["overall_band"]))
-        provider_name = getattr(provider, "provider_name", "ollama")
-        parsed["evaluator_source"] = f"{provider_name}:{provider.model}"
+        provider_name = getattr(response_provider, "provider_name", "ollama")
+        provider_suffix = " (Groq fallback)" if _used_fallback else ""
+        parsed["evaluator_source"] = f"{provider_name}:{response_provider.model}{provider_suffix}"
         return Evaluation(
             overall_band=float(parsed["overall_band"]),
             summary=str(parsed["summary"]),
@@ -137,7 +138,7 @@ def _ollama_evaluation(skill: str, response: str, cloud_consent: bool = False) -
             improvements=list(parsed["improvements"]),
             grammar_notes=list(parsed["grammar_notes"]),
             vocabulary_notes=list(parsed["vocabulary_notes"]),
-            evaluator_source=f"{provider_name}:{provider.model}",
+            evaluator_source=f"{provider_name}:{response_provider.model}{provider_suffix}",
             rag_sources=rag_sources,
         )
     except (KeyError, TypeError, ValueError, RuntimeError):
