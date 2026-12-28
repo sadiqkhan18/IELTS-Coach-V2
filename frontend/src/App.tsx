@@ -21,7 +21,7 @@ const ListeningExaminerRedesignPage = lazy(() => import('./pages/ListeningExamin
 const ListeningMockExperienceRedesignPage = lazy(() => import('./pages/ListeningMockExperienceRedesignPage').then((module) => ({ default: module.ListeningMockExperienceRedesignPage })))
 const AdvancedListeningWorkspacePage = lazy(() => import('./pages/AdvancedListeningWorkspacePage').then((module) => ({ default: module.AdvancedListeningWorkspacePage })))
 const PronunciationLabRedesignPage = lazy(() => import('./pages/PronunciationLabRedesignPage').then((module) => ({ default: module.PronunciationLabRedesignPage })))
-const PhonemeAcademyPage = lazy(() => import('./pages/PhonemeAcademyPage').then((module) => ({ default: module.PhonemeAcademyPage })))
+const PhonemeAcademyPage = lazy(() => import('./pages/PhonemeAcademyRestoredPage').then((module) => ({ default: module.PhonemeAcademyRestoredPage })))
 const GrammarVocabularyPage = lazy(() => import('./pages/GrammarVocabularyPage').then((module) => ({ default: module.GrammarVocabularyPage })))
 const LearningPlanRedesignPage = lazy(() => import('./pages/LearningPlanRedesignPage').then((module) => ({ default: module.LearningPlanRedesignPage })))
 const DiagnosticRedesignPage = lazy(() => import('./pages/DiagnosticRedesignPage').then((module) => ({ default: module.DiagnosticRedesignPage })))
@@ -35,7 +35,7 @@ const MockExamHubPage = lazy(() => import('./pages/MockExamHubPage').then((modul
 const HistoryPage = lazy(() => import('./pages/HistoryPage').then((module) => ({ default: module.HistoryPage })))
 const MLResearchAnalyticsPage = lazy(() => import('./pages/MLResearchAnalyticsPage').then((module) => ({ default: module.MLResearchAnalyticsPage })))
 const VocabularyBuilderPage = lazy(() => import('./pages/VocabularyBuilderPage').then((module) => ({ default: module.VocabularyBuilderPage })))
-const LibraryPage = lazy(() => import('./pages/LibraryPage').then((module) => ({ default: module.LibraryPage })))
+const LibraryPage = lazy(() => import('./pages/LibraryRestoredPage').then((module) => ({ default: module.LibraryRestoredPage })))
 const LibraryReaderPage = lazy(() => import('./pages/LibraryReaderPage').then((module) => ({ default: module.LibraryReaderPage })))
 
 function App() {

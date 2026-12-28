@@ -132,6 +132,11 @@ export function AdvancedListeningWorkspacePage() {
   const answered = useMemo(() => Object.values(answers).filter((value) => Array.isArray(value) ? value.length > 0 : value.trim().length > 0).length, [answers])
 
   function selectSection(index: number) {
+    if (index !== sectionIndex) {
+      speechCancelRef.current?.()
+      speechCancelRef.current = null
+      setIsPlaying(false)
+    }
     setSectionIndex(index)
     setQuestionIndex(0)
   }

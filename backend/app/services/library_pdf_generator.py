@@ -207,7 +207,11 @@ def _safe_path(storage_key: str) -> Path:
 def _backup_existing(path: Path, slug: str) -> None:
     if not path.exists():
         return
-    backup_root = storage_root() / BACKUP_DIRECTORY / f"rebuild-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"; backup_root.mkdir(parents=True, exist_ok=True)
+    # Resolve backups from the actual shared-PDF location. This keeps the
+    # repair path isolated when a caller supplies a test or alternate resolver
+    # and avoids routing an already-resolved file back through global storage.
+    storage_parent = path.parent.parent if path.parent.name == "shared" else path.parent
+    backup_root = storage_parent / BACKUP_DIRECTORY / f"rebuild-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"; backup_root.mkdir(parents=True, exist_ok=True)
     target = backup_root / f"{slug}.pdf"
     if not target.exists():
         shutil.copy2(path, target)

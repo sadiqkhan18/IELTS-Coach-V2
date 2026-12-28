@@ -23,3 +23,6 @@ Fresh evidence and the owner-confirmation gate are in `docs/final/manual-testing
 ## Source checkpoint
 
 The old project `D:\IELTS PROJECT` is read-only reference material. The active V2 tree is the only implementation/release source. The approved HTML remains byte-identical to its recorded baseline.
+## Final restoration evidence
+
+The restoration report is docs/final/FINAL_DESIGN_AND_FUNCTIONAL_REPAIR_REPORT.md. Visual evidence is under docs/final/visual-restoration/ with approved-reference, baseline, and after captures plus JSON metadata. The active source preserves the approved HTML hash, 19 real shared PDFs, research-model safeguards, and ignored credentials. The final browser regression and isolated production build passed; physical microphone, live STT, and audible playback remain owner-confirmed manual gates. Do not package backend/.env, private data, recordings, caches, or build-check output.

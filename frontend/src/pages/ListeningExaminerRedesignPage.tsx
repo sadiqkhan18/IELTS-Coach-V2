@@ -22,21 +22,32 @@ export function ListeningExaminerRedesignPage() {
   const [playbackMode, setPlaybackMode] = useState('')
   const [questionIndex, setQuestionIndex] = useState(0)
   const speechCancelRef = useRef<(() => void) | null>(null)
+  const localAudioRef = useRef<HTMLAudioElement | null>(null)
 
   useEffect(() => {
     getListeningModules().then((items) => { setModules(items); setActive(items[0] ?? null) }).catch((loadError: unknown) => setError(loadError instanceof Error ? loadError.message : 'Unable to load listening modules')).finally(() => setIsLoading(false))
   }, [])
 
+  useEffect(() => () => {
+    localAudioRef.current?.pause()
+    localAudioRef.current = null
+    speechCancelRef.current?.()
+    speechCancelRef.current = null
+  }, [])
+
   async function playAudio() {
     if (!active) return
     setError('')
+    localAudioRef.current?.pause()
+    localAudioRef.current = null
     try {
       if (active.audio_available) {
         const audioBlob = await playListeningAudio(active.id)
         const audioUrl = URL.createObjectURL(audioBlob)
         const audio = new Audio(audioUrl)
-        audio.onended = () => { setIsPlaying(false); URL.revokeObjectURL(audioUrl) }
-        audio.onerror = () => { setIsPlaying(false); URL.revokeObjectURL(audioUrl); setError('Listening audio could not be played.') }
+        localAudioRef.current = audio
+        audio.onended = () => { setIsPlaying(false); localAudioRef.current = null; URL.revokeObjectURL(audioUrl) }
+        audio.onerror = () => { setIsPlaying(false); localAudioRef.current = null; URL.revokeObjectURL(audioUrl); setError('Listening audio could not be played.') }
         setIsPlaying(true); setPlaybackMode('Configured local audio'); await audio.play(); return
       }
     } catch {
@@ -54,7 +65,8 @@ export function ListeningExaminerRedesignPage() {
   }
 
   function chooseModule(item: ListeningModule) {
-    speechCancelRef.current?.(); speechCancelRef.current = null; setActive(item); setAnswers({}); setGrade(null); setError(''); setQuestionIndex(0); setPlaybackMode('')
+    localAudioRef.current?.pause(); localAudioRef.current = null
+    speechCancelRef.current?.(); speechCancelRef.current = null; setIsPlaying(false); setActive(item); setAnswers({}); setGrade(null); setError(''); setQuestionIndex(0); setPlaybackMode('')
   }
 
   async function submitAnswers() {

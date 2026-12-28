@@ -1,0 +1,26 @@
+{
+  "frontend": "http://127.0.0.1:5174",
+  "viewports": [
+    "1440x900",
+    "390x844"
+  ],
+  "pages": [
+    "dashboard",
+    "digital-library",
+    "phoneme-practice",
+    "speaking",
+    "listening",
+    "reading",
+    "writing",
+    "pronunciation-lab",
+    "early-warning",
+    "history",
+    "grammar-vocabulary",
+    "ai-tutor"
+  ],
+  "console_error_count": 2,
+  "console_errors": [
+    "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 54",
+    "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 54"
+  ]
+}

@@ -35,3 +35,8 @@ Use the theme button in the sidebar or mobile bar to switch light/dark mode. Cho
 Actual sanitized screenshots are in `screenshots/`, including `03-dashboard-light.png`, `05-speaking.png`, `10-phoneme-academy.png`, `15-digital-library.png`, `19-library-reader.png`, and `21-mobile-dashboard.png`.
 
 For the final hardware acceptance procedure, see `manual-testing/02_PHYSICAL_HARDWARE_VERIFICATION.md`. Physical audio observations are intentionally separate from automated browser evidence.
+## Final compact layout and voice workflow notes
+
+The Dashboard keeps its four summary cells and four skill cards; a blank practice rhythm is an honest no-activity state. Digital Library filters are fixed to All, Academic, General, Grammar, Vocabulary, Reading, Writing, Speaking, Listening, Pronunciation, and Saved, and the directory keeps the real compact book covers. Phoneme Practice keeps all 44 lessons and places the selected lesson before the grid.
+
+Listening displays one active question at a time. Use Previous and Next question to review answers; answers remain selected and the timer continues. Section changes clean up playback, and browser synthetic audio is labelled as synthetic. Speaking preserves a failed recording for retry. Actual transcription and audible playback still require microphone/speaker confirmation and an authorized consented provider or configured local Whisper resource.

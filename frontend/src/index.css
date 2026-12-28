@@ -91,6 +91,13 @@ h3 { font-size: clamp(1rem, 1.35vw, 1.125rem) !important; line-height: 1.25 !imp
 .app-shell [class*="bg-teal-500"], .app-shell [class*="bg-teal-600"] { background-color: var(--shell-action) !important; }
 .app-shell [class*="text-teal-300"] { color: color-mix(in srgb, var(--shell-recommendation-action) 82%, white) !important; }
 
+/* The approved shell uses .approved-app. Keep its dark panels and selected
+   controls above the shared Panel surface utility for readable contrast. */
+.approved-app [class*="bg-[var(--shell-ink)]"] { background-color: var(--shell-recommendation) !important; color: #fff !important; }
+.approved-app [class*="bg-[var(--shell-recommendation)]"] { background-color: var(--shell-recommendation) !important; color: #fff !important; }
+.approved-app [class*="bg-teal-300"] { background-color: var(--shell-recommendation-action) !important; color: var(--shell-ink) !important; }
+.approved-app [class*="text-teal-300"] { color: color-mix(in srgb, var(--shell-recommendation-action) 82%, white) !important; }
+
 
 .scenic-backdrop {
   position: fixed;

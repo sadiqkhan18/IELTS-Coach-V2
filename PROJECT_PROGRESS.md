@@ -118,3 +118,11 @@ were started in this recovery session.
 - Tutor now provides immediate evidence-backed English-teacher corrections for supported learner patterns, optional natural alternatives/Roman Urdu, bounded context, and Ollama keep-alive. Only the reported Tutor and Listening contrast cases were changed.
 - TypeScript and isolated Vite production build passed; focused Tutor assertions reached 11 passing test dots before the Windows runner hung during shutdown, so the new full suite is not claimed as passed. Physical audio/STT checks remain conditional; Phase 09 was not started.
 - Overall status is `CONDITIONAL ACCEPTANCE — REMAINING VERIFICATION REQUIRED` pending owner-confirmed microphone, live speech-to-text, audible playback, and voice-examiner tests.
+## Final frontend restoration and Speaking/Listening repair
+
+- Preserved the approved HTML byte hash and active React design tokens; no root font-size, CSS zoom, transform scaling, redesign, or Phase 09 work was introduced.
+- Restored compact active Dashboard, Digital Library, and Phoneme Practice geometry: honest empty chart state, fixed library filters, compact real 19-book cards, selected lesson before the 44-card grid, and unique React keys.
+- Added section-change audio cancellation and local-audio cleanup to Listening while preserving one-question navigation, answer persistence, timers, scoring, and history.
+- Fresh browser regression passed with 4 dashboard summary cells, 4 skill cards, 19 library cards, 44 phoneme lessons, one active Listening question, mobile no-overflow, and zero console errors.
+- TypeScript and an isolated Vite build passed; targeted backend suites passed after the shared-PDF backup path correction.
+- Fresh physical microphone, live Whisper transcription, and speaker audibility remain owner-confirmation requirements. The final report is docs/final/FINAL_DESIGN_AND_FUNCTIONAL_REPAIR_REPORT.md; Phase 09 was not started.

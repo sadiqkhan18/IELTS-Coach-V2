@@ -6,7 +6,6 @@ import { getDashboardOverview, updateProfile } from '../services/api'
 import type { DashboardOverview, DashboardSkillCard, SkillName } from '../types/api'
 
 const skillOrder: SkillName[] = ['speaking', 'listening', 'reading', 'writing']
-const skillRoutes: Record<SkillName, string> = { speaking: '/speaking', listening: '/listening', reading: '/reading', writing: '/writing' }
 
 function dateLabel(value: string) {
   return new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
@@ -14,18 +13,20 @@ function dateLabel(value: string) {
 
 function ActivityChart({ data }: { data: DashboardOverview['activity_series'] }) {
   const max = Math.max(...data.map((item) => item.event_count), 1)
-  return <div className="flex h-32 items-end gap-1 overflow-x-auto border-b border-[var(--shell-line)] pb-1 sm:h-36">
+  const hasActivity = data.some((item) => item.event_count > 0)
+  return <div className="relative flex h-32 items-end gap-1 overflow-x-auto border-b border-[var(--shell-line)] pb-1 sm:h-36">
     {data.map((item) => <div key={item.date} className="flex h-full min-w-8 flex-1 flex-col justify-end gap-1" title={`${item.date}: ${item.event_count} events, ${item.completed_assessments} assessments`}>
       <div className="rounded-t-md bg-[var(--shell-action)]" style={{ height: `${Math.max(item.event_count ? 8 : 0, item.event_count / max * 100)}%` }} />
       <span className="truncate text-center text-[10px] text-[var(--shell-muted)]">{new Date(`${item.date}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
     </div>)}
+    {!hasActivity && <span className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-xs text-[var(--shell-muted)]">No recorded activity in this range yet.</span>}
   </div>
 }
 
 function SkillCard({ card }: { card: DashboardSkillCard }) {
   const progress = card.latest_score === null ? 0 : Math.min(100, Math.round(card.latest_score / Math.max(card.target_band, 0.5) * 100))
   return <article className="approved-skill-card motion-lift min-w-0 rounded-xl border border-[var(--shell-line)] bg-[var(--shell-surface)] p-4 sm:p-5">
-    <div className="flex items-start justify-between gap-2"><div><h3 className="text-lg font-bold capitalize">{card.skill}</h3><p className="mt-1 text-xs text-[var(--shell-muted)]">{card.assessment_count} assessment{card.assessment_count === 1 ? '' : 's'} · {card.activity_events} events</p></div><Link to={skillRoutes[card.skill]} className="rounded-full border border-[var(--shell-line)] px-3 py-1.5 text-[11px] font-bold text-[var(--shell-action)]">Open</Link></div>
+    <div className="flex items-start justify-between gap-2"><div><h3 className="text-lg font-bold capitalize">{card.skill}</h3><p className="mt-1 text-xs text-[var(--shell-muted)]">{card.assessment_count} assessment{card.assessment_count === 1 ? '' : 's'} · {card.activity_events} events</p></div></div>
     <p className="mt-4 text-3xl font-bold tracking-[-0.04em]">{card.latest_score === null ? '—' : card.latest_score.toFixed(1)}</p>
     <p className="mt-1 min-h-5 text-xs text-[var(--shell-muted)]">{card.latest_score_label ?? 'No scored evidence yet'}{card.latest_completed_at ? ` · ${dateLabel(card.latest_completed_at)}` : ''}</p>
     <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--shell-control)]"><div className="h-full rounded-full bg-[var(--shell-action)]" style={{ width: `${progress}%` }} /></div>

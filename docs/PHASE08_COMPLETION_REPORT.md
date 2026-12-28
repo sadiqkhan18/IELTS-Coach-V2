@@ -64,7 +64,7 @@ The current shared catalogue contains 19 project-owned PDFs: 18 existing ten-pag
 - OpenAPI: `docs/final/openapi.json`
 - Diagrams: `docs/final/diagrams/`
 - Screenshots and sanitized summaries: `docs/final/screenshots/`
-- Release ZIP: `release/IELTS-Coach-V2-Sadiq-Ullah-34.zip` (521 files; byte size and SHA-256 recorded in `release/IELTS-Coach-V2-Sadiq-Ullah-34.zip.sha256`; extracted into a disposable workspace and verified)
+- Release ZIP: `release/IELTS-Coach-V2-Sadiq-Ullah-34.zip` (581 files; current byte size and SHA-256 recorded in `release/IELTS-Coach-V2-Sadiq-Ullah-34.zip.sha256`; extracted into a disposable workspace and verified)
 
 ## Restart commands
 
@@ -93,3 +93,6 @@ Fresh evidence, statuses, and the exact owner procedure are in `docs/final/manua
 ## Subsequent targeted correction
 
 The final Speaking, Listening, and English Tutor improvement is documented in `docs/final/manual-testing/SPEAKING_LISTENING_TUTOR_IMPROVEMENT_REPORT.md`. It preserves failed Speaking recordings for retry, adds event-safe synthetic Listening playback and one-question navigation, improves evidence-backed English-teacher corrections and bounded Tutor context, and fixes only the reported contrast cases. TypeScript, the isolated Vite production build, and the focused Tutor assertions passed before a Windows test-runner shutdown hang; the full rerun was not reported as passed. Physical microphone, audible playback, and live STT remain conditional; Phase 09 was not started.
+## Final restoration follow-up
+
+The final targeted restoration is recorded in docs/final/FINAL_DESIGN_AND_FUNCTIONAL_REPAIR_REPORT.md. The approved HTML hash remains unchanged. Active Dashboard, Digital Library, and Phoneme Practice routes now use compact geometry with honest data states, fixed filters, real 19-book cards, all 44 lessons, and selected-lesson-first access. Listening section changes now clean up active playback while preserving one-question navigation and answers. Fresh TypeScript, isolated Vite build, targeted browser regression, and existing Speaking/Listening/Tutor smoke passed with zero browser errors. Physical microphone, live Whisper transcription, and audible playback remain manual confirmation items; Phase 09 was not started.

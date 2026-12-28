@@ -1,0 +1,23 @@
+{
+  "frontend": "http://127.0.0.1:5174",
+  "viewports": [
+    "1440x900",
+    "390x844"
+  ],
+  "pages": [
+    "dashboard",
+    "digital-library",
+    "phoneme-practice",
+    "speaking",
+    "listening",
+    "reading",
+    "writing",
+    "pronunciation-lab",
+    "early-warning",
+    "history",
+    "grammar-vocabulary",
+    "ai-tutor"
+  ],
+  "console_error_count": 0,
+  "console_errors": []
+}

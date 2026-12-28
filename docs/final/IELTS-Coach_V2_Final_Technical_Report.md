@@ -91,3 +91,8 @@ IELTS-Coach V2 is ready for final local submission for its documented scope. The
 4. `chillies/ielts-writing-task2-essays`, license and provenance as recorded in the supplied writing manifest.
 5. `facebook/wav2vec2-base-960h`, used only as the frozen feature extractor recorded by the supplied artifact.
 6. Project phase reports and generated `docs/final/openapi.json`.
+## Final restoration addendum
+
+The approved HTML SHA-256 remains 31C06B748351AA5A9F3427116B6DA75BC3FBBB8C8ADBE91A082A8A52229FB496. The active routes use explicit component geometry rather than root font changes, CSS zoom, or transform scaling. The final pass added compact Dashboard empty-state handling, fixed Digital Library filter labels/local matching and compact real-book cards, selected-lesson-first Phoneme Practice, Listening section playback cleanup, and a shared-PDF repair backup path derived from the resolved file.
+
+Fresh checks: TypeScript passed, Vite passed with 76 transformed modules, targeted Playwright regression passed with zero console errors, the existing Speaking/Listening/Tutor smoke passed, and the affected backend test groups passed. No authorized audio fixture was present, so live Whisper transcription and physical playback remain conditional. Research models and Groq safeguards are unchanged.
