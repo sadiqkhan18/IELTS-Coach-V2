@@ -17,7 +17,7 @@ if ($listeners.Count -gt 0) {
 $npm = (Get-Command npm.cmd -ErrorAction Stop).Source
 $stdoutLog = Join-Path $env:TEMP 'ielts-coach-v2-frontend.stdout.log'
 $stderrLog = Join-Path $env:TEMP 'ielts-coach-v2-frontend.stderr.log'
-$arguments = @('run', 'dev', '--', '--host', '127.0.0.1', '--port', "$port")
+$arguments = @('run', 'dev', '--', '--configLoader', 'native', '--host', '127.0.0.1', '--port', "$port")
 
 $process = Start-Process -FilePath $npm -ArgumentList $arguments -WorkingDirectory $frontendRoot -WindowStyle Hidden -RedirectStandardOutput $stdoutLog -RedirectStandardError $stderrLog -PassThru
 Start-Sleep -Milliseconds 500

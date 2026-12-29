@@ -6,7 +6,7 @@ from fastapi import HTTPException
 
 from app.routers.modules import grade_listening, grade_listening_mock_route, listening_mock
 from app.schemas.modules import ListeningAnswerSubmission
-from app.services.module_catalog import LISTENING_MOCK_ID, SPEAKING_PARTS, estimated_listening_band
+from app.services.module_catalog import LISTENING_MOCK_ID, SPEAKING_PARTS, estimated_listening_band, listening_band_from_raw
 
 
 def test_speaking_catalog_contains_all_three_ielts_parts() -> None:
@@ -35,6 +35,11 @@ def test_listening_mock_exposes_two_sections_and_eight_questions() -> None:
     assert result.id == LISTENING_MOCK_ID
     assert len(result.sections) == 2
     assert result.total_questions == 8
+
+
+def test_complete_listening_raw_score_conversion_uses_average_guidance() -> None:
+    assert listening_band_from_raw(40) == 9.0
+    assert listening_band_from_raw(30) == 7.0
 
 
 def test_listening_mock_grading_persists_timed_result() -> None:

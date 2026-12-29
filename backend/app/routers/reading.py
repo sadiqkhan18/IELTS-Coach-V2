@@ -177,7 +177,7 @@ def _grade_reading_test(payload: ReadingAnswerSubmission, db: Session, current_u
         combined_results.extend(results)
     correct = sum(1 for result in combined_results if result.correct)
     percentage = round(correct / len(combined_results) * 100, 1) if combined_results else 0.0
-    estimated_band = reading_band_from_raw(correct, track)
+    estimated_band = reading_band_from_raw(correct, track) if payload.answers else None
     test_id = READING_TEST_ID if track == "academic" else GENERAL_READING_TEST_ID
     session = PracticeSession(
         user_id=current_user.id, skill="reading", score=estimated_band, duration_seconds=payload.duration_seconds,

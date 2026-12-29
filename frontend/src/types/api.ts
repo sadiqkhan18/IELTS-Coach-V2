@@ -187,7 +187,7 @@ export interface DiagnosticSkillResult {
   skill: SkillName
   correct_answers: number
   total_questions: number
-  estimated_band: number
+  estimated_band: number | null
 }
 
 export interface DiagnosticResult {

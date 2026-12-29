@@ -22,14 +22,15 @@ def _criterion_score(value: object, fallback: float) -> float:
 
 def evaluate_speaking_attempt(transcript: str, analysis: SpeechAnalysisResponse, cloud_consent: bool = False) -> Evaluation:
     text_evaluation = evaluate_response("speaking", transcript, cloud_consent)
-    speech_band = _band(4.0 + (analysis.overall_score / 100.0) * 5.0)
+    phoneme_score_available = bool(analysis.pronunciation.get("phoneme_correctness_available"))
+    speech_band = _band(4.0 + (analysis.overall_score / 100.0) * 5.0) if phoneme_score_available else None
     source_criteria = text_evaluation.criteria if isinstance(text_evaluation.criteria, list) else []
     criteria = []
     for index, name in enumerate(SPEAKING_CRITERIA):
         source = source_criteria[index] if index < len(source_criteria) and isinstance(source_criteria[index], dict) else {}
         score = speech_band if index == 3 else _criterion_score(source.get("score"), text_evaluation.overall_band)
         if index == 3:
-            comment = "Estimated from transcript alignment, pace, and pause timing. Phoneme-level pronunciation is not available."
+            comment = "Not enough evidence: transcript, pace, and pause timing cannot establish pronunciation correctness or an IELTS pronunciation band."
         else:
             comment = str(source.get("comment", "Transcript-based coaching feedback."))
         criteria.append({"name": name, "score": score, "comment": comment})
@@ -37,7 +38,7 @@ def evaluate_speaking_attempt(transcript: str, analysis: SpeechAnalysisResponse,
     if "estimate" not in summary.lower():
         summary = f"Coaching estimate: {summary}"
     return Evaluation(
-        overall_band=_band((text_evaluation.overall_band * 0.7) + (speech_band * 0.3)),
+        overall_band=_band((text_evaluation.overall_band * 0.7) + (speech_band * 0.3)) if speech_band is not None else None,
         summary=summary,
         criteria=criteria,
         strengths=[*text_evaluation.strengths, *analysis.strengths[:1]],

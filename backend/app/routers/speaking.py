@@ -118,8 +118,8 @@ def _evaluate_transcript(
     )
     feedback = evaluation.as_dict()
     feedback.update({
-        "assessment_status": "estimated",
-        "uncertainty": "Speaking feedback combines transcript analysis, timing proxies, and MFA boundaries when available. Boundaries are not pronunciation correctness or an official IELTS score.",
+        "assessment_status": "estimated" if evaluation.overall_band is not None else "feedback_only",
+        "uncertainty": "Not enough evidence for a complete Speaking band: transcript, timing proxies, and MFA boundaries do not establish pronunciation correctness. Available transcript-based coaching remains useful.",
         "speech_analysis": analysis.model_dump(),
         "part": part,
         "prompt": prompt,
@@ -145,7 +145,7 @@ def _evaluate_transcript(
         practice_session_id=session.id,
         duration_seconds=round(duration),
         score=evaluation.overall_band,
-        event_metadata={"source": "speaking_examiner", "part": part, "assessment_status": "estimated", "phoneme_level": False, "recording_available": recording_path is not None},
+        event_metadata={"source": "speaking_examiner", "part": part, "assessment_status": "estimated" if evaluation.overall_band is not None else "feedback_only", "phoneme_level": False, "recording_available": recording_path is not None},
     ))
     for finding in grammar_findings:
         db.add(LearningActivityEvent(

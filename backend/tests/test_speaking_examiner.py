@@ -27,5 +27,7 @@ def test_speaking_examiner_returns_four_criteria_and_discloses_proxy() -> None:
     assert [criterion["name"] for criterion in result.criteria] == [
         "Fluency and coherence", "Lexical resource", "Grammatical range and accuracy", "Pronunciation"
     ]
-    assert "Phoneme-level" in result.criteria[3]["comment"]
+    assert "Not enough evidence" in result.criteria[3]["comment"]
     assert "estimate" in result.summary.lower()
+    assert result.criteria[3]["score"] is None
+    assert result.overall_band is None

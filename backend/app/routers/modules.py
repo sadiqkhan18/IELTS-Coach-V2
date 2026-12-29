@@ -218,7 +218,7 @@ def grade_advanced_listening(
     grade = ListeningAdvancedGradeResponse(
         test_id=test_id, test_title=test["title"], mode="mock", correct_answers=correct, total_questions=len(results),
         incorrect_answers=len(results) - correct - unanswered, unanswered_questions=unanswered, percentage=percentage,
-        estimated_band=listening_band_from_raw(correct), duration_seconds=payload.duration_seconds,
+        estimated_band=listening_band_from_raw(correct) if payload.answers else None, duration_seconds=payload.duration_seconds,
         section_performance=section_performance,
         question_type_performance=[ListeningTypePerformance(question_type=kind, correct_answers=values[0], total_questions=values[1], percentage=round(values[0] / values[1] * 100, 1)) for kind, values in type_totals.items()],
         results=results, transcript_by_section={section["id"]: section["script"] for section in test["sections"]},

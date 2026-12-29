@@ -67,7 +67,7 @@ class ReadingGradeResponse(BaseModel):
     correct_answers: int
     total_questions: int
     percentage: float
-    estimated_band: float
+    estimated_band: float | None
     raw_score: int | None = None
     accuracy_percentage: float | None = None
     scoring_method: str = "reading_answer_key"
@@ -93,7 +93,7 @@ class ReadingTestGradeResponse(BaseModel):
     correct_answers: int
     total_questions: int
     percentage: float
-    estimated_band: float
+    estimated_band: float | None
     raw_score: int | None = None
     accuracy_percentage: float | None = None
     scoring_method: str = "reading_answer_key"
