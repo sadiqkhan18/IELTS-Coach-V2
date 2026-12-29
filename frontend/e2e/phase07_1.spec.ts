@@ -25,16 +25,16 @@ async function seedVocabulary(page: Page) {
 }
 
 test.describe('Phase 07.1 authenticated browser regression', () => {
-  test('registration, approved sidebar, More menu, and floating Tutor greeting', async ({ page }) => {
+  test('registration, bottom navbar, More menu, and floating Tutor greeting', async ({ page }) => {
     await registerLearner(page)
 
-    const sidebar = page.getByRole('complementary', { name: 'Application sidebar' })
+    const navbar = page.getByRole('navigation', { name: 'Main' })
     for (const label of ['Dashboard', 'Speaking', 'Reading', 'Writing', 'Listening', 'Digital Library']) {
-      await expect(sidebar.getByRole('link', { name: label, exact: true })).toBeVisible()
+      await expect(navbar.getByRole('link', { name: label, exact: true })).toBeVisible()
     }
-    await sidebar.getByRole('button', { name: /More/ }).click()
+    await navbar.getByRole('button', { name: /More/ }).click()
     for (const label of ['Mock test', 'Phoneme practice', 'Pronunciation lab', 'Study plan and early warning', 'History', 'Grammar & Vocabulary']) {
-      await expect(sidebar.getByRole('link', { name: label, exact: true })).toBeVisible()
+      await expect(navbar.getByRole('link', { name: label, exact: true })).toBeVisible()
     }
 
     await page.getByRole('button', { name: 'Open AI Tutor' }).click()

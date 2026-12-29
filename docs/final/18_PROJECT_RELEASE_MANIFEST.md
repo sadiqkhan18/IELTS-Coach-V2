@@ -68,3 +68,7 @@ The release documentation now includes `FINAL_PRONUNCIATION_ML_AND_ACCEPTANCE_RE
 ## Professional Library and Navigation
 
 See `PROFESSIONAL_LIBRARY_AND_NAVIGATION_REPORT.md` and `PROFESSIONAL_PDF_READER_USER_GUIDE.md`. The release source preserves the approved reference hashes and adds bounded reader modes, progress restore, thumbnails, outline/search navigation, fullscreen/focus controls, and the compact navigation/Reading/Library workflows. The current source inventory contains 23 project-owned booklets and no authorized four-book 500+ page collection; missing owner-supplied PDFs and provenance are explicitly reported. Regenerate the sanitized archive after this verified documentation/source checkpoint; private data, model binaries, caches, and temporary Playwright output remain excluded.
+
+## Exact supplied bottom navbar
+
+See `BOTTOM_NAVBAR_INTEGRATION_REPORT.md`. The unchanged `bottom-navbar.html` source hash is `96AC4AE612DC252FCB49087EAA44ED1993E95923E0D014ABB96A9F19EB08B901`; the React integration preserves its geometry, SVG icons, glide indicator, popup, auto-hide/reveal, theme mapping, and account controls. Reference/integrated visual captures and the 9-test browser verification are included in the next sanitized release checkpoint.

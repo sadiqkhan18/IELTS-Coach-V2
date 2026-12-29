@@ -67,6 +67,10 @@ Reading setup and passage selection are compact collapsible panels. The active p
 
 The current deployment has 23 original project-owned booklets and no owner-authorized full-length book PDFs. Do not treat the booklet catalogue as commercial books. A complete book can be added only with a PDF and redistribution/license provenance that the owner is authorized to provide.
 
+### Floating navigation dock
+
+The bottom dock provides Dashboard, Speaking, Reading, Writing, Listening, and Digital Library. Reading and PDF reader pages keep the Reading and Digital Library highlight. Open More for Mock test, Phoneme practice, Pronunciation lab, Study plan and early warning, History, Grammar & Vocabulary, Theme, Profile and Preferences, and Sign out. On desktop it hides after inactivity and returns when the pointer reaches the bottom edge; use the reveal arrow or keyboard focus when needed. On mobile it remains in the safe-area position. See `BOTTOM_NAVBAR_INTEGRATION_REPORT.md` for the visual verification matrix.
+
 ### Professional reader modes
 
 The reader also supports Single page, Continuous, and Two-page book modes. Use the current thumbnail and Contents list in Book map, Previous/Next match after a PDF search, Fit page, Restore position, and the Reading progress indicator. Page, zoom, mode, chapter, reading status, and saved position persist for the authenticated book. Continuous uses a bounded three-page window and Two-page book pairs adjacent pages on wide screens; the reader does not render a whole large PDF at once. See `PROFESSIONAL_PDF_READER_USER_GUIDE.md` for the complete workflow.

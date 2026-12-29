@@ -153,6 +153,22 @@ were started in this recovery session.
 - Backend: 192 passed, 3 skipped, 19 warnings. Vite/TypeScript build passed. Complete Playwright regression: 8 passed, including the new live reader assertions. PostgreSQL `/ready` returned ready.
 - Reports: `docs/final/PROFESSIONAL_LIBRARY_AND_NAVIGATION_REPORT.md` and `docs/final/PROFESSIONAL_PDF_READER_USER_GUIDE.md`.
 
+## Exact supplied bottom navbar integration — 2026-12-29
+
+- Replaced only the authenticated floating dock with the unchanged supplied `bottom-navbar.html` design, verified at SHA-256 `96AC4AE612DC252FCB49087EAA44ED1993E95923E0D014ABB96A9F19EB08B901`.
+- Added React Router active state for nested Reading, Library/PDF reader, and More routes; preserved the supplied SVG icons, glide indicator, popup, auto-hide/reveal, theme variables, account controls, mobile safe area, and reduced-motion behavior.
+- Captured reference/integrated navbar screenshots at 1920×1080, 1440×900, 1366×768, and 390×844 in light and dark themes.
+- TypeScript/Vite passed with 87 modules transformed. Complete Playwright regression passed 9/9, including route highlighting, popup dismissal, account controls, duplicate-dock and content-obstruction checks.
+- Report: `docs/final/BOTTOM_NAVBAR_INTEGRATION_REPORT.md`.
+
+## Exact supplied bottom navbar integration — 2026-12-29
+
+- Replaced only the authenticated floating dock with the unchanged supplied `bottom-navbar.html` design, verified at SHA-256 `96AC4AE612DC252FCB49087EAA44ED1993E95923E0D014ABB96A9F19EB08B901`.
+- Added React Router active state for nested Reading, Library/PDF reader, and More routes; preserved the supplied SVG icons, glide indicator, popup, auto-hide/reveal, theme variables, account controls, mobile safe area, and reduced-motion behavior.
+- Captured reference/integrated navbar screenshots at 1920×1080, 1440×900, 1366×768, and 390×844 in light and dark themes.
+- TypeScript/Vite passed with 87 modules transformed. Complete Playwright regression passed 9/9, including route highlighting, popup dismissal, account controls, duplicate-dock and content-obstruction checks.
+- Report: `docs/final/BOTTOM_NAVBAR_INTEGRATION_REPORT.md`.
+
 ## Navigation, Reading and Library upgrade — 2026-12-29
 
 - Added an accessible auto-hide/reveal handle to the approved floating bottom dock, route-derived active states for nested routes, and deterministic More-menu dismissal on outside click, Escape, navigation, route change and collapse.
