@@ -24,7 +24,10 @@ export function AlignmentEvidencePanel({ alignment, transcriptWords, audioSrc, r
 
   useEffect(() => () => {
     if (stopTimerRef.current) window.clearTimeout(stopTimerRef.current)
+    if (recorderRef.current?.state !== 'inactive') recorderRef.current?.stop()
+    recorderRef.current = null
     streamRef.current?.getTracks().forEach((track) => track.stop())
+    streamRef.current = null
   }, [])
 
   function playSegment(start: number, end: number) {
@@ -61,6 +64,9 @@ export function AlignmentEvidencePanel({ alignment, transcriptWords, audioSrc, r
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' })
         const file = new File([blob], 'word-practice.webm', { type: blob.type })
         stream.getTracks().forEach((track) => track.stop())
+        if (streamRef.current === stream) streamRef.current = null
+        recorderRef.current = null
+        chunksRef.current = []
         setIsRecordingWord(false)
         void analyzePronunciation(file, label, referenceVariant).then(setPracticeAssessment).catch((practiceError: unknown) => setError(practiceError instanceof Error ? practiceError.message : 'Unable to analyze the word practice recording'))
       }
@@ -68,7 +74,7 @@ export function AlignmentEvidencePanel({ alignment, transcriptWords, audioSrc, r
     }).catch((recordingError: unknown) => setError(recordingError instanceof Error ? recordingError.message : 'Microphone permission was not granted'))
   }
 
-  function stopWordRecording() { recorderRef.current?.stop(); recorderRef.current = null }
+  function stopWordRecording() { if (recorderRef.current?.state !== 'inactive') recorderRef.current?.stop(); streamRef.current?.getTracks().forEach((track) => track.stop()); streamRef.current = null; recorderRef.current = null }
 
   const categories = ['skipped', 'repeated', 'substituted'] as const
   return <section className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5" aria-label="MFA alignment evidence">

@@ -35,6 +35,10 @@ The restoration report is docs/final/FINAL_DESIGN_AND_FUNCTIONAL_REPAIR_REPORT.m
 
 See `docs/final/COMPLETE_BAND_SCORE_INTEGRATION_REPORT.md`. The report documents raw-score conversion, persisted result contracts, Dashboard/History consistency, evidence gates, and current verification limitations. Regenerate the sanitized archive after the integration commit.
 
+## Speaking analysis crash repair
+
+See `docs/final/SPEAKING_ANALYSIS_CRASH_REPAIR_REPORT.md`. It records the nullable metric guard, recoverable result boundary, idempotent audio cleanup, focused regression, captured screenshots, and remaining hardware/readiness/stale-test blockers.
+
 ## Frontend replacement verification
 
 See `docs/final/FRONTEND_REPLACEMENT_VERIFICATION_REPORT.md` for the approved-reference hash, desktop/mobile comparisons, live route regression, and the one stale Playwright library-copy assertion that remains.

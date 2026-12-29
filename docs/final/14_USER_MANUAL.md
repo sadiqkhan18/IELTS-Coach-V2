@@ -46,6 +46,10 @@ Listening displays one active question at a time. Use Previous and Next question
 ### Final practical repair notes
 
 Listening Practice now exposes 24 original passages across three difficulty levels. Practice accuracy is deliberately shown without a band; use the separate 40-question mock for the documented conversion. Writing Academic Task 1 charts include grouped bars, a legend, and an exact-value table. Groq Whisper use requires the existing cloud-audio consent setting.
+
+### Speaking result safety
+
+If audio evidence is incomplete, Speaking results show `Not available` for unsupported metrics and preserve the available transcript/feedback. The page keeps the recording for retry and does not invent a band. Browser recording cleanup is safe across stop, retake, navigation, and repeated attempts; physical microphone and live STT still require permission and an available provider.
 # Three trained ML research demonstrations
 
 The Study Plan, Pronunciation Lab, and Writing Task 2 pages contain compact research-only controls for the three verified trained artifacts. Use `THREE_ML_MODELS_LIVE_DEMONSTRATION_GUIDE.md` for the exact steps. These outputs are experimental, separate from Groq coaching, and never official IELTS scores.

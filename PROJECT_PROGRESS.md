@@ -161,6 +161,13 @@ were started in this recovery session.
 - History and saved-result views now display the stored score/feedback context and reopen the same persisted result; Dashboard continues to read the latest eligible authenticated session automatically.
 - Report: `docs/final/COMPLETE_BAND_SCORE_INTEGRATION_REPORT.md`.
 
+## Speaking analysis crash repair
+
+- Repaired nullable Speaking result rendering, added a recoverable result boundary, and made AudioContext/MediaRecorder cleanup idempotent across Speaking, read-aloud, Phoneme, alignment practice, and Tutor voice-input paths.
+- Focused browser regression: 2 passed; full backend suite: 183 passed, 3 skipped; TypeScript/Vite build passed.
+- Full Playwright remains conditional at 4 passed/1 stale Digital Library assertion failure. `/health` is healthy; `/health/ready` is not implemented. Physical microphone and live STT submission remain owner-authorized manual gates.
+- Report: `docs/final/SPEAKING_ANALYSIS_CRASH_REPAIR_REPORT.md`.
+
 ## Practical three-model website integration
 
 - Added compact authenticated research controls to Study Plan (`/learning-plan`), Pronunciation Lab (`/pronunciation`), and Writing Task 2 (`/writing`) using the existing verified Phase 06 inference endpoints.

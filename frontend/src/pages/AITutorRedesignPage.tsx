@@ -76,7 +76,7 @@ export function AITutorRedesignPage() {
     void getTutorDailySummary().then(setDailySummary).catch(() => setDailySummary(null))
     void getTutorWeeklySummary().then(setWeeklySummary).catch(() => setWeeklySummary(null))
     void getSpeechStatus().then((status) => setPiperAvailable(Boolean(status.piper.configured && status.piper.executable_available))).catch(() => setPiperAvailable(false))
-    return () => { if (recorder.current?.state === 'recording') recorder.current.stop(); audio.current?.pause(); if (audioUrl.current) URL.revokeObjectURL(audioUrl.current) }
+    return () => { if (recorder.current?.state !== 'inactive') recorder.current?.stop(); recorder.current = null; audio.current?.pause(); if (audioUrl.current) URL.revokeObjectURL(audioUrl.current); audioUrl.current = null }
   }, [])
 
   async function speakReply(content: string) {
@@ -135,10 +135,10 @@ export function AITutorRedesignPage() {
       chunks.current = []
       nextRecorder.ondataavailable = (event) => { if (event.data.size) chunks.current.push(event.data) }
       nextRecorder.onstop = async () => {
-        stream.getTracks().forEach((track) => track.stop()); setIsRecording(false)
+        stream.getTracks().forEach((track) => track.stop()); recorder.current = null; setIsRecording(false)
         try { const file = fileFromRecording(new Blob(chunks.current, { type: nextRecorder.mimeType || 'audio/webm' }), 'tutor-question.webm'); if (!file) { setError('No audio was captured. Please record again.'); return } const transcript = await transcribeAudio(file); if (!transcript.text.trim()) { setError('No speech was detected. Please try again.'); return } await sendContent(transcript.text.trim()) } catch (cause) { setError(cause instanceof Error ? cause.message : 'Voice transcription failed') }
       }
-      nextRecorder.onerror = () => { setError('The browser stopped recording unexpectedly. Please try again.'); setIsRecording(false); stream.getTracks().forEach((track) => track.stop()) }
+      nextRecorder.onerror = () => { setError('The browser stopped recording unexpectedly. Please try again.'); recorder.current = null; setIsRecording(false); stream.getTracks().forEach((track) => track.stop()) }
       recorder.current = nextRecorder; nextRecorder.start(); setIsRecording(true); setError('')
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Microphone permission was not granted') }
   }

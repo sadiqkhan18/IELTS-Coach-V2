@@ -38,7 +38,7 @@ export function TutorDrawer() {
     return () => { cancelled = true }
   }, [open])
 
-  useEffect(() => () => { if (recorder.current?.state === 'recording') recorder.current.stop() }, [])
+  useEffect(() => () => { if (recorder.current?.state !== 'inactive') recorder.current?.stop(); recorder.current = null }, [])
 
   async function send(content = input.trim()) {
     if (!content || !conversationId || isBusy || sendInFlight.current) return
@@ -66,7 +66,7 @@ export function TutorDrawer() {
       chunks.current = []
       nextRecorder.ondataavailable = (event) => { if (event.data.size) chunks.current.push(event.data) }
       nextRecorder.onstop = async () => {
-        stream.getTracks().forEach((track) => track.stop()); setIsRecording(false)
+        stream.getTracks().forEach((track) => track.stop()); recorder.current = null; setIsRecording(false)
         try {
           const file = fileFromRecording(new Blob(chunks.current, { type: nextRecorder.mimeType || 'audio/webm' }), 'tutor-question.webm')
           if (!file) throw new Error('No audio was captured. Please try again.')
@@ -74,6 +74,7 @@ export function TutorDrawer() {
           if (!transcript.text.trim()) throw new Error('No speech was detected. Please try again.')
           setInput(transcript.text.trim())
         } catch (cause) { setError(cause instanceof Error ? cause.message : 'Voice transcription failed.') }
+        chunks.current = []
       }
       recorder.current = nextRecorder; nextRecorder.start(); setIsRecording(true); setError('')
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Microphone permission was not granted.') }

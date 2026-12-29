@@ -62,7 +62,17 @@ export function AdvancedReadAloudCoachPage() {
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
   useEffect(() => { getReadingPassages().then((items) => { setPassages(items); setActive(items[0] ?? null) }).catch((loadError: unknown) => setError(loadError instanceof Error ? loadError.message : 'Unable to load Read-Aloud passages')) }, [])
-  useEffect(() => () => { streamRef.current?.getTracks().forEach((track) => track.stop()); retryStreamRef.current?.getTracks().forEach((track) => track.stop()); if (audioUrl) URL.revokeObjectURL(audioUrl) }, [audioUrl])
+  useEffect(() => () => {
+    if (recorderRef.current?.state !== 'inactive') recorderRef.current?.stop()
+    if (retryRecorderRef.current?.state !== 'inactive') retryRecorderRef.current?.stop()
+    recorderRef.current = null
+    retryRecorderRef.current = null
+    streamRef.current?.getTracks().forEach((track) => track.stop())
+    retryStreamRef.current?.getTracks().forEach((track) => track.stop())
+    streamRef.current = null
+    retryStreamRef.current = null
+    if (audioUrl) URL.revokeObjectURL(audioUrl)
+  }, [audioUrl])
   useEffect(() => { if (!isRecording || isPaused) return undefined; const timer = window.setInterval(() => setRecordingSeconds((current) => current + 1), 1000); return () => window.clearInterval(timer) }, [isRecording, isPaused])
   useEffect(() => {
     const jobId = response?.alignment_job_id
@@ -89,7 +99,7 @@ export function AdvancedReadAloudCoachPage() {
   const omittedCount = words.filter((word) => categoryLabel(word) === 'omitted').length
 
   function choosePassage(passage: ReadingPassage) { setActive(passage); setResponse(null); setFile(null); setRetry(null); setSelectedIndex(null); setError(''); setStatus('') }
-  function stopStreams() { streamRef.current?.getTracks().forEach((track) => track.stop()); streamRef.current = null }
+  function stopStreams() { streamRef.current?.getTracks().forEach((track) => track.stop()); streamRef.current = null; recorderRef.current = null }
   async function startRecording() {
     setError(''); setStatus('')
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { setError('This browser does not support microphone recording. Upload an audio file instead.'); return }
@@ -103,7 +113,7 @@ export function AdvancedReadAloudCoachPage() {
   }
   function pauseRecording() { if (recorderRef.current?.state === 'recording') { recorderRef.current.pause(); setIsPaused(true) } }
   function resumeRecording() { if (recorderRef.current?.state === 'paused') { recorderRef.current.resume(); setIsPaused(false) } }
-  function stopRecording() { if (recorderRef.current?.state && recorderRef.current.state !== 'inactive') recorderRef.current.stop(); recorderRef.current = null }
+  function stopRecording() { if (recorderRef.current?.state && recorderRef.current.state !== 'inactive') recorderRef.current.stop(); stopStreams() }
   async function analyze() {
     if (!active || !file) return
     const fileError = validateAudioFile(file); if (fileError) { setError(fileError); return }

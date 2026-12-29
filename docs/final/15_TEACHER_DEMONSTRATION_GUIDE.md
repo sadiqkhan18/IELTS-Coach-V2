@@ -33,6 +33,8 @@ If Ollama, speech hardware, or a microphone is unavailable, demonstrate the capt
 
 Use `/listening/modules` to show the 24 reviewed practice titles and clearly labelled replay controls, then use `/listening` for the strict mock. On `/writing`, choose Academic Task 1 and show the grouped chart plus exact-value table. Speaking and Reading recording demonstrations require owner-authorized microphone and consented Groq Whisper verification; otherwise show the explicit provider guidance and retry-preserved recording state.
 
+For the nullable Speaking regression, use `docs/final/manual-testing/evidence/speaking-assessment-null-feedback.png` to show that incomplete evidence renders a feedback-only result rather than a white screen. State clearly that this screenshot uses a controlled nullable-response fixture and is not a live score.
+
 ## Evidence locations
 
 `docs/final/screenshots/`, `docs/final/openapi.json`, `docs/PHASE06_COMPLETION_REPORT.md`, `docs/PHASE07_1_BLOCKER_RESOLUTION_REPORT.md`, and the model manifests under the ignored local runtime directory.

@@ -71,6 +71,10 @@ The configured provider is Ollama `qwen3:4b`, with `OLLAMA_THINK=false` and `OLL
 
 The verified backend baseline is 174 passed and 3 skipped; TypeScript and Vite production build passed; the existing Playwright suite has 3 passing tests. The Phase 08 live browser capture produced 21 sanitized screenshots at desktop and mobile sizes, all captured routes measured without horizontal overflow, and the run had zero console/page errors. It covered login, registration, both themes, the six primary links, six More links, Phoneme lesson/quiz, Library reader, Tutor drawer, and mobile dashboard. The full acceptance table is in `11_TESTING_AND_ACCEPTANCE_REPORT.md`.
 
+### Speaking crash and audio lifecycle repair
+
+The final Speaking repair guards nullable feedback metrics, adds a recoverable result boundary, and centralizes finite-number formatting. AudioContext references are cleared before close, and MediaRecorder/MediaStream cleanup is idempotent across Speaking, read-aloud, Phoneme, alignment practice, and Tutor voice input. The focused regression passed 2/2, the backend suite passed 183/3 skipped, and the production build passed. The full browser suite remains 4 passed with one stale Digital Library copy assertion. Physical audio/STT remains manual and no fabricated live score is claimed.
+
 Physical microphone permission, live speech-to-text, and audible playback were not observed in the headless run. Browser recording and unavailable-state code paths remain implemented, but those hardware outcomes are reported as manual rather than passed.
 
 The subsequent final manual-testing pass refreshed the automated evidence and recorded a conditional acceptance: the owner must still confirm physical microphone, audible playback, live STT, and a complete voice-examiner cycle. The detailed checklist and evidence are in `manual-testing/`.

@@ -5,6 +5,7 @@ import { LogoMark } from '../components/LogoMark'
 import { analyzeWritingDraft, evaluateWriting } from '../services/api'
 import { correctionKey, unicodeOffsetToIndex } from '../services/writingAnnotations'
 import type { Feedback, WritingCorrectionCard, WritingDraftAnalysis, WritingExaminerResponse, WritingTaskType, WritingType } from '../types/api'
+import { formatMetric } from '../utils/formatMetric'
 
 type TaskDefinition = { label: string; minimum: number; prompt: string; description: string; checklist: string[] }
 type DraftState = { responseText: string; elapsed: number; revision: number }
@@ -43,7 +44,7 @@ function loadDraft(writingType: WritingType, taskType: WritingTaskType): DraftSt
 }
 
 function FeedbackPanel({ feedback }: { feedback: Feedback }) {
-  return <div className="space-y-4"><div className="rounded-2xl bg-teal-50 p-4"><p className="text-xs font-bold uppercase tracking-wide text-teal-700">Coaching estimate</p><p className="mt-2 text-4xl font-extrabold text-slate-950">{feedback.overall_band.toFixed(1)}</p><p className="mt-2 text-sm leading-6 text-slate-600">{feedback.summary}</p><p className="mt-2 text-xs font-semibold text-teal-800">{feedback.evaluator_source} · not an official IELTS score</p></div><div className="grid gap-2">{feedback.criteria.map((criterion) => <div key={criterion.name} className="rounded-xl border border-slate-200 bg-white p-3"><div className="flex justify-between gap-3"><p className="text-xs font-bold text-slate-800">{criterion.name}</p><span className="text-xs font-bold text-teal-700">{criterion.score.toFixed(1)}</span></div><p className="mt-1 text-xs leading-5 text-slate-500">{criterion.comment}</p></div>)}</div></div>
+  return <div className="space-y-4"><div className="rounded-2xl bg-teal-50 p-4"><p className="text-xs font-bold uppercase tracking-wide text-teal-700">Coaching estimate</p><p className="mt-2 text-4xl font-extrabold text-slate-950">{formatMetric(feedback.overall_band)}</p><p className="mt-2 text-sm leading-6 text-slate-600">{feedback.summary}</p><p className="mt-2 text-xs font-semibold text-teal-800">{feedback.evaluator_source} · not an official IELTS score</p></div><div className="grid gap-2">{feedback.criteria.map((criterion) => <div key={criterion.name} className="rounded-xl border border-slate-200 bg-white p-3"><div className="flex justify-between gap-3"><p className="text-xs font-bold text-slate-800">{criterion.name}</p><span className="text-xs font-bold text-teal-700">{formatMetric(criterion.score)}</span></div><p className="mt-1 text-xs leading-5 text-slate-500">{criterion.comment}</p></div>)}</div></div>
 }
 
 function CorrectionCards({ analysis, ignoredKeys, onAccept, onIgnore }: { analysis: WritingDraftAnalysis; ignoredKeys: Set<string>; onAccept: (annotation: WritingCorrectionCard) => void; onIgnore: (annotation: WritingCorrectionCard) => void }) {

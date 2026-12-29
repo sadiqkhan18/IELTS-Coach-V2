@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Component, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { AlignmentEvidencePanel } from '../components/AlignmentEvidencePanel'
@@ -9,6 +9,25 @@ import { speakSyntheticText } from '../services/speechPlayback'
 import type { AlignedWord, SpeakingCatalog, SpeakingExaminerResponse, SpeakingHistoryItem, SpeakingMistake, SpeakingPart } from '../types/api'
 
 type RecordingState = 'idle' | 'recording' | 'paused'
+
+function formatMetric(value: number | null | undefined, digits = 1): string {
+  return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(digits) : 'Not available'
+}
+
+class SpeakingResultBoundary extends Component<{ children: ReactNode; onRetry: () => void }, { hasError: boolean }> {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900" role="alert"><p className="font-bold">Some speaking feedback could not be displayed.</p><p className="mt-1">Your recording and selected question are still available. Retry the result view or submit again if needed.</p><button type="button" className="mt-3 rounded-lg bg-[var(--shell-action)] px-3 py-2 text-xs font-bold text-white" onClick={() => { this.setState({ hasError: false }); this.props.onRetry() }}>Retry result view</button></div>
+    }
+    return this.props.children
+  }
+}
 
 function formatSeconds(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
@@ -65,7 +84,7 @@ function SpeakingResult({ result, audioUrl, onFollowUp, onSaveWord }: { result: 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-teal-700">Estimated coaching band</p>
-            <p className="mt-2 text-4xl font-extrabold tracking-[-0.06em] text-slate-950">{result.feedback.overall_band.toFixed(1)}</p>
+            <p className="mt-2 text-4xl font-extrabold tracking-[-0.06em] text-slate-950">{formatMetric(result.feedback.overall_band)}</p>
           </div>
           <p className="max-w-md text-sm leading-6 text-teal-900">{result.feedback.summary}</p>
         </div>
@@ -74,14 +93,14 @@ function SpeakingResult({ result, audioUrl, onFollowUp, onSaveWord }: { result: 
 
       <EvidenceCard title="Transcript">
         <p className="whitespace-pre-wrap text-[var(--shell-ink)]">{result.transcript || 'No transcript was returned.'}</p>
-        {result.duration_seconds !== null && <p className="mt-3 text-xs">Recorded duration: {result.duration_seconds.toFixed(1)} seconds</p>}
+        <p className="mt-3 text-xs">Recorded duration: {formatMetric(result.duration_seconds)} seconds</p>
       </EvidenceCard>
 
       <EvidenceCard title="Criterion signals">
         <div className="grid gap-3 sm:grid-cols-2">
           {result.feedback.criteria.map((criterion) => (
             <div key={criterion.name} className="rounded-lg border border-[var(--shell-line)] bg-[var(--shell-surface)] p-3">
-              <div className="flex items-center justify-between gap-3"><span className="font-semibold text-[var(--shell-ink)]">{criterion.name}</span><span className="font-bold text-[var(--shell-action)]">{criterion.score.toFixed(1)}</span></div>
+              <div className="flex items-center justify-between gap-3"><span className="font-semibold text-[var(--shell-ink)]">{criterion.name}</span><span className="font-bold text-[var(--shell-action)]">{formatMetric(criterion.score)}</span></div>
               <p className="mt-1 text-xs leading-5">{criterion.comment}</p>
             </div>
           ))}
@@ -173,11 +192,18 @@ export function SpeakingVoiceExaminerRedesignPage() {
     if (recordingState === 'recording' && part && recordingSeconds >= part.response_seconds) stopRecording()
   }, [recordingSeconds, recordingState, part])
 
+  function closeAudioContext() {
+    const context = audioContextRef.current
+    audioContextRef.current = null
+    if (!context || context.state === 'closed') return
+    void context.close().catch(() => undefined)
+  }
+
   useEffect(() => () => {
     if (timerRef.current) window.clearInterval(timerRef.current)
     if (preparationTimerRef.current) window.clearInterval(preparationTimerRef.current)
     streamRef.current?.getTracks().forEach((track) => track.stop())
-    void audioContextRef.current?.close()
+    closeAudioContext()
     if (audioUrl) URL.revokeObjectURL(audioUrl)
     if (examinerUrl) URL.revokeObjectURL(examinerUrl)
     if (historyAudioUrl) URL.revokeObjectURL(historyAudioUrl)
@@ -239,6 +265,7 @@ export function SpeakingVoiceExaminerRedesignPage() {
     setError('')
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { setError('This browser does not support microphone recording. Use the optional transcript fallback.'); return }
     try {
+      closeAudioContext()
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       const preferredType = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((type) => MediaRecorder.isTypeSupported(type))
       const recorder = new MediaRecorder(stream, preferredType ? { mimeType: preferredType } : undefined)
@@ -253,11 +280,12 @@ export function SpeakingVoiceExaminerRedesignPage() {
         const blob = new Blob(chunksRef.current, { type: mimeType })
         const extension = mimeType.includes('mp4') ? 'mp4' : mimeType.includes('ogg') ? 'ogg' : 'webm'
         const nextFile = fileFromRecording(blob, `speaking-response.${extension}`)
-        if (!nextFile) { setError('No audio was captured. Please record again.'); setRecordingState('idle'); stream.getTracks().forEach((track) => track.stop()); return }
+        if (!nextFile) { setError('No audio was captured. Please record again.'); setRecordingState('idle'); stream.getTracks().forEach((track) => track.stop()); if (streamRef.current === stream) streamRef.current = null; return }
         setSelectedFile(nextFile)
         stream.getTracks().forEach((track) => track.stop())
+        if (streamRef.current === stream) streamRef.current = null
       }
-      recorder.onerror = () => { setError('The browser stopped recording unexpectedly. Please try again.'); setRecordingState('idle'); stream.getTracks().forEach((track) => track.stop()) }
+      recorder.onerror = () => { setError('The browser stopped recording unexpectedly. Please try again.'); setRecordingState('idle'); stream.getTracks().forEach((track) => track.stop()); if (streamRef.current === stream) streamRef.current = null; closeAudioContext() }
       recorder.start(250); setRecordingSeconds(0); setRecordingState('recording')
     } catch (recordingError) { setError(recordingError instanceof Error ? recordingError.message : 'Microphone permission was not granted') }
   }
@@ -269,7 +297,7 @@ export function SpeakingVoiceExaminerRedesignPage() {
     timerRef.current = null
     if (recorderRef.current?.state === 'recording') recorderRef.current.requestData()
     if (recorderRef.current && recorderRef.current.state !== 'inactive') recorderRef.current.stop()
-    recorderRef.current = null; setRecordingState('idle'); setAnalyser(null)
+    recorderRef.current = null; setRecordingState('idle'); setAnalyser(null); closeAudioContext()
   }
 
   function startPreparation() {
@@ -374,7 +402,7 @@ export function SpeakingVoiceExaminerRedesignPage() {
 
           <Panel className="speaking-history-card p-4 sm:p-5">
             <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--shell-action)]">Saved attempts</p><h2 className="mt-2 text-xl font-bold text-[var(--shell-ink)]">Speaking history</h2></div><span className="text-xs font-semibold text-[var(--shell-muted)]">{history.length} saved</span></div>
-            <div className="mt-4 space-y-3">{history.slice(0, 5).map((item) => <div key={item.session_id} className="rounded-xl border border-[var(--shell-line)] bg-[var(--shell-control)] p-4"><div className="flex items-center justify-between gap-3"><p className="text-sm font-bold text-[var(--shell-ink)]">Part {item.part ?? '—'} · {item.score !== null && item.score !== undefined ? `Band ${item.score.toFixed(1)}` : 'Feedback only'}</p>{item.recording_url && <button type="button" onClick={() => void playHistory(item.session_id)} className="text-xs font-bold text-[var(--shell-action)] underline">Play recording</button>}</div><p className="mt-2 line-clamp-2 text-xs leading-5 text-[var(--shell-muted)]">{item.transcript}</p></div>)}{history.length === 0 && <p className="rounded-xl border border-dashed border-[var(--shell-line)] p-4 text-sm text-[var(--shell-muted)]">Your saved speaking attempts will appear here after the first submission.</p>}{historyAudioUrl && <audio controls className="w-full" src={historyAudioUrl} aria-label="Previous speaking recording playback" />}</div>
+            <div className="mt-4 space-y-3">{history.slice(0, 5).map((item) => <div key={item.session_id} className="rounded-xl border border-[var(--shell-line)] bg-[var(--shell-control)] p-4"><div className="flex items-center justify-between gap-3"><p className="text-sm font-bold text-[var(--shell-ink)]">Part {item.part ?? '—'} · {formatMetric(item.score) === 'Not available' ? 'Feedback only' : `Band ${formatMetric(item.score)}`}</p>{item.recording_url && <button type="button" onClick={() => void playHistory(item.session_id)} className="text-xs font-bold text-[var(--shell-action)] underline">Play recording</button>}</div><p className="mt-2 line-clamp-2 text-xs leading-5 text-[var(--shell-muted)]">{item.transcript}</p></div>)}{history.length === 0 && <p className="rounded-xl border border-dashed border-[var(--shell-line)] p-4 text-sm text-[var(--shell-muted)]">Your saved speaking attempts will appear here after the first submission.</p>}{historyAudioUrl && <audio controls className="w-full" src={historyAudioUrl} aria-label="Previous speaking recording playback" />}</div>
           </Panel>
         </div>
 
@@ -385,7 +413,7 @@ export function SpeakingVoiceExaminerRedesignPage() {
           {audioUrl && <audio controls className="mt-5 w-full" src={audioUrl} aria-label="Your speaking recording playback" />}
           <div className="mt-5 flex flex-wrap gap-3"><label className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-[var(--shell-line)] bg-[var(--shell-surface)] px-4 py-2.5 text-sm font-bold text-[var(--shell-ink)] hover:bg-[var(--shell-hover)]">Upload recording<input className="sr-only" type="file" accept="audio/*" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)} /></label><SecondaryButton type="button" onClick={resetRecording}>Retake</SecondaryButton></div>
           <div className="mt-5 border-t border-[var(--shell-line)] pt-5"><PrimaryButton type="button" className="w-full" disabled={(!file && !manualTranscript.trim()) || isSubmitting} onClick={() => void submit()}>{isSubmitting ? 'Transcribing and analyzing…' : analysisStage === 'failed' ? 'Retry speaking analysis' : 'Analyze my speaking'}</PrimaryButton>{analysisStage !== 'idle' && <p className={`mt-3 rounded-lg px-3 py-2 text-xs font-semibold ${analysisStage === 'failed' ? 'border border-amber-200 bg-amber-50 text-amber-900' : 'bg-[var(--shell-control)] text-[var(--shell-muted)]'}`} role="status">Analysis: {analysisStage === 'uploading' ? 'Uploading audio' : analysisStage === 'transcribing' ? 'Transcribing response' : analysisStage === 'feedback' ? 'Generating coaching feedback' : analysisStage === 'alignment' ? 'Optional alignment running' : analysisStage === 'failed' ? 'Unavailable — recording preserved for retry' : 'Completed'}</p>}{analysisStage === 'failed' && file && <p className="mt-2 text-xs leading-5 text-[var(--shell-muted)]">The audio was captured, but no configured speech-to-text provider returned a transcript. Retry after configuring Whisper or use the optional transcript fallback; no score was invented.</p>}<button type="button" onClick={() => setShowTextFallback((shown) => !shown)} className="mt-4 text-xs font-bold text-[var(--shell-action)] underline">{showTextFallback ? 'Hide' : 'Use'} optional transcript fallback</button>{showTextFallback && <textarea className="mt-3 min-h-28 w-full rounded-lg border border-[var(--shell-line)] bg-[var(--shell-control)] px-4 py-3 text-sm text-[var(--shell-ink)] outline-none placeholder:text-[var(--shell-muted)] focus:border-[var(--shell-action)]" value={manualTranscript} onChange={(event) => setManualTranscript(event.target.value)} placeholder="Use only when microphone or speech-to-text is unavailable…" aria-label="Optional speaking transcript fallback" />}</div>
-          {result && <div className="mt-8 border-t border-[var(--shell-line)] pt-8"><div className="mb-5 flex items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--shell-action)]">Assessment report</p><h2 className="mt-2 text-xl font-bold text-[var(--shell-ink)]">What the response shows</h2></div><span className="rounded-full bg-[var(--shell-control)] px-3 py-1.5 text-xs font-bold text-[var(--shell-muted)]">Session {result.session_id}</span></div><SpeakingResult result={result} audioUrl={audioUrl} onFollowUp={continueWithFollowUp} onSaveWord={(word) => void saveDifficultWord(word)} /></div>}
+          {result && <div className="mt-8 border-t border-[var(--shell-line)] pt-8"><div className="mb-5 flex items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--shell-action)]">Assessment report</p><h2 className="mt-2 text-xl font-bold text-[var(--shell-ink)]">What the response shows</h2></div><span className="rounded-full bg-[var(--shell-control)] px-3 py-1.5 text-xs font-bold text-[var(--shell-muted)]">Session {result.session_id}</span></div><SpeakingResultBoundary onRetry={() => setResult((current) => current)}><SpeakingResult result={result} audioUrl={audioUrl} onFollowUp={continueWithFollowUp} onSaveWord={(word) => void saveDifficultWord(word)} /></SpeakingResultBoundary></div>}
         </Panel>
       </div>}
     </PageFrame>

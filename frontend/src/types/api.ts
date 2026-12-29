@@ -235,12 +235,12 @@ export interface PracticeSession {
 
 export interface FeedbackCriterion {
   name: string
-  score: number
+  score: number | null
   comment: string
 }
 
 export interface Feedback {
-  overall_band: number
+  overall_band: number | null
   summary: string
   criteria: FeedbackCriterion[]
   strengths: string[]

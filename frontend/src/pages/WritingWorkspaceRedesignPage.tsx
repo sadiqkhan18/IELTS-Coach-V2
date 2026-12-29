@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { EmptyState, PageFrame, PageHeader, Panel, PrimaryButton, ProgressBar, SecondaryButton, StatusMessage } from '../components/PagePrimitives'
 import { analyzeWritingDraft, evaluateWriting, getWritingCatalog, getWritingMistakes, getWritingResearchStatus, inferWritingResearch, saveWritingVocabulary } from '../services/api'
 import { correctionKey, unicodeOffsetToIndex } from '../services/writingAnnotations'
+import { formatMetric } from '../utils/formatMetric'
 import type { Feedback, ResearchInferenceResponse, WritingCatalog, WritingCorrectionCard, WritingDraftAnalysis, WritingExaminerResponse, WritingMistake, WritingResearchSummary, WritingTaskType, WritingType } from '../types/api'
 
 type TaskDefinition = { id?: string; label: string; minimum: number; prompt: string; description: string; checklist: string[]; visual_type?: string | null; visual_data?: Record<string, unknown> | null; instructions?: string[]; source?: string }
@@ -53,14 +54,14 @@ function FeedbackPanel({ feedback }: { feedback: Feedback }) {
     <div className="space-y-4">
       <div className="rounded-2xl border border-teal-200 bg-teal-50 p-5">
         <p className="text-sm font-semibold text-teal-800">Coaching estimate</p>
-        <p className="mt-3 text-4xl font-extrabold tracking-[-0.05em] text-teal-950">{feedback.overall_band.toFixed(1)}</p>
+        <p className="mt-3 text-4xl font-extrabold tracking-[-0.05em] text-teal-950">{formatMetric(feedback.overall_band)}</p>
         <p className="mt-2 text-sm leading-6 text-teal-950/80">{feedback.summary}</p>
         <p className="mt-3 text-xs font-semibold text-teal-900">{feedback.evaluator_source} · not an official IELTS score</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
         {feedback.criteria.map((criterion) => (
           <article key={criterion.name} className="rounded-xl border border-[var(--shell-line)] bg-[var(--shell-surface)] p-4">
-            <div className="flex items-center justify-between gap-3"><p className="text-sm font-bold text-[var(--shell-ink)]">{criterion.name}</p><span className="text-sm font-bold text-[var(--shell-action)]">{criterion.score.toFixed(1)}</span></div>
+            <div className="flex items-center justify-between gap-3"><p className="text-sm font-bold text-[var(--shell-ink)]">{criterion.name}</p><span className="text-sm font-bold text-[var(--shell-action)]">{formatMetric(criterion.score)}</span></div>
             <p className="mt-2 text-sm leading-6 text-[var(--shell-muted)]">{criterion.comment}</p>
           </article>
         ))}

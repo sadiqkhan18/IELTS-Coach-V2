@@ -41,10 +41,14 @@ export function PhonemeAcademyRestoredPage() {
       .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'Unable to load Phoneme Academy'))
 
     return () => {
+      if (recorder.current?.state !== 'inactive') recorder.current?.stop()
+      recorder.current = null
       stream.current?.getTracks().forEach((track) => track.stop())
+      stream.current = null
+      if (recordingUrl) URL.revokeObjectURL(recordingUrl)
       window.speechSynthesis?.cancel()
     }
-  }, [])
+  }, [recordingUrl])
 
   const visible = catalogue.filter((item) => filter === 'all' || item.category === filter || (progress[item.id]?.status ?? 'not_started') === filter)
 
@@ -65,15 +69,19 @@ export function PhonemeAcademyRestoredPage() {
   async function startRecording() {
     try {
       if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw new Error('Microphone recording is unavailable in this browser.')
+      if (recorder.current?.state !== 'inactive') recorder.current?.stop()
+      stream.current?.getTracks().forEach((track) => track.stop())
       stream.current = await navigator.mediaDevices.getUserMedia({ audio: true })
       chunks.current = []
       const next = new MediaRecorder(stream.current)
       next.ondataavailable = (event) => { if (event.data.size) chunks.current.push(event.data) }
       next.onstop = () => {
         const url = URL.createObjectURL(new Blob(chunks.current, { type: next.mimeType || 'audio/webm' }))
-        setRecordingUrl(url)
+        setRecordingUrl((current) => { if (current) URL.revokeObjectURL(current); return url })
         stream.current?.getTracks().forEach((track) => track.stop())
         stream.current = null
+        recorder.current = null
+        chunks.current = []
       }
       recorder.current = next
       next.start()
@@ -86,6 +94,8 @@ export function PhonemeAcademyRestoredPage() {
   function stopRecording() {
     if (recorder.current && recorder.current.state !== 'inactive') recorder.current.stop()
     recorder.current = null
+    stream.current?.getTracks().forEach((track) => track.stop())
+    stream.current = null
     setRecording(false)
   }
 
