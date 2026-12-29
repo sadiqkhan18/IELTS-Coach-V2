@@ -8,7 +8,7 @@ Fresh automated and browser acceptance is passing for the implemented digital sc
 
 ## Fresh results
 
-- Backend: 174 passed, 3 skipped, 19 warnings.
+- Backend: 190 passed, 3 skipped, 19 warnings; complete Playwright: 6 passed.
 - TypeScript/Vite: passed; 75 modules transformed.
 - Playwright: 3 passed.
 - Auth/ownership: all disposable acceptance checks passed.

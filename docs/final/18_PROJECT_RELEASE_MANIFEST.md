@@ -50,3 +50,7 @@ See `docs/final/FRONTEND_REPLACEMENT_VERIFICATION_REPORT.md` for the approved-re
 See `docs/final/BOOK_BASED_RAG_AND_ML_INTEGRATION_REPORT.md` for the 23-book
 inventory, page-aware PDF ingestion, cited retrieval, exercise bank, live
 PostgreSQL checks, model preservation and remaining hardware/cloud limits.
+
+## Final pronunciation/ML acceptance package
+
+The release documentation now includes `FINAL_PRONUNCIATION_ML_AND_ACCEPTANCE_REPORT.md`, `ML_MODELS_PRACTICAL_DEMONSTRATION_GUIDE.md`, `PRONUNCIATION_PIPELINE_TECHNICAL_GUIDE.md`, and `FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md`. The current acceptance status is Conditional Acceptance: real microphone/STT, MFA, compatible Wav2Vec2 extraction and independently labelled pronunciation validation remain blocked and are not represented as passed.

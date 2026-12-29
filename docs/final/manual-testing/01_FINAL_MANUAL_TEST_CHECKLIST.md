@@ -1,7 +1,7 @@
 # Final Manual Test Checklist
 
 **Project:** IELTS-Coach V2 · **Student:** Sadiq Ullah · **Roll:** 34
-**Baseline:** `d548d28` · **Approved HTML SHA-256:** `31C06B748351AA5A9F3427116B6DA75BC3FBBB8C8ADBE91A082A8A52229FB496`
+**Baseline:** current final acceptance · **Approved HTML SHA-256:** `0747CF11713B3DA24CCF8F5CC69A54C8AAF971AF87C505945409B27EDBFDC741`
 
 This checklist separates fresh automated evidence from tests that require the project owner’s physical interaction. No physical result is marked PASS without owner confirmation.
 
@@ -15,7 +15,7 @@ This checklist separates fresh automated evidence from tests that require the pr
 | AUTH-03 | Authentication | Empty fields, wrong password, valid login | Validation and authentication are truthful | HTTP 422, 401, 200 | PASS |
 | AUTH-04 | Profile | Read/update profile and preferences | Owned changes persist | Profile and preferences HTTP 200; target band updated | PASS |
 | AUTH-05 | Ownership | Missing/invalid token and cross-user Tutor conversation | Access is denied | HTTP 401, 401, and 404 respectively | PASS |
-| TEST-01 | Backend | Run complete `python -m pytest backend/tests` | Existing suite remains healthy | 174 passed, 3 skipped, 19 warnings | PASS |
+| TEST-01 | Backend | Run complete `python -m pytest backend/tests` | Existing suite remains healthy | 190 passed, 3 skipped, 19 warnings | PASS |
 | TEST-02 | Frontend | Run `npm run build` | TypeScript and Vite build succeed | 75 modules transformed | PASS |
 | TEST-03 | Browser regression | Run `npm run test:e2e` | Existing live browser checks pass | 3 passed | PASS |
 | VIS-01 | Visual regression | Capture required viewports, both themes, routes, and Tutor | No design regression/overflow/errors | 17 route captures; 0 console/page errors; no measured overflow | PASS |

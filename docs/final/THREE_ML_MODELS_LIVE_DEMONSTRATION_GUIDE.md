@@ -47,4 +47,4 @@ Browser evidence for the three controls is in `docs/final/ml-website-verificatio
 
 ## Artifact and reliability notes
 
-The extracted, hash-verified artifacts are under `storage/models/phase06_runtime/{early_warning,pronunciation,writing}`. Their model hashes are recorded in each `model_manifest.json`; model loading is lazy and research-gated. The external archive directory named in the specification was not present in this workspace, so no archive was modified or recreated. See `PRACTICAL_ML_WEBSITE_INTEGRATION_REPORT.md` for exact metrics and limitations.
+The extracted, hash-verified artifacts are under `storage/models/phase06_runtime/{early_warning,pronunciation,writing}`. Their model hashes are recorded in each `model_manifest.json`; model loading is lazy and research-gated. The original archives are present under `D:\IELTS-COACH-V2-MODELS` and were opened/enumerated without modification. Each live result now includes an execution identifier and artifact digest prefix for non-sensitive audit evidence. See `PRACTICAL_ML_WEBSITE_INTEGRATION_REPORT.md` for exact metrics and limitations.

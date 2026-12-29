@@ -81,5 +81,9 @@ For each case, verify the transcript, original-passage colors, selected-word pan
 
 - A compatible live acoustic extraction environment and validated calibration are still required for phoneme correctness claims.
 - MFA dictionary/acoustic model installation and executable discovery are still environment-dependent.
-- The existing stale Digital Library Playwright assertion remains unrelated to this read-aloud change.
+- The former Digital Library assertion was corrected in the current suite; the complete Playwright run now passes 6/6.
 - No authorized real-audio test evidence is available in this task, so the product remains a truthful word-alignment coach rather than a verified pronunciation detector.
+
+## Current final audit addendum — 2026-12-29
+
+The approved `ielts-coach-3d (3).html` hash is verified. The current full backend suite is 190 passed/3 skipped, TypeScript/Vite passes, and the full Playwright suite is 6/6. The word-level alignment implementation remains active and persisted; MFA and compatible Wav2Vec2 extraction remain blocked by the host environment, so `NOT_ENOUGH_EVIDENCE` is preserved.

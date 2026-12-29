@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T19:19:02.356Z",
+  "generated_at": "2026-12-29T14:14:58.575Z",
   "base_url": "http://127.0.0.1:5174",
   "screenshots": [
     {
@@ -166,7 +166,7 @@
     },
     {
       "name": "19-library-reader",
-      "route": "/library/reader/19",
+      "route": "/library/reader/23",
       "viewport": 1440,
       "documentWidth": 1440,
       "bodyWidth": 1440,

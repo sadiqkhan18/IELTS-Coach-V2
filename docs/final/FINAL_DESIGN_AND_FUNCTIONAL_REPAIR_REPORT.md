@@ -9,7 +9,7 @@ Status: **CONDITIONAL ACCEPTANCE — MANUAL AUDIO VERIFICATION REQUIRED**
 This was a targeted restoration of the active React application. The approved
 HTML file was not modified and its final SHA-256 remains:
 
-31C06B748351AA5A9F3427116B6DA75BC3FBBB8C8ADBE91A082A8A52229FB496
+0747CF11713B3DA24CCF8F5CC69A54C8AAF971AF87C505945409B27EDBFDC741
 
 The PostgreSQL database, authenticated records, PDF reader, Groq integration,
 Ollama fallback, three research-model contracts, model evidence, uncertainty

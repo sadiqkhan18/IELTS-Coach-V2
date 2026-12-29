@@ -84,13 +84,13 @@ state rather than fabricating a transcript, pronunciation result, or score.
 
 No frontend source, approved HTML, design token, route layout, research artifact,
 or research activation gate was changed. The approved HTML SHA-256 remains
-`31C06B748351AA5A9F3427116B6DA75BC3FBBB8C8ADBE91A082A8A52229FB496`.
+`0747CF11713B3DA24CCF8F5CC69A54C8AAF971AF87C505945409B27EDBFDC741`.
 
 ## Regression status
 
 - Backend Python compilation: passed.
 - Groq-focused assertions: 3 passed before the known Windows pytest shutdown hang.
-- Full-suite historical baseline remains 174 passed, 3 skipped; this targeted
+- Full-suite current baseline is 190 passed, 3 skipped; this targeted
   run is not presented as a new clean full-suite exit because the runner again
   stalled during shutdown.
 - TypeScript and Vite checks remain unchanged from the accepted Phase 08

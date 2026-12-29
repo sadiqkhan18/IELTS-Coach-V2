@@ -142,8 +142,19 @@ were started in this recovery session.
 - Added model identifier, algorithm, input source, inference latency, and limitation fields to the shared research response contract.
 - Preserved the OULAD fixed-cutoff support report, pronunciation `NOT_ENOUGH_EVIDENCE` gate, writing `NOT_VALIDATED` gate, and separation from Groq/Ollama feedback.
 - Phase 06 runtime/API tests: 29 passed, 1 skipped; TypeScript and Vite build passed.
-- The specified `ielts-coach-3d (2).html` reference remains missing and was not substituted. No live microphone-to-Wav2Vec2 extraction or authorized OULAD row fixture was available; both limitations are explicitly exposed.
+- The current approved `ielts-coach-3d (3).html` reference is hash-verified. No live microphone-to-Wav2Vec2 extraction or authorized OULAD row fixture was available; both limitations are explicitly exposed.
 - Demonstration guide: `docs/final/THREE_ML_MODELS_LIVE_DEMONSTRATION_GUIDE.md`. Integration report: `docs/final/PRACTICAL_ML_WEBSITE_INTEGRATION_REPORT.md`.
+
+## Final pronunciation, ML and acceptance audit — 2026-12-29
+
+- Verified the approved `ielts-coach-3d (3).html` SHA-256: `0747CF11713B3DA24CCF8F5CC69A54C8AAF971AF87C505945409B27EDBFDC741`.
+- Verified all three supplied model archives and extracted artifact hashes; no model was replaced or retrained.
+- Added non-sensitive ML execution IDs and artifact digest metadata, accurate loaded-runtime status, finite pronunciation input validation, and graceful verified-model load failures.
+- Executed all three authenticated website controls and captured actual outputs with zero browser console/page errors.
+- Full backend suite: 190 passed, 3 legitimate skips, 19 warnings. Full Playwright: 6 passed. TypeScript/Vite build: passed. Final browser capture: 21 screenshots, zero console/page errors, no horizontal overflow.
+- `/health` and `/ready` passed with PostgreSQL readiness. Authenticated registration, login, ownership and Tutor acceptance passed; Tutor observed provider-unavailable handling followed by Ollama fallback.
+- Final status: **CONDITIONAL ACCEPTANCE**. Real microphone/STT, physical playback, MFA assets, compatible Wav2Vec2 extraction and human-labelled pronunciation validation remain owner/environment blockers. No unsupported score or 100% completion claim is made.
+- Final package: `docs/final/FINAL_PRONUNCIATION_ML_AND_ACCEPTANCE_REPORT.md`, `ML_MODELS_PRACTICAL_DEMONSTRATION_GUIDE.md`, `PRONUNCIATION_PIPELINE_TECHNICAL_GUIDE.md`, and `FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md`.
 
 ## Phase 09 â€” book-based RAG and ML integration verification
 
@@ -199,5 +210,5 @@ were started in this recovery session.
 - Added model identifier, algorithm, input source, inference latency, and limitation fields to the shared research response contract.
 - Preserved the OULAD fixed-cutoff support report, pronunciation `NOT_ENOUGH_EVIDENCE` gate, writing `NOT_VALIDATED` gate, and separation from Groq/Ollama feedback.
 - Phase 06 runtime/API tests: 29 passed, 1 skipped; TypeScript and Vite build passed.
-- The specified `ielts-coach-3d (2).html` reference remains missing and was not substituted. No live microphone-to-Wav2Vec2 extraction or authorized OULAD row fixture was available; both limitations are explicitly exposed.
+- The current approved `ielts-coach-3d (3).html` reference is hash-verified. No live microphone-to-Wav2Vec2 extraction or authorized OULAD row fixture was available; both limitations are explicitly exposed.
 - Demonstration guide: `docs/final/THREE_ML_MODELS_LIVE_DEMONSTRATION_GUIDE.md`. Integration report: `docs/final/PRACTICAL_ML_WEBSITE_INTEGRATION_REPORT.md`.

@@ -41,7 +41,7 @@ The current schema contains 20 tables: users, student_preferences, practice_sess
 
 Speaking supports Parts 1–3, cue cards, preparation/speaking timers, browser recording, transcript/coaching paths, and history. Listening supports reviewed tests, four sections, labelled synthetic playback, persisted answers, deterministic grading, explanations, and history. Reading supports Academic and General Training tracks, passage selection, scoring, evidence, and read-aloud analysis. Writing supports task catalogues, essay editing, word count, draft analysis, AI coaching, mock workflows, and history. Practice results feed dashboard and History APIs.
 
-Grammar preserves supported question formats and deterministic explanations. Vocabulary provides dictionary/notebook/review/quiz workflows and does not fabricate unavailable translations. Phoneme Academy contains 44 lessons and 220 deterministic questions with English/Roman Urdu guidance, synthetic example playback, recording practice, progress, retry, and completion. The Digital Library contains 19 shared original booklets (18 existing plus the 11-page Phonetics handbook) and an authenticated PDF.js reader with page navigation, zoom, search, bookmarks, notes, highlights, and progress. The Tutor has a floating drawer and full page, persisted conversations, quiz/action contracts, retry/error states, and a real local provider path.
+Grammar preserves supported question formats and deterministic explanations. Vocabulary provides dictionary/notebook/review/quiz workflows and does not fabricate unavailable translations. Phoneme Academy contains 44 lessons and 220 deterministic questions with English/Roman Urdu guidance, synthetic example playback, recording practice, progress, retry, and completion. The Digital Library contains 23 shared original booklets and an authenticated PDF.js reader with page navigation, zoom, search, bookmarks, notes, highlights, and progress. The current RAG index reports 23 documents, 461 chunks and 185 book-linked exercises. The Tutor has a floating drawer and full page, persisted conversations, quiz/action contracts, retry/error states, and a real local provider path.
 
 ## Authentication, privacy, and ownership
 
@@ -65,11 +65,11 @@ The live early-warning support report is rule-based and separate from the OULAD 
 
 ## AI Tutor
 
-The configured provider is Ollama `qwen3:4b`, with `OLLAMA_THINK=false` and `OLLAMA_NUM_PREDICT=512`. An authenticated non-greeting Tutor request returned actual provider-generated content in 20.96 seconds. The UI preserves immediate user-message display, provider metadata, uncertainty, timeout errors, and retry. Groq is optional and disabled without a local key. Tutor latency is environment-dependent.
+The configured providers are Groq `openai/gpt-oss-20b` and Ollama `qwen3:4b`, with `OLLAMA_THINK=false` and `OLLAMA_NUM_PREDICT=512`. The current authenticated Tutor acceptance made two turns: one truthful `provider_unavailable` response and one actual `ollama:qwen3:4b` response in 35.31 seconds. Groq is configured, but the current status probe could not verify reachability; no unsupported live Groq claim is made. The UI preserves immediate user-message display, provider metadata, uncertainty, timeout errors, and retry.
 
 ## Testing and final acceptance
 
-The verified backend baseline is 174 passed and 3 skipped; TypeScript and Vite production build passed; the existing Playwright suite has 3 passing tests. The Phase 08 live browser capture produced 21 sanitized screenshots at desktop and mobile sizes, all captured routes measured without horizontal overflow, and the run had zero console/page errors. It covered login, registration, both themes, the six primary links, six More links, Phoneme lesson/quiz, Library reader, Tutor drawer, and mobile dashboard. The full acceptance table is in `11_TESTING_AND_ACCEPTANCE_REPORT.md`.
+The historical Phase 08 baseline was 174 passed and 3 skipped. The current full backend suite is 190 passed and 3 skipped; TypeScript/Vite and the complete Playwright suite (6 tests) pass. The current live browser capture produced 21 sanitized screenshots at desktop and mobile sizes, all captured routes measured without horizontal overflow, and the run had zero console/page errors. It covered login, registration, both themes, the six primary links, six More links, Phoneme lesson/quiz, Library reader, Tutor drawer, and mobile dashboard. The full acceptance table is in `11_TESTING_AND_ACCEPTANCE_REPORT.md`.
 
 ### Speaking crash and audio lifecycle repair
 
@@ -97,9 +97,17 @@ IELTS-Coach V2 is ready for final local submission for its documented scope. The
 6. Project phase reports and generated `docs/final/openapi.json`.
 ## Final restoration addendum
 
-The approved HTML SHA-256 remains 31C06B748351AA5A9F3427116B6DA75BC3FBBB8C8ADBE91A082A8A52229FB496. The active routes use explicit component geometry rather than root font changes, CSS zoom, or transform scaling. The final pass added compact Dashboard empty-state handling, fixed Digital Library filter labels/local matching and compact real-book cards, selected-lesson-first Phoneme Practice, Listening section playback cleanup, and a shared-PDF repair backup path derived from the resolved file.
+The approved HTML SHA-256 is `0747CF11713B3DA24CCF8F5CC69A54C8AAF971AF87C505945409B27EDBFDC741` for `ielts-coach-3d (3).html`. The active routes use explicit component geometry rather than root font changes, CSS zoom, or transform scaling. The final pass added compact Dashboard empty-state handling, fixed Digital Library filter labels/local matching and compact real-book cards, selected-lesson-first Phoneme Practice, Listening section playback cleanup, and a shared-PDF repair backup path derived from the resolved file.
 
 Fresh checks: TypeScript passed, Vite passed with 76 transformed modules, targeted Playwright regression passed with zero console errors, the existing Speaking/Listening/Tutor smoke passed, and the affected backend test groups passed. No authorized audio fixture was present, so live Whisper transcription and physical playback remain conditional. Research models and Groq safeguards are unchanged.
+
+## Current final pronunciation, ML and acceptance addendum — 2026-12-29
+
+The current full backend suite passed `190` tests with `3` legitimate skips and `19` warnings. TypeScript and Vite production build passed. The complete Playwright suite passed `6/6`. The final browser capture produced 21 sanitized screenshots with zero console/page errors and no horizontal overflow. Authenticated API acceptance passed registration, login, profile/preferences, protected-route and cross-user ownership checks.
+
+All three supplied model archives were present, ZIP integrity was enumerated, and extracted SHA-256 values matched manifests. Authenticated website controls executed actual early-warning, writing and pronunciation artifact inference and now display execution IDs, artifact digest prefixes and latency. Pronunciation remains feature-vector-only with `NOT_ENOUGH_EVIDENCE`; no live microphone-to-Wav2Vec2 result or scientific production score is claimed.
+
+Current status is **CONDITIONAL ACCEPTANCE** because MFA/resources, the exact compatible Wav2Vec2 runtime, an authorized real-speech evaluation set, and owner-confirmed microphone/speaker observations remain unavailable. See `FINAL_PRONUNCIATION_ML_AND_ACCEPTANCE_REPORT.md` and `FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md`.
 
 ## Final four-skill repair addendum
 

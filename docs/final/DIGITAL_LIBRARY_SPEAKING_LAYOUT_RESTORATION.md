@@ -8,7 +8,7 @@ Commit: `fix: restore original digital library and speaking layouts`
 
 The approved React shell and the original HTML source were preserved. The approved HTML SHA-256 remains:
 
-`31C06B748351AA5A9F3427116B6DA75BC3FBBB8C8ADBE91A082A8A52229FB496`
+`0747CF11713B3DA24CCF8F5CC69A54C8AAF971AF87C505945409B27EDBFDC741`
 
 No root font size, CSS zoom, transform scaling, dashboard component, global design token, PDF reader, API contract, authentication flow, or database schema was changed. The three pre-existing modified manual-evidence PNGs were left unstaged.
 

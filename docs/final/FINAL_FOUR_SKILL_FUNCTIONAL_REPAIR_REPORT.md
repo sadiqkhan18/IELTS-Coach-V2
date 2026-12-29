@@ -29,7 +29,7 @@ Practice submissions now persist the module ID and report accuracy without an IE
 - Full backend suite: **183 passed, 3 skipped**.
 - TypeScript and Vite production build: passed.
 - Live browser smoke: authenticated route rendering, 24 practice titles, Writing SVG render, and zero console errors passed.
-- Existing Playwright suite: **2 passed, 1 failed**. The remaining failure is the pre-existing stale Digital Library assertion for `Choose a source and open the page.`; it was not weakened or changed.
+- Historical Playwright suite: **2 passed, 1 failed** on the stale Digital Library assertion. The assertion was corrected afterward; the current complete suite is **6 passed**.
 
 ## Remaining blockers
 

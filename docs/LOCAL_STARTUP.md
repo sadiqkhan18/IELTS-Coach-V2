@@ -37,3 +37,7 @@ Verification endpoints:
 - Backend health: `http://127.0.0.1:8001/health`
 - PostgreSQL readiness: `http://127.0.0.1:8001/ready`
 - Frontend: `http://127.0.0.1:5174/`
+
+The current Windows Vite startup was verified with `frontend/node_modules/.vite-temp` present and no cache-permission error. If a future `spawn EPERM` occurs, distinguish the browser-process permission from Vite: Playwright bundled Chromium may require an approved elevated test run, while the Vite server should be checked independently.
+
+Current optional speech status: FFmpeg is available; Groq is configured; no local Whisper model path, MFA executable/assets, Piper voice, or compatible Wav2Vec2 extraction stack is configured. The application keeps the corresponding evidence gates and does not fabricate speech results.

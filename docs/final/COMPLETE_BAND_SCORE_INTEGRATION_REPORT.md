@@ -17,7 +17,7 @@ Each authenticated `PracticeSession` remains owned by the learner and is transac
 
 ## Safeguards
 
-The OULAD, SpeechOcean762, and TF-IDF/Ridge integrations remain research-only and separate from learner band scores. Fixed-cutoff leakage protection, authentication, cloud consent, provider fallbacks, and insufficient-evidence labels remain unchanged. The approved HTML reference was unavailable in this workspace and was not substituted.
+The OULAD, SpeechOcean762, and TF-IDF/Ridge integrations remain research-only and separate from learner band scores. Fixed-cutoff leakage protection, authentication, cloud consent, provider fallbacks, and insufficient-evidence labels remain unchanged. The approved reference `ielts-coach-3d (3).html` was verified with SHA-256 `0747CF11713B3DA24CCF8F5CC69A54C8AAF971AF87C505945409B27EDBFDC741` and was not substituted.
 
 ## Verification
 
@@ -30,9 +30,17 @@ The OULAD, SpeechOcean762, and TF-IDF/Ridge integrations remain research-only an
 - Reading/Listening/Dashboard focused suites: 19 passed. Raw conversion smoke test passed.
 - TypeScript check: passed with no diagnostics.
 - Vite production build passed using the safe `native` config loader and the repository-level ignored `../dist` output. The build script and frontend start script now avoid Vite's Windows `node_modules/.vite-temp` bundling cache and the protected `frontend/dist/.gitkeep` path without deleting tracked or user data.
-- Playwright: 2 existing authenticated regression tests passed; 1 existing Digital Library test failed because it expects the obsolete text `Choose a source and open the page.` while the current approved library renders its real catalogue.
+- Historical Playwright baseline: 2 authenticated regression tests passed and the obsolete Digital Library assertion failed; that assertion was corrected and the current complete Playwright suite passes 6/6.
 - Full backend collection under the default Python 3.12 failed because optional `reportlab` and `pandas` packages are absent. The project backend Python 3.10 run collected and executed 22 tests before the Windows runner hung in an existing slow/provider-backed path; it was stopped rather than claimed as passed.
 
 ## Remaining limitations
 
-IELTS publishes average raw-score guidance and notes that precise section cut-offs vary by test version. Speaking pronunciation and physical microphone/audio behavior remain environment-dependent. The live Writing check used the configured local fallback because Groq was not enabled in the environment. The complete Playwright suite retains the unrelated Digital Library expectation failure described above. The approved `ielts-coach-3d (2).html` reference remains unavailable and was not substituted.
+IELTS publishes average raw-score guidance and notes that precise section cut-offs vary by test version. Speaking pronunciation and physical microphone/audio behavior remain environment-dependent. The live Writing check used the configured local fallback in the earlier assessment run; the current runtime has Groq configured but its provider status probe is unavailable, so no unsupported live Groq claim is made. The previous Digital Library assertion was corrected; the current complete Playwright suite is 6/6. The approved `ielts-coach-3d (3).html` reference was hash-verified.
+
+## Current final verification addendum — 2026-12-29
+
+- The current live backend returned `/health` `ok` and `/ready` `ready` with PostgreSQL readiness.
+- Sanitized result screenshots are in `docs/final/band-score-verification/` and show Assessment Result, Dashboard, History, and post-login Dashboard states. Speaking remains feedback-only where pronunciation evidence is insufficient.
+- The current full backend regression is `190 passed, 3 skipped, 19 warnings`; the skips are caused by missing opt-in real MFA/audio, unavailable Phase 05 local artifacts, and unavailable SpeechOcean762 audio/model fixtures.
+- The current full Playwright suite is `6 passed`; the final browser capture produced 21 screenshots with zero console/page errors and no horizontal overflow at the captured desktop/mobile sizes.
+- The existing Dashboard, History, result persistence, authentication, RAG, Groq/Ollama, and three-model safeguards were not redesigned or replaced.

@@ -49,6 +49,10 @@ The focused browser regression injects a nullable feedback-only response, verifi
 
 ## Remaining blockers
 
-- Owner-authorized physical microphone capture, audible playback, and a live Groq Whisper submission remain pending. The environment status confirms the cloud capability, but no owner-authorized audio was submitted during this repair.
+- Owner-authorized physical microphone capture, audible playback, and a live Groq Whisper submission remain pending. Groq is configured, but the current status probe did not verify reachability and no owner-authorized audio was submitted during this repair.
 - `/health/ready` is still absent and should be added only as a separate backend health-contract change.
-- The stale Digital Library Playwright assertion must be updated to the current approved empty-state copy; it was not weakened or changed as part of this crash repair.
+- The former Digital Library assertion was corrected; the current complete Playwright suite passes 6/6.
+
+## Current final audit addendum — 2026-12-29
+
+The approved `ielts-coach-3d (3).html` hash is verified. Full backend regression is 190 passed/3 skipped with 19 warnings; TypeScript/Vite and Playwright 6/6 pass. Nullable Speaking result handling and idempotent audio cleanup remain verified. Real microphone, playback and acoustic pronunciation validation remain conditional.

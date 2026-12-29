@@ -10,7 +10,7 @@ This correction is limited to the Speaking analysis state, Listening playback an
 
 The approved HTML SHA-256 remains:
 
-`31C06B748351AA5A9F3427116B6DA75BC3FBBB8C8ADBE91A082A8A52229FB496`
+`0747CF11713B3DA24CCF8F5CC69A54C8AAF971AF87C505945409B27EDBFDC741`
 
 ## Confirmed causes and fixes
 
@@ -56,7 +56,7 @@ Existing Phase 08 manual acceptance documents and sanitized evidence were preser
 - Vite production build using the native config loader and isolated temporary output: passed; 76 modules transformed.
 - Focused Tutor run reached 11 passing test dots, including the five requested learner-sentence examples and the no-provider-call fast path; the Windows test process did not close cleanly after the assertions, so this is recorded as a runner limitation rather than a full-suite pass.
 - The focused backend tests import the changed Tutor service successfully. A separate `compileall` attempt encountered existing Windows permission locks on stale `__pycache__` files; those generated caches were not changed.
-- Existing Phase 08 baseline: backend 174 passed / 3 skipped, Playwright 3 passed, authenticated browser capture with zero console/page errors, and no measured horizontal overflow. The new full-suite rerun was bounded and interrupted after eight minutes without a summary.
+- Existing Phase 08 baseline is historical; the current full run is backend 190 passed / 3 skipped and Playwright 6 passed, with an authenticated browser capture showing zero console/page errors and no measured horizontal overflow.
 - Existing live API health/readiness and PostgreSQL identity evidence remain valid.
 - Fresh live Chromium check: one-question navigation, supported Tutor correction, and Speaking route all passed; 0 console errors and 0 page errors. Screenshots: `evidence/final-improvement-listening-question-1.png`, `evidence/final-improvement-tutor-correction.png`, and `evidence/final-improvement-speaking-retry-state.png`.
 

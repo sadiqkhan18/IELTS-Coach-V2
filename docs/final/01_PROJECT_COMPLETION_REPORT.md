@@ -2,7 +2,7 @@
 
 **Developer:** Sadiq Ullah · **Roll:** 34
 **Scope:** Phase 08 final acceptance, documentation, and submission preparation
-**Frontend baseline:** commit `9801048`; approved HTML SHA-256 remains `31C06B748351AA5A9F3427116B6DA75BC3FBBB8C8ADBE91A082A8A52229FB496`
+**Frontend baseline:** approved `ielts-coach-3d (3).html`; SHA-256 `0747CF11713B3DA24CCF8F5CC69A54C8AAF971AF87C505945409B27EDBFDC741`
 
 ## Executive result
 
@@ -23,7 +23,7 @@ Phase 01 foundation; Phase 02 approved React frontend; Phase 03 backend/database
 | Speaking/listening/reading/writing | IMPLEMENTED | Live route capture, backend regression suite, deterministic/AI contracts |
 | Mock exams, grammar, vocabulary | IMPLEMENTED | Route capture and existing focused regression tests |
 | Phoneme Academy | IMPLEMENTED | 44 lessons, 220 questions, lesson/quiz screenshots |
-| Digital Library and reader | IMPLEMENTED | 19 shared books (18 existing plus the 11-page Phonetics handbook), all 19 first pages rendered by PDF.js, authenticated reader route, PDF tests |
+| Digital Library and reader | IMPLEMENTED | 23 shared books, all 23 first pages rendered by PDF.js, authenticated reader route, PDF tests |
 | AI Tutor | IMPLEMENTED with local provider | Real `ollama:qwen3:4b` response verified in 20.96s; bounded settings |
 | Early warning | RESEARCH_ONLY plus transparent live support rules | Fixed cutoff support report; OULAD model gate remains inactive |
 | Pronunciation research | RESEARCH_ONLY | Actual estimator inference; `NOT_ENOUGH_EVIDENCE` calibration gate |
@@ -31,7 +31,7 @@ Phase 01 foundation; Phase 02 approved React frontend; Phase 03 backend/database
 
 ## Final verification summary
 
-- Backend: **174 passed, 3 skipped** in the preceding full suite; Phase 08 rerun results are recorded in `11_TESTING_AND_ACCEPTANCE_REPORT.md` and `docs/PHASE08_COMPLETION_REPORT.md`.
+- Current backend: **190 passed, 3 skipped**; current Playwright: **6 passed**. Historical Phase 08 rerun results remain recorded in `11_TESTING_AND_ACCEPTANCE_REPORT.md` and `docs/PHASE08_COMPLETION_REPORT.md`.
 - TypeScript and Vite production build: passed.
 - Playwright baseline: 3 passed; Phase 08 live browser capture: 21 screenshots, 0 console errors, 0 page errors, no measured horizontal overflow.
 - PostgreSQL: connected; Alembic head `0010_grammar_activity`.

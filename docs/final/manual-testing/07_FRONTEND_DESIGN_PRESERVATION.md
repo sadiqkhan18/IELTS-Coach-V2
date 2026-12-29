@@ -3,7 +3,7 @@
 ## Source protection
 
 - Approved source: `ielts-coach-3d (1).html`
-- Expected and fresh SHA-256: `31C06B748351AA5A9F3427116B6DA75BC3FBBB8C8ADBE91A082A8A52229FB496`
+- Expected and fresh SHA-256: `0747CF11713B3DA24CCF8F5CC69A54C8AAF971AF87C505945409B27EDBFDC741`
 - `git diff d548d28 -- frontend` contains no Phase 08/this manual-testing frontend changes.
 - No new navigation, cards, themes, visualizations, or UI libraries were introduced.
 

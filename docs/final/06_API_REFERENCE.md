@@ -37,3 +37,7 @@ Invoke-RestMethod http://127.0.0.1:8001/auth/login -Method Post -ContentType 'ap
 ```
 
 Never place a real password, token, database URL, or provider key in documentation or source control.
+
+## Research inference audit metadata
+
+Successful `POST /ml/research/early-warning/infer`, `POST /ml/research/writing/infer`, and `POST /ml/research/pronunciation/infer` responses include `execution_id`, `artifact_sha256`, `inference_latency_ms`, `research_only`, and `production_activation`. These fields identify the verified artifact execution without storing raw essays, recordings or feature vectors. Pronunciation responses keep `evidence_status=NOT_ENOUGH_EVIDENCE` for feature-vector-only input.

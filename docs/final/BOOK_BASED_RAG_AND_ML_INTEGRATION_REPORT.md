@@ -7,7 +7,7 @@ Approved reference SHA-256: `0747CF11713B3DA24CCF8F5CC69A54C8AAF971AF87C50594540
 
 ## Outcome
 
-The approved React frontend was not redesigned. Existing Tutor, assessment,
+The approved `ielts-coach-3d (3).html` reference was verified with SHA-256 `0747CF11713B3DA24CCF8F5CC69A54C8AAF971AF87C505945409B27EDBFDC741`; the React frontend was not redesigned. Existing Tutor, assessment,
 history, dashboard, library, speech, Groq/Ollama, PostgreSQL and research-model
 paths remain in place. The implementation adds a shared, cited book-support
 layer and a controlled original exercise catalogue without adding proprietary
@@ -109,7 +109,7 @@ official examiner result.
 
 - Approved reference hash preserved.
 - `npm run build`: TypeScript and Vite production build passed.
-- `python -m pytest -q backend/tests`: **189 passed, 3 skipped**.
+- Historical run: `python -m pytest -q backend/tests`: **189 passed, 3 skipped**. Current rerun: **190 passed, 3 skipped, 19 warnings**.
 - `npm run test:e2e`: **6 passed** after replacing one stale Digital Library
   empty-state assertion with the current approved `IELTS-Coach booklets`
   heading. The live PDF search/bookmark and mobile overflow checks still run.

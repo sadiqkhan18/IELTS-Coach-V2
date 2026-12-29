@@ -43,6 +43,19 @@ Browser recording implementation, uploaded-audio processing contracts, and speec
 ## Final targeted Speaking/Listening/Tutor correction
 
 The follow-up correction is recorded in `manual-testing/SPEAKING_LISTENING_TUTOR_IMPROVEMENT_REPORT.md`. Groq reuse and measured fallback behavior are recorded in `manual-testing/04_GROQ_PROVIDER_VERIFICATION.md`. TypeScript passed, the Vite production build passed with 76 transformed modules using isolated output, and the focused Tutor run reached 11 passing test dots before a Windows test-runner shutdown hang. Speaking now preserves failed recordings for retry, Listening handles synthetic speech start/error/end events and one-question navigation, and the Tutor exposes evidence-backed English-teacher correction fields. Physical audio, live STT, and audible playback remain `MANUAL_CONFIRMATION_REQUIRED`.
+
+## Final pronunciation/ML acceptance rerun — 2026-12-29
+
+- Full backend suite: **190 passed, 3 skipped, 19 warnings**.
+- Skips: opt-in MFA/audio has no authorized audio/resources; Phase 05 writing local artifacts are unavailable; real SpeechOcean762 audio/model fixture is unavailable.
+- TypeScript and Vite production build: **PASS**.
+- Full Playwright suite: **6 passed** after the elevated Windows Chromium launch.
+- Authenticated ML website controls: **PASS**, all three controls executed with zero console/page errors.
+- Final browser capture: **21 screenshots**, zero console/page errors, no horizontal overflow.
+- Backend `/health` and `/ready`: **PASS**, PostgreSQL ready.
+- Physical microphone, live STT, physical playback, MFA and compatible Wav2Vec2 extraction: **BLOCKED/MANUAL_CONFIRMATION_REQUIRED**.
+
+The detailed status matrix is `FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md`; the overall status is Conditional Acceptance.
 ## Final restoration follow-up
 
 Fresh targeted evidence is in docs/final/visual-restoration/. The current integration follow-up passed the authenticated browser suite 6/6, the full backend suite 189/3 skipped, and TypeScript/Vite. The live browser flow includes the current 23-book Library catalogue, PDF search/bookmark and mobile no-overflow. Physical Speaking microphone/STT and audible Listening checks remain MANUAL_CONFIRMATION_REQUIRED. See `BOOK_BASED_RAG_AND_ML_INTEGRATION_REPORT.md` for the live PostgreSQL, RAG and four-skill results.
