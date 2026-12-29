@@ -408,6 +408,10 @@ export interface ReadingTestGrade {
   total_questions: number
   percentage: number
   estimated_band: number
+  raw_score?: number | null
+  accuracy_percentage?: number | null
+  scoring_method?: string
+  evidence_status?: string
   results: ReadingAnswerResult[]
 }
 
@@ -638,6 +642,10 @@ export interface ListeningAdvancedGrade {
   transcript_by_section: Record<string, string>
   assessment_status: 'estimated' | 'practice_accuracy'
   audio_evidence_available: boolean
+  raw_score?: number | null
+  accuracy_percentage?: number | null
+  scoring_method?: string
+  evidence_status?: string
 }
 
 export interface ListeningMistake {

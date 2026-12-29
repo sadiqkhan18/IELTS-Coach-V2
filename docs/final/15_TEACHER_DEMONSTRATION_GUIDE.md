@@ -6,6 +6,7 @@
 2. Start the two local services and show `/health` and `/ready`.
 3. Register a disposable learner and show the approved dashboard in light and dark themes.
 4. Open Speaking or Reading to demonstrate a normal deterministic practice workflow.
+   After submission, show the saved result, then Dashboard and History; the same persisted assessment id and band should be visible in each place.
 5. Open Phoneme Academy, start a lesson, and submit the deterministic quiz.
 6. Open Pronunciation Lab and explain the general practice list versus personal weakness claim; show `NOT_ENOUGH_EVIDENCE`.
 7. Open Study Plan and explain strict pre-cutoff activity/score support rules.

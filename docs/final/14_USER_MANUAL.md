@@ -26,6 +26,8 @@ Digital Library shows compact cards for shared original booklets and any private
 
 Study Plan and early warning shows transparent support reasons based on records before a selected cutoff. History shows owned attempts and mistakes. Open the floating **Ask Tutor** button or Full Tutor, type an IELTS question, and send. The local provider may take several seconds; a timeout is shown with retry rather than a fabricated response. Voice input requires browser microphone permission.
 
+Completed Reading and Listening assessments show raw accuracy and labelled estimated bands when the supported full-test evidence is present. Writing and Speaking show criterion feedback and withhold unsupported bands. Saved results appear automatically in Dashboard and History and can be reopened without recalculation.
+
 ## 7. Theme and sign out
 
 Use the theme button in the sidebar or mobile bar to switch light/dark mode. Choose **Sign out** when finished. Never share your password, token, private recording, or uploaded PDF.

@@ -109,16 +109,13 @@ def get_listening_module(module_id: str) -> ListeningModule | None:
 
 
 def estimated_listening_band(percentage: float) -> float:
-    if percentage >= 90:
-        return 8.5
-    if percentage >= 80:
-        return 7.5
-    if percentage >= 70:
-        return 6.5
-    if percentage >= 60:
-        return 5.5
-    if percentage >= 50:
-        return 5.0
-    if percentage >= 40:
-        return 4.5
-    return 4.0
+    return listening_band_from_raw(round(max(0.0, min(100.0, percentage)) * 40 / 100))
+
+
+def listening_band_from_raw(correct_answers: int) -> float:
+    """Average IELTS guidance for a complete 40-item Listening mock."""
+    raw = max(0, min(40, int(correct_answers)))
+    for minimum, band in ((39, 9.0), (37, 8.5), (35, 8.0), (32, 7.5), (30, 7.0), (26, 6.5), (23, 6.0), (18, 5.5), (16, 5.0), (13, 4.5), (10, 4.0), (8, 3.5), (6, 3.0), (4, 2.5), (3, 2.0), (2, 1.5), (1, 1.0)):
+        if raw >= minimum:
+            return band
+    return 0.0

@@ -26,7 +26,7 @@ from app.schemas.reading import (
     ReadingTestRead,
 )
 from app.schemas.speech import SpeechAnalysisResponse
-from app.services.reading_catalog import ACADEMIC_MOCK_PASSAGES, GENERAL_TRAINING_MOCK_PASSAGES, READING_PASSAGES, estimated_reading_band, get_reading_passage
+from app.services.reading_catalog import ACADEMIC_MOCK_PASSAGES, GENERAL_TRAINING_MOCK_PASSAGES, READING_PASSAGES, estimated_reading_band, reading_band_from_raw, get_reading_passage
 from app.services.reading_service import grade_reading
 from app.services.security import get_current_user
 from app.services.cloud_consent import has_cloud_ai_consent
@@ -177,7 +177,7 @@ def _grade_reading_test(payload: ReadingAnswerSubmission, db: Session, current_u
         combined_results.extend(results)
     correct = sum(1 for result in combined_results if result.correct)
     percentage = round(correct / len(combined_results) * 100, 1) if combined_results else 0.0
-    estimated_band = estimated_reading_band(percentage, track)
+    estimated_band = reading_band_from_raw(correct, track)
     test_id = READING_TEST_ID if track == "academic" else GENERAL_READING_TEST_ID
     session = PracticeSession(
         user_id=current_user.id, skill="reading", score=estimated_band, duration_seconds=payload.duration_seconds,
@@ -190,7 +190,7 @@ def _grade_reading_test(payload: ReadingAnswerSubmission, db: Session, current_u
     _persist_comprehension_mistakes(db, current_user.id, test_id, session.id, combined_results)
     db.commit()
     db.refresh(session)
-    return ReadingTestGradeResponse(test_id=test_id, track=track, session_id=session.id, mode=payload.mode, correct_answers=correct, total_questions=len(combined_results), percentage=percentage, estimated_band=estimated_band, results=combined_results)
+    return ReadingTestGradeResponse(test_id=test_id, track=track, session_id=session.id, mode=payload.mode, correct_answers=correct, total_questions=len(combined_results), percentage=percentage, estimated_band=estimated_band, raw_score=correct, accuracy_percentage=percentage, results=combined_results)
 
 
 @router.post("/tests/academic/grade", response_model=ReadingTestGradeResponse)
@@ -268,6 +268,8 @@ def grade_reading_passage(
         total_questions=len(results),
         percentage=percentage,
         estimated_band=estimated_band,
+        raw_score=correct,
+        accuracy_percentage=percentage,
         results=results,
     )
 

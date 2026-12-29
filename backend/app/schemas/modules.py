@@ -178,6 +178,10 @@ class ListeningAdvancedGradeResponse(BaseModel):
     transcript_by_section: dict[str, str] = Field(default_factory=dict)
     assessment_status: Literal["estimated", "practice_accuracy"]
     audio_evidence_available: bool = False
+    raw_score: int | None = None
+    accuracy_percentage: float | None = None
+    scoring_method: str = "listening_answer_key"
+    evidence_status: str = "complete_answer_key"
 
 
 class ListeningMistakeRead(BaseModel):

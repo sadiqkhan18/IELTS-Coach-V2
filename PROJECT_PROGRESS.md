@@ -145,6 +145,13 @@ were started in this recovery session.
 - The specified `ielts-coach-3d (2).html` reference remains missing and was not substituted. No live microphone-to-Wav2Vec2 extraction or authorized OULAD row fixture was available; both limitations are explicitly exposed.
 - Demonstration guide: `docs/final/THREE_ML_MODELS_LIVE_DEMONSTRATION_GUIDE.md`. Integration report: `docs/final/PRACTICAL_ML_WEBSITE_INTEGRATION_REPORT.md`.
 
+## Complete band score integration
+
+- Added a normalized persisted-session result contract with assessment identity/type, criterion scores, evidence summary, scoring method, score availability, and reopen route.
+- Restored complete 40-item Reading Academic/General and Listening raw-score conversion estimates using track-specific, clearly labelled average IELTS guidance while preserving short-practice evidence labels.
+- History and saved-result views now display the stored score/feedback context and reopen the same persisted result; Dashboard continues to read the latest eligible authenticated session automatically.
+- Report: `docs/final/COMPLETE_BAND_SCORE_INTEGRATION_REPORT.md`.
+
 ## Practical three-model website integration
 
 - Added compact authenticated research controls to Study Plan (`/learning-plan`), Pronunciation Lab (`/pronunciation`), and Writing Task 2 (`/writing`) using the existing verified Phase 06 inference endpoints.

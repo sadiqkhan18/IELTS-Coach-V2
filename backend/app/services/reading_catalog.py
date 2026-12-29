@@ -311,3 +311,14 @@ def estimated_reading_band(percentage: float, track: str = "academic") -> float:
     if percentage >= 40:
         return 4.5
     return 4.0
+
+
+def reading_band_from_raw(correct_answers: int, track: str = "academic") -> float:
+    """Average IELTS guidance for a complete 40-item Reading test."""
+    raw = max(0, min(40, int(correct_answers)))
+    academic = ((39, 9.0), (37, 8.5), (35, 8.0), (33, 7.5), (30, 7.0), (27, 6.5), (23, 6.0), (19, 5.5), (15, 5.0), (13, 4.5), (10, 4.0), (8, 3.5), (6, 3.0), (4, 2.5), (3, 2.0), (2, 1.5), (1, 1.0))
+    general = ((40, 9.0), (39, 8.5), (37, 8.0), (36, 7.5), (34, 7.0), (32, 6.5), (30, 6.0), (27, 5.5), (23, 5.0), (19, 4.5), (15, 4.0), (12, 3.5), (9, 3.0), (6, 2.5), (4, 2.0), (3, 1.5), (0, 1.0))
+    for minimum, band in (general if track == "general_training" else academic):
+        if raw >= minimum:
+            return band
+    return 0.0

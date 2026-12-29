@@ -35,7 +35,7 @@ from app.schemas.modules import (
     ListeningTypePerformance,
     SpeakingPart,
 )
-from app.services.module_catalog import LISTENING_MOCK_DURATION_MINUTES, LISTENING_MOCK_ID, LISTENING_MODULES, SPEAKING_PARTS, estimated_listening_band, get_listening_module
+from app.services.module_catalog import LISTENING_MOCK_DURATION_MINUTES, LISTENING_MOCK_ID, LISTENING_MODULES, SPEAKING_PARTS, estimated_listening_band, listening_band_from_raw, get_listening_module
 from app.services.listening_catalog import LISTENING_TESTS, get_listening_section, get_listening_test
 from app.services.security import get_current_user
 from app.speech.stt_service import SpeechServiceError
@@ -218,11 +218,12 @@ def grade_advanced_listening(
     grade = ListeningAdvancedGradeResponse(
         test_id=test_id, test_title=test["title"], mode="mock", correct_answers=correct, total_questions=len(results),
         incorrect_answers=len(results) - correct - unanswered, unanswered_questions=unanswered, percentage=percentage,
-        estimated_band=estimated_listening_band(percentage), duration_seconds=payload.duration_seconds,
+        estimated_band=listening_band_from_raw(correct), duration_seconds=payload.duration_seconds,
         section_performance=section_performance,
         question_type_performance=[ListeningTypePerformance(question_type=kind, correct_answers=values[0], total_questions=values[1], percentage=round(values[0] / values[1] * 100, 1)) for kind, values in type_totals.items()],
         results=results, transcript_by_section={section["id"]: section["script"] for section in test["sections"]},
         assessment_status="estimated", audio_evidence_available=False,
+        raw_score=correct, accuracy_percentage=percentage,
     )
     if db is not None:
         session = PracticeSession(
