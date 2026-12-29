@@ -145,6 +145,14 @@ were started in this recovery session.
 - The current approved `ielts-coach-3d (3).html` reference is hash-verified. No live microphone-to-Wav2Vec2 extraction or authorized OULAD row fixture was available; both limitations are explicitly exposed.
 - Demonstration guide: `docs/final/THREE_ML_MODELS_LIVE_DEMONSTRATION_GUIDE.md`. Integration report: `docs/final/PRACTICAL_ML_WEBSITE_INTEGRATION_REPORT.md`.
 
+## Professional library and navigation verification — 2026-12-29
+
+- Added persisted Single page, Continuous, and Two-page book reader modes; current-page thumbnail, outline navigation, search match navigation, fit-page, restore-position, progress, fullscreen and reading-focus controls.
+- Preserved the approved Study Desk archive hash `D2BEA7B8D92EC77C08729852AFC2BA769A3BA6E5EA0288CF79B2B9687341F5B0` and approved HTML hash `0747CF11713B3DA24CCF8F5CC69A54C8AAF971AF87C505945409B27EDBFDC741`.
+- Verified that the workspace still contains 23 project-owned booklets and no four authorized 500+ page PDFs. No full-length pages or RAG documents were fabricated or imported; the exact owner-supplied files and provenance metadata remain blockers.
+- Backend: 192 passed, 3 skipped, 19 warnings. Vite/TypeScript build passed. Complete Playwright regression: 8 passed, including the new live reader assertions. PostgreSQL `/ready` returned ready.
+- Reports: `docs/final/PROFESSIONAL_LIBRARY_AND_NAVIGATION_REPORT.md` and `docs/final/PROFESSIONAL_PDF_READER_USER_GUIDE.md`.
+
 ## Navigation, Reading and Library upgrade — 2026-12-29
 
 - Added an accessible auto-hide/reveal handle to the approved floating bottom dock, route-derived active states for nested routes, and deterministic More-menu dismissal on outside click, Escape, navigation, route change and collapse.

@@ -44,3 +44,9 @@ IELTS publishes average raw-score guidance and notes that precise section cut-of
 - The current full backend regression is `190 passed, 3 skipped, 19 warnings`; the skips are caused by missing opt-in real MFA/audio, unavailable Phase 05 local artifacts, and unavailable SpeechOcean762 audio/model fixtures.
 - The current full Playwright suite is `6 passed`; the final browser capture produced 21 screenshots with zero console/page errors and no horizontal overflow at the captured desktop/mobile sizes.
 - The existing Dashboard, History, result persistence, authentication, RAG, Groq/Ollama, and three-model safeguards were not redesigned or replaced.
+
+## Navigation and reader verification addendum — 2026-12-29
+
+The navigation/Reading/Library work was verified without changing the persisted band-score contract. Dashboard, History, authenticated result routes, database ownership, Groq/Ollama routing, ML safeguards, and the approved frontend reference remain intact. The complete backend suite now passes `192` tests with `3` skips; the TypeScript/Vite production build passes; and the complete Playwright suite passes `8/8`, including live Assessment Result, Dashboard, History, Library, and reader-mode assertions. The detailed reader report is `PROFESSIONAL_LIBRARY_AND_NAVIGATION_REPORT.md`.
+
+The reader enhancement does not add fabricated assessment data or full-book data. The current library still contains 23 project-owned booklets and zero owner-authorized 500+ page books. The full-length collection remains blocked pending four complete rights-cleared PDFs and provenance metadata. Physical audio/STT and other evidence gates remain unchanged.

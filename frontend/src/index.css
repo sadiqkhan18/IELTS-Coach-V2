@@ -567,6 +567,13 @@ textarea {
 .approved-app.reader-focus .approved-sidebar { opacity:0; pointer-events:none; transform:translateY(calc(100% + 20px)); }
 .approved-app.reader-focus .tutor-launcher { opacity:0; pointer-events:none; }
 .approved-app.reader-focus .approved-dock-handle { opacity:1; pointer-events:auto; }
+.library-reader-page .reader-mode-bar { position:sticky; top:54px; z-index:3; }
+.library-reader-page .reader-progress { width:110px; height:8px; accent-color:var(--shell-action); }
+.library-reader-page .reader-pages { align-items:flex-start; }
+.library-reader-page .reader-mode-book .reader-page-frame { min-width:0; flex:1 1 0; }
+.library-reader-page .reader-thumbnail { overflow:hidden; }
+.library-reader-page .reader-thumbnail .pdf-text-layer { pointer-events:none; }
 @media (max-width:1200px) { .library-reader-page .reader-layout { grid-template-columns:13rem minmax(0,1fr); }.library-reader-page .reader-context { grid-column:1 / -1; max-height:none; }.library-reader-page .reader-context-toggle { display:inline-flex; }.library-reader-page:not(.reader-context-open) > main > div.mt-6.grid > :last-child { display:none; }.library-reader-page.reader-sidebar-collapsed > main > div.mt-6.grid { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:900px) { .library-reader-page .reader-mode-book .reader-pages { flex-direction:column; align-items:center; }.library-reader-page .reader-mode-bar { position:static; } }
 @media (max-width:760px) { .library-reader-page .reader-layout { grid-template-columns:minmax(0,1fr); }.library-reader-page .reader-sidebar,.library-reader-page .reader-canvas,.library-reader-page .reader-context { max-height:none; }.library-reader-page .reader-canvas { padding:8px; }.library-reader-page .reader-toolbar { position:static; }.library-reader-page > main > div.mt-6.grid > :first-child,.library-reader-page > main > div.mt-6.grid > :last-child { display:block; }.library-reader-page:not(.reader-context-open) > main > div.mt-6.grid > :last-child { display:none; }.library-reader-page.reader-sidebar-collapsed > main > div.mt-6.grid > :first-child { display:none; } }
 @media (prefers-reduced-motion:reduce) { .option-panel-chevron { transition:none; } }

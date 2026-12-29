@@ -66,6 +66,10 @@ The floating bottom dock can be collapsed with its accessible handle and reveals
 Reading setup and passage selection are compact collapsible panels. The active passage and question remain usable with independent scrolling for long text; answers, timer, flags, evidence and submission are unchanged. Digital Library keeps search visible, places category filters in a collapsible panel, separates verified full-length books from the original IELTS-Coach booklets, and keeps Add PDF closed until requested. In the reader, use the book map toggle, Fit width, Reading focus, PDF search, page controls, zoom, bookmarks, notes and fullscreen. Only the selected PDF page is rendered at a time.
 
 The current deployment has 23 original project-owned booklets and no owner-authorized full-length book PDFs. Do not treat the booklet catalogue as commercial books. A complete book can be added only with a PDF and redistribution/license provenance that the owner is authorized to provide.
+
+### Professional reader modes
+
+The reader also supports Single page, Continuous, and Two-page book modes. Use the current thumbnail and Contents list in Book map, Previous/Next match after a PDF search, Fit page, Restore position, and the Reading progress indicator. Page, zoom, mode, chapter, reading status, and saved position persist for the authenticated book. Continuous uses a bounded three-page window and Two-page book pairs adjacent pages on wide screens; the reader does not render a whole large PDF at once. See `PROFESSIONAL_PDF_READER_USER_GUIDE.md` for the complete workflow.
 # Three trained ML research demonstrations
 
 The Study Plan, Pronunciation Lab, and Writing Task 2 pages contain compact research-only controls for the three verified trained artifacts. Use `THREE_ML_MODELS_LIVE_DEMONSTRATION_GUIDE.md` for the exact steps. These outputs are experimental, separate from Groq coaching, and never official IELTS scores.

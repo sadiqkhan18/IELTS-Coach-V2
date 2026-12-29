@@ -109,6 +109,14 @@ All three supplied model archives were present, ZIP integrity was enumerated, an
 
 Current status is **CONDITIONAL ACCEPTANCE** because MFA/resources, the exact compatible Wav2Vec2 runtime, an authorized real-speech evaluation set, and owner-confirmed microphone/speaker observations remain unavailable. See `FINAL_PRONUNCIATION_ML_AND_ACCEPTANCE_REPORT.md` and `FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md`.
 
+## Professional Library and Navigation addendum — 2026-12-29
+
+The authenticated React frontend now exposes a bounded PDF reader with Single page, Continuous, and Two-page book modes, outline/page navigation, a current-page thumbnail, text search match navigation, fit-page/fit-width, progress and restore position, fullscreen, and a focus mode that temporarily hides the dock and Tutor launcher. The existing authenticated library progress, bookmark, note, highlight, vocabulary, and RAG ownership contracts remain in use. The compact Reading and Library changes preserve the approved Study Desk layout and visual tokens.
+
+The supplied Study Desk archive and `ielts-coach-3d (3).html` hashes were rechecked and remain exact. The workspace contains 23 project-owned IELTS-Coach booklets but no four rights-cleared PDFs of at least 500 pages. No full-length book, page, citation, or RAG document was fabricated; four complete authorized files with provenance remain required before that collection can be claimed.
+
+The current verification is 192 backend tests passed with 3 skips, a passing TypeScript/Vite production build, and 8/8 Playwright tests passed. `/health` and PostgreSQL `/ready` both passed. The Windows Node EPERM was isolated to managed-sandbox directory creation; the native Vite config-loader build path succeeds and browser testing succeeds with the required elevated filesystem access. Physical audio/provider and owner-supplied-book gates remain conditional.
+
 ## Final four-skill repair addendum
 
 The final practical repair report is `docs/final/FINAL_FOUR_SKILL_FUNCTIONAL_REPAIR_REPORT.md`. It records the STT consent diagnosis, read-aloud finalization repair, readable grouped Task 1 visualization, 24-passage Listening Practice bank, short-practice band safeguard, and verified test results. The supplied approved HTML remains unchanged; physical microphone, audible playback, and real provider submission remain conditional evidence gates.

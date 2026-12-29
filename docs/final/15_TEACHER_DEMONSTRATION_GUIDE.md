@@ -44,6 +44,10 @@ The fresh final acceptance checklist and conditional hardware status are in `doc
 For the Read-Aloud implementation, use `READ_ALOUD_PRONUNCIATION_ANALYSIS_REPORT.md`. Demonstrate the interactive original passage and persisted History result with controlled transcript evidence, then state that phoneme-level pronunciation detection is not complete until owner-authorized audio cases, the compatible MFA/Wav2Vec2 runtime and a validated acoustic evaluation set are available.
 
 The current three-model demonstration guide is `ML_MODELS_PRACTICAL_DEMONSTRATION_GUIDE.md`. It records actual authenticated outputs, execution IDs, artifact hashes and research-only limits. The current final status is Conditional Acceptance, not full pronunciation acceptance.
+
+## Professional Library demonstration
+
+Open Digital Library, show the separated full-length and original-booklet sections, then open a real project-owned booklet with **Read now**. Demonstrate Book map, the current thumbnail, Contents, page search and match navigation, Fit page, Single page, Continuous, Two-page book, Restore position, Reading progress, bookmark/note actions, and Reading focus. State that the current workspace has 23 original booklets and zero owner-authorized 500+ page books; do not present the booklet catalogue as the requested full-length collection. The detailed steps are in `PROFESSIONAL_PDF_READER_USER_GUIDE.md`.
 # Practical three-model website demonstration
 
 For the current live controls and five-minute viva sequence, use `THREE_ML_MODELS_LIVE_DEMONSTRATION_GUIDE.md`. It documents the exact pages, buttons, protected endpoints, actual artifact outputs, and research limitations.

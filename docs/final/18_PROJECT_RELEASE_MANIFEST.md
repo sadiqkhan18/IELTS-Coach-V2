@@ -64,3 +64,7 @@ private data and cache markers are excluded.
 ## Final pronunciation/ML acceptance package
 
 The release documentation now includes `FINAL_PRONUNCIATION_ML_AND_ACCEPTANCE_REPORT.md`, `ML_MODELS_PRACTICAL_DEMONSTRATION_GUIDE.md`, `PRONUNCIATION_PIPELINE_TECHNICAL_GUIDE.md`, and `FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md`. The current acceptance status is Conditional Acceptance: real microphone/STT, MFA, compatible Wav2Vec2 extraction and independently labelled pronunciation validation remain blocked and are not represented as passed.
+
+## Professional Library and Navigation
+
+See `PROFESSIONAL_LIBRARY_AND_NAVIGATION_REPORT.md` and `PROFESSIONAL_PDF_READER_USER_GUIDE.md`. The release source preserves the approved reference hashes and adds bounded reader modes, progress restore, thumbnails, outline/search navigation, fullscreen/focus controls, and the compact navigation/Reading/Library workflows. The current source inventory contains 23 project-owned booklets and no authorized four-book 500+ page collection; missing owner-supplied PDFs and provenance are explicitly reported. Regenerate the sanitized archive after this verified documentation/source checkpoint; private data, model binaries, caches, and temporary Playwright output remain excluded.

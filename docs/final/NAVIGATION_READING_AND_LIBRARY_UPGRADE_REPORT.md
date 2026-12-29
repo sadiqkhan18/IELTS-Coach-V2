@@ -35,7 +35,7 @@ The Reading desktop panels use viewport-aware bounds (`calc(100dvh - 190px)` for
 
 ### Focused PDF reader
 
-The reader has a sticky compact toolbar with book-map collapse, optional notes/context disclosure, Fit width, Reading focus, page navigation, zoom, rotation, search, bookmarks, fullscreen and PDF.js rendering. The context panel is closed by default. Reading focus hides the floating dock and Tutor launcher while keeping an exit control in the reader toolbar. The current PDF.js implementation renders only the selected page canvas; it does not render hundreds of pages simultaneously. Authenticated range delivery and existing progress/bookmark/note/highlight APIs are unchanged.
+The reader has a sticky compact toolbar with book-map collapse, optional notes/context disclosure, Fit page, Fit width, Reading focus, Single page/Continuous/Two-page book modes, page navigation, zoom, rotation, search match navigation, bookmarks, fullscreen, current-page thumbnail, outline navigation, progress and restore position. The context panel is closed by default. Reading focus hides the floating dock and Tutor launcher while keeping an exit control in the reader toolbar. The PDF.js implementation renders the selected page and a bounded adjacent-page window rather than hundreds of pages simultaneously. Authenticated range delivery and existing progress/bookmark/note/highlight APIs are unchanged.
 
 ## Authorized book inventory and limitation
 
@@ -94,7 +94,7 @@ The captures preserve the approved landscape and green/cream visual identity. Th
 | TypeScript and Vite | `npm run build` passed; 86 modules transformed |
 | Full Playwright suite | `8 passed` |
 | Current visual matrix | 1920×1080, 1440×900, 1366×768, 390×844; light captures plus dark 1440×900 captures passed with no horizontal-overflow assertion failures |
-| Navigation/reader live scenario | Dock auto-hide/reveal, active routes, More dismissal, Reading selectors/submission, Library empty state and reader focus/sidebar controls passed |
+| Navigation/reader live scenario | Dock auto-hide/reveal, active routes, More dismissal, Reading selectors/submission, Library empty state, reader modes, thumbnail/progress/restore, and reader focus/sidebar controls passed |
 | Grammar/Vocabulary live regression | Existing authenticated Grammar practice and Vocabulary quiz passed in the full browser suite |
 | Preserved evidence safeguards | Existing Speaking `NOT_ENOUGH_EVIDENCE`, read-aloud uncertainty, research-model separation, Groq/Ollama fallback and trained model artifacts remain covered by the passing backend/browser suites |
 
