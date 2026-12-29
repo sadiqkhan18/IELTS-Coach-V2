@@ -46,11 +46,14 @@ export function AITutorRedesignPage() {
   const [weeklySummary, setWeeklySummary] = useState<TutorLearningSummary | null>(null)
   const [piperAvailable, setPiperAvailable] = useState(false)
   const [activeMode, setActiveMode] = useState('Free English Conversation')
+  const [historyOpen, setHistoryOpen] = useState(false)
   const recorder = useRef<MediaRecorder | null>(null)
   const chunks = useRef<Blob[]>([])
   const audio = useRef<HTMLAudioElement | null>(null)
   const audioUrl = useRef<string | null>(null)
   const sendInFlight = useRef(false)
+  const requestController = useRef<AbortController | null>(null)
+  const turn = useRef(0)
 
   useEffect(() => {
     const prompt = searchParams.get('prompt')
@@ -58,6 +61,7 @@ export function AITutorRedesignPage() {
   }, [searchParams])
 
   async function loadConversation(id: number) {
+    requestController.current?.abort()
     try {
       const conversation = await getTutorConversation(id)
       setConversationId(id); setMessages(conversation.messages); setPersonalization(conversation.personalization_enabled); setError(''); setNotice('')
@@ -67,16 +71,18 @@ export function AITutorRedesignPage() {
   }
 
   async function newConversation() {
-    setIsBusy(true); setError('')
-    try { const conversation = await createTutorConversation({ personalization_enabled: personalization }); setConversations((current) => [conversation, ...current]); await loadConversation(conversation.id) } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to start a tutor conversation') } finally { setIsBusy(false) }
+    turn.current += 1
+    requestController.current?.abort()
+    sendInFlight.current = false
+    setIsBusy(false); setError(''); setNotice(''); setLastFailedContent(''); setConversationId(null); setMessages([]); setInput(''); setQuizResult(null)
   }
 
   useEffect(() => {
-    getTutorConversations().then(async (items) => { setConversations(items); if (items[0]) await loadConversation(items[0].id); else await newConversation() }).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'Unable to load tutor conversations')).finally(() => setIsLoading(false))
+    getTutorConversations().then(async (items) => { setConversations(items); const requested = Number(searchParams.get('conversation')); const selected = requested && items.some((item) => item.id === requested) ? requested : items[0]?.id; if (selected) await loadConversation(selected) }).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'Unable to load tutor conversations')).finally(() => setIsLoading(false))
     void getTutorDailySummary().then(setDailySummary).catch(() => setDailySummary(null))
     void getTutorWeeklySummary().then(setWeeklySummary).catch(() => setWeeklySummary(null))
     void getSpeechStatus().then((status) => setPiperAvailable(Boolean(status.piper.configured && status.piper.executable_available))).catch(() => setPiperAvailable(false))
-    return () => { if (recorder.current?.state !== 'inactive') recorder.current?.stop(); recorder.current = null; audio.current?.pause(); if (audioUrl.current) URL.revokeObjectURL(audioUrl.current); audioUrl.current = null }
+    return () => { turn.current += 1; requestController.current?.abort(); if (recorder.current?.state !== 'inactive') recorder.current?.stop(); recorder.current = null; audio.current?.pause(); if (audioUrl.current) URL.revokeObjectURL(audioUrl.current); audioUrl.current = null }
   }, [])
 
   async function speakReply(content: string) {
@@ -116,12 +122,30 @@ export function AITutorRedesignPage() {
   function stopSpeaking() { audio.current?.pause(); audio.current = null; cancelSyntheticSpeech(); setIsSpeaking(false) }
 
   async function sendContent(content: string) {
-    if (!content || !conversationId || isBusy || sendInFlight.current) return
+    if (!content || isBusy || sendInFlight.current) return
+    const requestTurn = turn.current
     sendInFlight.current = true
     setIsBusy(true); setError(''); setNotice(''); setInput(''); setQuizResult(null)
     const optimistic: TutorMessage = { id: Date.now(), role: 'user', content, tool_names: [], sources: [], actions: [], quiz: null, corrections: [], mode: activeMode, provider: 'browser', uncertainty: null, created_at: new Date().toISOString() }
     setMessages((current) => [...current, optimistic])
-    try { const response = await sendTutorMessage(conversationId, content, personalization, correctionPreference); setLastFailedContent(''); setMessages((current) => [...current, response]); void speakReply(response.content) } catch (cause) { setMessages((current) => current.filter((message) => message.id !== optimistic.id)); setLastFailedContent(content); setError(cause instanceof Error ? cause.message : 'Tutor response failed') } finally { sendInFlight.current = false; setIsBusy(false) }
+    let targetId = conversationId
+    try {
+      if (!targetId) {
+        const conversation = await createTutorConversation({ personalization_enabled: personalization })
+        if (requestTurn !== turn.current) { void deleteTutorConversation(conversation.id).catch(() => undefined); return }
+        targetId = conversation.id
+        setConversationId(targetId)
+        setConversations((current) => [conversation, ...current])
+      }
+      const controller = new AbortController()
+      requestController.current = controller
+      const response = await sendTutorMessage(targetId, content, personalization, correctionPreference, controller.signal)
+      if (requestTurn !== turn.current) return
+      setLastFailedContent(''); setMessages((current) => [...current, response]); setConversations((current) => current.map((item) => item.id === targetId ? { ...item, title: item.title === 'New tutor conversation' ? content.slice(0, 72).trim() : item.title, updated_at: new Date().toISOString() } : item)); void speakReply(response.content)
+    } catch (cause) {
+      if (requestTurn !== turn.current || (cause instanceof DOMException && cause.name === 'AbortError')) return
+      setMessages((current) => current.filter((message) => message.id !== optimistic.id)); setLastFailedContent(content); setError(cause instanceof Error ? cause.message : 'Tutor response failed')
+    } finally { if (requestTurn === turn.current) { requestController.current = null; sendInFlight.current = false; setIsBusy(false) } }
   }
 
   async function send() { await sendContent(input.trim()) }
@@ -157,9 +181,15 @@ export function AITutorRedesignPage() {
     try { const result = await confirmTutorAction(action, true, value); setNotice(result.message); setError('') } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to confirm the action') }
   }
 
-  async function removeConversation() {
-    if (!conversationId) return
-    try { await deleteTutorConversation(conversationId); const remaining = conversations.filter((item) => item.id !== conversationId); setConversations(remaining); setConversationId(null); setMessages([]); if (remaining[0]) await loadConversation(remaining[0].id); else await newConversation() } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to delete conversation') }
+  async function removeConversation(requestedId?: number) {
+    const activeLabel = document.activeElement?.getAttribute('aria-label')
+    const historyId = activeLabel?.startsWith('Delete ') ? conversations.find((item) => `Delete ${item.title}` === activeLabel)?.id : null
+    const idToDelete = requestedId ?? historyId ?? conversationId
+    if (!idToDelete) return
+    if (!window.confirm('Delete this conversation?')) return
+    const id = idToDelete
+    if (id === conversationId) await newConversation()
+    try { await deleteTutorConversation(id); setConversations((current) => current.filter((item) => item.id !== id)); setNotice('Conversation deleted.') } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to delete conversation') }
   }
 
   const currentConversation = conversations.find((item) => item.id === conversationId)
@@ -175,8 +205,8 @@ export function AITutorRedesignPage() {
     {notice && <div className="mt-6"><StatusMessage tone="success">{notice}</StatusMessage></div>}
     {isLoading && <div className="mt-8"><StatusMessage tone="info">Loading your tutor conversations…</StatusMessage></div>}
     {!isLoading && conversations.length === 0 && <div className="mt-8"><EmptyState title="Start a tutor conversation" description="The tutor has no conversation yet. Start one to keep your learning context and messages together." /></div>}
-    {!isLoading && conversationId && <div className="mt-8 grid gap-6 xl:grid-cols-[15rem_minmax(0,1fr)_17rem]">
-      <Panel className="p-4"><div className="flex items-center justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--shell-action)]">History</p><h2 className="mt-1 text-lg font-bold text-[var(--shell-ink)]">Conversations</h2></div><PrimaryButton type="button" className="min-h-9 px-3 py-2 text-xs" onClick={() => void newConversation()} disabled={isBusy}>New</PrimaryButton></div><div className="mt-5 space-y-2">{conversations.map((item) => <button key={item.id} type="button" onClick={() => void loadConversation(item.id)} className={`w-full rounded-lg px-3 py-3 text-left text-sm font-semibold ${item.id === conversationId ? 'bg-teal-50 text-teal-900' : 'text-[var(--shell-muted)] hover:bg-[var(--shell-hover)]'}`}>{item.title}</button>)}</div><button type="button" onClick={() => void removeConversation()} disabled={!conversationId || isBusy} className="mt-6 text-xs font-bold text-rose-700 underline disabled:opacity-40">Delete conversation</button></Panel>
+    {!isLoading && <div className="mt-8 grid gap-6 xl:grid-cols-[15rem_minmax(0,1fr)_17rem]">
+      <Panel className="p-4"><div className="flex items-center justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--shell-action)]">History</p><h2 className="mt-1 text-lg font-bold text-[var(--shell-ink)]">Conversations</h2></div><PrimaryButton type="button" className="min-h-9 px-3 py-2 text-xs" onClick={() => void newConversation()} disabled={isBusy}>New Chat</PrimaryButton></div><button type="button" onClick={() => setHistoryOpen((current) => !current)} aria-expanded={historyOpen} className="mt-4 text-xs font-bold text-[var(--shell-action)]">{historyOpen ? 'Hide chats' : 'Show chats'}</button>{historyOpen && <div className="mt-3 space-y-2">{conversations.map((item) => <div key={item.id} className={`flex items-center gap-1 rounded-lg px-2 ${item.id === conversationId ? 'bg-teal-50 text-teal-900' : ''}`}><button type="button" aria-current={item.id === conversationId ? 'true' : undefined} onClick={() => void loadConversation(item.id)} className="min-w-0 flex-1 !border-0 !bg-transparent !p-2 text-left text-sm font-semibold"><span className="block truncate">{item.title}</span><span className="text-[10px] font-normal opacity-75">{new Date(item.updated_at).toLocaleDateString()}</span></button><button type="button" aria-label={`Delete ${item.title}`} onClick={() => { setConversationId(item.id); void removeConversation() }} className="!border-0 !bg-transparent !p-2 text-xs text-rose-700">×</button></div>)}</div>}{!historyOpen && conversations.length === 0 && <p className="mt-3 text-xs text-[var(--shell-muted)]">Your first message will create a saved chat.</p>}<button type="button" onClick={() => void removeConversation()} disabled={!conversationId || isBusy} className="mt-6 text-xs font-bold text-rose-700 underline disabled:opacity-40">Delete conversation</button></Panel>
 
       <Panel className="flex min-h-[44rem] min-w-0 flex-col overflow-hidden"><div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--shell-line)] px-5 py-5 sm:px-6"><div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--shell-action)]">Personal learning assistant</p><h2 className="mt-1 text-xl font-extrabold text-[var(--shell-ink)]">{currentConversation?.title ?? 'Tutor conversation'}</h2></div><label className="flex items-center gap-2 text-xs font-semibold text-[var(--shell-muted)]"><input type="checkbox" checked={personalization} onChange={(event) => setPersonalization(event.target.checked)} /> Use my learning history</label></div><div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-[var(--shell-background)] p-5 sm:p-6">{messages.length === 0 && <div className="rounded-xl border border-dashed border-[var(--shell-line)] bg-[var(--shell-surface)] p-5 text-sm leading-6 text-[var(--shell-muted)]">Ask about grammar, vocabulary, an IELTS skill, your stored mistakes, or your study plan. If data is missing, the tutor should say so.</div>}{messages.map((message) => <MessageCard key={message.id} message={message} quizAnswers={quizAnswers} quizResult={quizResult} onQuizAnswer={(questionId, answer) => setQuizAnswers((current) => ({ ...current, [questionId]: answer }))} onSubmitQuiz={(messageId) => void submitQuiz(messageId)} onConfirmAction={(action, value) => void confirmAction(action, value)} />)}</div><div className="border-t border-[var(--shell-line)] bg-[var(--shell-surface)] p-4 sm:p-5"><div className="flex flex-wrap gap-2"><button type="button" onClick={() => setInput('Explain my recurring grammar mistakes')} className="rounded-full border border-[var(--shell-line)] px-3 py-2 text-xs font-bold text-[var(--shell-muted)] hover:bg-[var(--shell-hover)]">Review my mistakes</button><button type="button" onClick={() => setInput('Quiz me on grammar')} className="rounded-full border border-[var(--shell-line)] px-3 py-2 text-xs font-bold text-[var(--shell-muted)] hover:bg-[var(--shell-hover)]">Quiz me</button><button type="button" onClick={() => setInput('Recommend my next study activity')} className="rounded-full border border-[var(--shell-line)] px-3 py-2 text-xs font-bold text-[var(--shell-muted)] hover:bg-[var(--shell-hover)]">Recommend an activity</button></div><div className="mt-3 flex gap-2"><textarea aria-label="Tutor message" value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send() } }} placeholder="Ask your AI tutor…" rows={3} className="min-h-20 flex-1 rounded-lg border border-[var(--shell-line)] bg-[var(--shell-control)] px-4 py-3 text-sm text-[var(--shell-ink)] outline-none placeholder:text-[var(--shell-muted)] focus:border-[var(--shell-action)]" /><div className="flex flex-col gap-2"><SecondaryButton type="button" onClick={() => void startRecording()} disabled={isBusy}>{isRecording ? 'Stop mic' : 'Mic'}</SecondaryButton><PrimaryButton type="button" onClick={() => void send()} disabled={isBusy || !input.trim()}>{isBusy ? 'Working…' : 'Send'}</PrimaryButton></div></div></div></Panel>
 

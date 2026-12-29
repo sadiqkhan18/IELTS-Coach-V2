@@ -168,3 +168,41 @@ def test_answer_normalizer_removes_repeated_sentences_and_headings() -> None:
 
 def test_answer_normalizer_removes_unnecessary_no_correction_disclaimer() -> None:
     assert _compact_answer("Great to hear! ' No corrections needed here.") == "Great to hear!"
+
+
+def test_supported_spelling_and_subject_verb_corrections_are_evidence_based() -> None:
+    spelling = _conversation_corrections("politcs")
+    subject_verb = _conversation_corrections("I goes to university every day.")
+
+    assert spelling[0]["category"] == "spelling"
+    assert spelling[0]["original"] == "politcs"
+    assert spelling[0]["suggestion"] == "politics"
+    assert subject_verb[0]["suggestion"] == "I go"
+    assert _conversation_corrections("I go to university every day.") == []
+
+
+def test_short_correction_turn_also_returns_a_natural_reply_without_provider(monkeypatch) -> None:
+    monkeypatch.setattr("app.services.tutor_service.get_model_provider", lambda **_kwargs: (_ for _ in ()).throw(AssertionError("provider should not be called")))
+
+    result = TutorService().reply(None, SimpleNamespace(full_name="English Learner"), "i was today fine", True)
+
+    assert result["content"] == "Glad to hear that! What did you do today?"
+    assert result["corrections"][0]["suggestion"] == "I was fine today"
+
+
+def test_provider_reply_exposes_bounded_stage_timings(monkeypatch) -> None:
+    class FakeProvider:
+        provider_name = "groq"
+        model = "openai/gpt-oss-20b"
+
+    monkeypatch.setattr("app.services.tutor_service.get_model_provider", lambda **_kwargs: FakeProvider())
+    monkeypatch.setattr(
+        "app.services.tutor_service.generate_json_with_fallback",
+        lambda *_args, **_kwargs: ({"answer": "Try one short practice task today.", "corrections": []}, FakeProvider(), False),
+    )
+
+    result = TutorService().reply(None, SimpleNamespace(full_name="English Learner"), "What should I practise today?", False)
+
+    assert result["timings_ms"]["provider"] >= 0
+    assert result["timings_ms"]["ttfr"] == result["timings_ms"]["provider"]
+    assert result["timings_ms"]["total"] >= result["timings_ms"]["provider"]

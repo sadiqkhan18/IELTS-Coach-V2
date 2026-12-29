@@ -209,8 +209,8 @@ export function deleteTutorConversation(conversationId: number) {
   return request<void>(`/tutor/conversations/${conversationId}`, { method: 'DELETE' })
 }
 
-export function sendTutorMessage(conversationId: number, content: string, personalizationEnabled?: boolean, correctionPreference: 'immediate' | 'gentle' | 'end_of_session' | 'conversation_only' = 'gentle') {
-  return request<TutorMessage>(`/tutor/conversations/${conversationId}/messages`, { method: 'POST', body: JSON.stringify({ content, personalization_enabled: personalizationEnabled, correction_preference: correctionPreference }) }, TUTOR_REQUEST_TIMEOUT_MS)
+export function sendTutorMessage(conversationId: number, content: string, personalizationEnabled?: boolean, correctionPreference: 'immediate' | 'gentle' | 'end_of_session' | 'conversation_only' = 'gentle', signal?: AbortSignal) {
+  return request<TutorMessage>(`/tutor/conversations/${conversationId}/messages`, { method: 'POST', body: JSON.stringify({ content, personalization_enabled: personalizationEnabled, correction_preference: correctionPreference }), signal }, TUTOR_REQUEST_TIMEOUT_MS)
 }
 
 export function getTutorDailySummary() {

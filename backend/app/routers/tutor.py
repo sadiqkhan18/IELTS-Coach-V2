@@ -1,9 +1,12 @@
 """Authenticated AI Tutor conversation and bounded-agent endpoints."""
 
+import re
 from datetime import datetime, timezone
+from time import perf_counter
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.security import HTTPAuthorizationCredentials
+from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
@@ -24,12 +27,23 @@ from app.schemas.ai import (
     TutorQuizResult,
     TutorLearningSummary,
 )
-from app.services.security import get_current_user
+from app.services.security import bearer_scheme, get_current_user
 from app.services.cloud_consent import has_cloud_ai_consent
 from app.services.cloud_quota import CloudQuotaExceeded, reserve_if_cloud_enabled
 from app.services.tutor_service import _daily_summary, _is_simple_greeting, generate_quiz, serialize_message, tutor_service
 
 router = APIRouter(prefix="/tutor", tags=["ai-tutor"])
+
+
+def _get_tutor_user(
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> User:
+    started = perf_counter()
+    user = get_current_user(credentials, db)
+    request.state.tutor_auth_ms = round((perf_counter() - started) * 1000, 2)
+    return user
 
 
 def _read_conversation(conversation: TutorConversation) -> TutorConversationRead:
@@ -55,7 +69,7 @@ def _owned_conversation(db: Session, conversation_id: int, user: User) -> TutorC
 def create_conversation(
     payload: TutorConversationCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_get_tutor_user),
 ) -> TutorConversationRead:
     conversation = TutorConversation(
         user_id=current_user.id,
@@ -71,7 +85,7 @@ def create_conversation(
 @router.get("/conversations", response_model=list[TutorConversationRead])
 def list_conversations(
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_get_tutor_user),
 ) -> list[TutorConversationRead]:
     conversations = db.scalars(
         select(TutorConversation)
@@ -86,7 +100,7 @@ def list_conversations(
 def get_conversation(
     conversation_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_get_tutor_user),
 ) -> TutorConversationDetail:
     conversation = _owned_conversation(db, conversation_id, current_user)
     return TutorConversationDetail(**_read_conversation(conversation).model_dump(), messages=[serialize_message(item) for item in conversation.messages])
@@ -96,7 +110,7 @@ def get_conversation(
 def delete_conversation(
     conversation_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_get_tutor_user),
 ) -> None:
     conversation = _owned_conversation(db, conversation_id, current_user)
     db.delete(conversation)
@@ -108,7 +122,9 @@ def send_message(
     conversation_id: int,
     payload: TutorMessageCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_get_tutor_user),
+    request: Request = None,
+    response: Response = None,
 ) -> TutorMessageRead:
     conversation = _owned_conversation(db, conversation_id, current_user)
     content = payload.content.strip()
@@ -122,8 +138,18 @@ def send_message(
             reserve_if_cloud_enabled(db, current_user.id, cloud_consent)
         except CloudQuotaExceeded as exc:
             raise HTTPException(status_code=429, detail=str(exc), headers={"Retry-After": str(exc.retry_after_seconds)}) from exc
+    history_started = perf_counter()
+    recent_messages = list(db.scalars(
+        select(TutorMessage)
+        .where(TutorMessage.conversation_id == conversation.id)
+        .order_by(TutorMessage.created_at.desc())
+        .limit(6)
+    ).all())
+    history = [{"role": item.role, "content": item.content} for item in reversed(recent_messages)]
+    history_ms = round((perf_counter() - history_started) * 1000, 2)
     db.add(user_message)
-    history = [{"role": item.role, "content": item.content} for item in conversation.messages[-6:]]
+    if not recent_messages and conversation.title.strip().lower() == "new tutor conversation":
+        conversation.title = re.sub(r"\s+", " ", content).strip(" .!?\n")[:72] or "Tutor conversation"
     result = tutor_service.reply(db, current_user, content, personalization, cloud_consent, payload.correction_preference, history)
     assistant_message = TutorMessage(
         conversation_id=conversation.id,
@@ -140,9 +166,23 @@ def send_message(
     )
     conversation.updated_at = datetime.now(timezone.utc)
     db.add(assistant_message)
+    persistence_started = perf_counter()
     db.commit()
     db.refresh(assistant_message)
-    return serialize_message(assistant_message)
+    timings = {
+        **(result.get("timings_ms") or {}),
+        "auth": float(getattr(getattr(request, "state", None), "tutor_auth_ms", 0.0)),
+        "history": history_ms,
+        "persistence": round((perf_counter() - persistence_started) * 1000, 2),
+    }
+    service_total = float((result.get("timings_ms") or {}).get("total", 0.0))
+    timings["total"] = round(service_total + timings["auth"] + timings["history"] + timings["persistence"], 2)
+    if response is not None:
+        response.headers["X-Tutor-Timings-Ms"] = ";".join(f"{key}={value:.2f}" for key, value in timings.items())
+        response.headers["X-Tutor-Total-Ms"] = f"{timings['total']:.2f}"
+    serialized = serialize_message(assistant_message)
+    serialized.timings_ms = timings
+    return serialized
 
 
 @router.get("/summaries/daily", response_model=TutorLearningSummary)
@@ -160,7 +200,7 @@ def create_quiz(
     conversation_id: int,
     payload: TutorQuizRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_get_tutor_user),
 ) -> TutorQuizResult:
     conversation = _owned_conversation(db, conversation_id, current_user)
     quiz = generate_quiz(payload.topic)
@@ -184,7 +224,7 @@ def answer_quiz(
     message_id: int,
     payload: TutorQuizAnswerRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_get_tutor_user),
 ) -> TutorQuizAnswerResult:
     message = db.scalar(
         select(TutorMessage)
@@ -206,7 +246,7 @@ def answer_quiz(
 def confirm_action(
     payload: TutorActionConfirmation,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_get_tutor_user),
 ) -> TutorActionResult:
     if payload.action != "update_study_minutes":
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This tutor action is not allowlisted")

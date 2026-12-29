@@ -68,6 +68,7 @@ export interface TutorMessage {
   mode?: string
   provider?: string
   uncertainty?: string | null
+  timings_ms?: Record<string, number>
   created_at: string
 }
 

@@ -66,6 +66,7 @@ class TutorMessageRead(BaseModel):
     mode: str = "free_conversation"
     provider: str = "rule_based"
     uncertainty: str | None = None
+    timings_ms: dict[str, float] | None = None
     created_at: str
 
 

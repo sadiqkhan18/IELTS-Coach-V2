@@ -1,10 +1,25 @@
 """Provider selection boundary for AI services."""
 
+from functools import lru_cache
+from hashlib import sha256
 from typing import Any
 
 from app.ai.groq_service import GroqService
 from app.ai.ollama_service import OllamaService
 from app.config import get_settings
+
+
+@lru_cache(maxsize=4)
+def _ollama_provider(base_url: str, model: str) -> OllamaService:
+    return OllamaService(base_url=base_url, model=model)
+
+
+@lru_cache(maxsize=4)
+def _groq_provider(base_url: str, model: str, key_fingerprint: str) -> GroqService:
+    # The fingerprint keeps the cache correct without retaining the secret in
+    # an lru_cache key or exposing it in diagnostics.
+    del key_fingerprint
+    return GroqService(base_url=base_url, model=model)
 
 
 def get_model_provider(cloud_consent: bool = False) -> OllamaService | GroqService:
@@ -16,8 +31,9 @@ def get_model_provider(cloud_consent: bool = False) -> OllamaService | GroqServi
 
     settings = get_settings()
     if settings.groq_enabled and cloud_consent and settings.groq_api_key:
-        return GroqService()
-    return OllamaService()
+        fingerprint = sha256(settings.groq_api_key.encode("utf-8")).hexdigest()[:16]
+        return _groq_provider(settings.groq_base_url, settings.groq_llm_model, fingerprint)
+    return _ollama_provider(settings.ollama_base_url, settings.ollama_model)
 
 
 def generate_json_with_fallback(

@@ -65,7 +65,8 @@ async def add_request_timing(request, call_next):
     started = perf_counter()
     response = await call_next(request)
     duration_ms = (perf_counter() - started) * 1000
-    response.headers["Server-Timing"] = f"app;dur={duration_ms:.2f}"
+    route_timing = response.headers.get("Server-Timing")
+    response.headers["Server-Timing"] = f"{route_timing}, app;dur={duration_ms:.2f}" if route_timing else f"app;dur={duration_ms:.2f}"
     response.headers["X-Request-Duration-Ms"] = f"{duration_ms:.2f}"
     return response
 

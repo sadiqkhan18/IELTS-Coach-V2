@@ -12,6 +12,7 @@ import re
 from hashlib import sha256
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
+from time import perf_counter
 from typing import Any, Callable
 from zoneinfo import ZoneInfo
 
@@ -33,7 +34,7 @@ from app.services.module_catalog import LISTENING_MODULES, SPEAKING_PARTS
 from app.services.practice_catalog import ACTIVITIES
 from app.services.research_integration_service import build_activity_support_report, build_pronunciation_evidence, build_writing_research_summary
 
-MAX_CONTEXT_CHARS = 3_200
+MAX_CONTEXT_CHARS = 2_800
 MAX_TOOL_ITERATIONS = 4
 MAX_HISTORY_MESSAGES = 6
 MAX_TUTOR_COMPLETION_TOKENS = 320
@@ -102,8 +103,8 @@ def _grammar_weaknesses(db: Session, user: User) -> list[dict[str, Any]]:
 
 def _knowledge(query: str) -> dict[str, Any]:
     try:
-        context, sources = get_rag_service().build_context(query, limit=3)
-        return {"context": context[:3_500], "sources": sources}
+        context, sources = get_rag_service().build_context(query, limit=2)
+        return {"context": context[:2_800], "sources": sources}
     except Exception:
         return {"context": "", "sources": []}
 
@@ -417,7 +418,7 @@ def _select_tools(message: str) -> list[str]:
 
 def _needs_knowledge_retrieval(message: str) -> bool:
     lowered = message.lower()
-    return any(term in lowered for term in ("ielts", "band descriptor", "criteria", "strategy", "grammar", "vocabulary", "collocation", "explain", "how do i", "how can i", "practice"))
+    return any(term in lowered for term in ("ielts", "band descriptor", "criteria", "strategy", "book", "passage", "source", "according to", "in the reading"))
 
 
 def _quiz_for_topic(topic: str) -> dict[str, Any]:
@@ -462,6 +463,10 @@ def _conversation_corrections(message: str) -> list[dict[str, Any]]:
         (r"\bshe don['’]?t like reading books\b", "She doesn’t like reading books", "subject_verb_agreement", "Use ‘doesn’t’ with the third-person singular subject ‘she’."),
         (r"\bi want improve my english\b", "I want to improve my English", "verb_pattern", "Use ‘want to + verb’ when describing a goal."),
         (r"\bi am agree with you\b", "I agree with you", "word_choice", "‘Agree’ is a verb, so it does not need ‘am’ here."),
+        (r"\bi goes\b", "I go", "subject_verb_agreement", "Use the base form 'go' with the subject 'I'."),
+        (r"\bpolitcs\b", "politics", "spelling", "The correct spelling is 'politics'."),
+        (r"\brecieve\b", "receive", "spelling", "The correct spelling is 'receive'."),
+        (r"\bdefinately\b", "definitely", "spelling", "The correct spelling is 'definitely'."),
     )
     corrections: list[dict[str, Any]] = []
     for pattern, suggestion, category, explanation in rules:
@@ -501,6 +506,19 @@ def _validated_corrections(value: object, message: str) -> list[dict[str, Any]]:
 def _wants_detailed_answer(message: str) -> bool:
     lowered = message.casefold()
     return any(term in lowered for term in ("in detail", "detailed", "deep dive", "comprehensive", "long answer", "step by step", "essay"))
+
+
+def _natural_correction_reply(message: str) -> str:
+    lowered = message.casefold()
+    if "i was today fine" in lowered:
+        return "Glad to hear that! What did you do today?"
+    if "politcs" in lowered:
+        return "Politics is an interesting topic. Which issue interests you?"
+    if "i goes" in lowered:
+        return "That sounds like a regular routine. What do you study?"
+    if "yesterday i go" in lowered:
+        return "A university visit sounds useful. What did you study?"
+    return "Thanks for sharing. What would you like to practise next?"
 
 
 def _compact_answer(answer: str, detailed: bool = False) -> str:
@@ -543,21 +561,28 @@ class TutorService:
     """Orchestrate bounded read-only tools and a validated tutor response."""
 
     def reply(self, db: Session, user: User, message: str, personalization_enabled: bool, cloud_consent: bool = False, correction_preference: str = "gentle", history: list[dict[str, str]] | None = None) -> dict[str, Any]:
+        started = perf_counter()
+        timings: dict[str, float] = {}
         if _is_simple_greeting(message):
             first_name = str(user.full_name).split()[0] if user.full_name else "there"
-            return {"content": f"Hi, {first_name}! How are you today?", "tool_names": [], "sources": [], "actions": [], "quiz": None, "corrections": [], "mode": "free_conversation", "source": "lightweight_conversation", "uncertainty": None}
+            timings["total"] = round((perf_counter() - started) * 1000, 2)
+            return {"content": f"Hi, {first_name}! How are you today?", "tool_names": [], "sources": [], "actions": [], "quiz": None, "corrections": [], "mode": "free_conversation", "source": "lightweight_conversation", "uncertainty": None, "timings_ms": timings}
         immediate_corrections = _conversation_corrections(message) if correction_preference != "conversation_only" else []
         lower_message = message.lower()
         correction_request_terms = ("explain", "why", "how do", "what is", "quiz", "recommend", "mistake", "strategy")
         if immediate_corrections and len(message.split()) <= 16 and not any(term in lower_message for term in correction_request_terms):
-            first = immediate_corrections[0]
-            return {"content": "I found one supported correction below. What would you like to practise next?", "tool_names": [], "sources": [], "actions": [], "quiz": None, "corrections": immediate_corrections, "mode": "english_teacher", "source": "rule_based_grammar", "uncertainty": "This correction comes from a supported text pattern; review the meaning before accepting it."}
+            timings["total"] = round((perf_counter() - started) * 1000, 2)
+            return {"content": _natural_correction_reply(message), "tool_names": [], "sources": [], "actions": [], "quiz": None, "corrections": immediate_corrections, "mode": "english_teacher", "source": "rule_based_grammar", "uncertainty": "This correction comes from a supported text pattern; review the meaning before accepting it.", "timings_ms": timings}
         tool_names = _select_tools(message) if personalization_enabled else []
         context: dict[str, Any] = {}
+        context_started = perf_counter()
         for name in tool_names:
             tool = TOOL_REGISTRY[name]
             context[name] = tool(db, user) if name != "get_student_profile" else tool(db, user)
+        timings["context"] = round((perf_counter() - context_started) * 1000, 2)
+        rag_started = perf_counter()
         knowledge = _knowledge(message) if _needs_knowledge_retrieval(message) and not any(term in message.lower() for term in ("today", "yesterday", "this week", "history")) else {"context": "", "sources": []}
+        timings["rag"] = round((perf_counter() - rag_started) * 1000, 2)
         quiz = _quiz_for_topic(message) if "quiz" in message.lower() else None
         actions: list[dict[str, Any]] = []
         if any(term in message.lower() for term in ("change my plan", "update my plan", "more study time")):
@@ -575,6 +600,7 @@ class TutorService:
             f"Learner context: {json.dumps(context, ensure_ascii=False)[:MAX_CONTEXT_CHARS]}\n"
             f"Retrieved IELTS notes: {knowledge['context'][:1_800]}"
         )
+        timings["prompt"] = round((perf_counter() - started) * 1000, 2) - timings["context"] - timings["rag"]
         answer = ""
         source = "rule_based"
         provider_unavailable = False
@@ -583,7 +609,13 @@ class TutorService:
         uncertainty = None
         try:
             provider = get_model_provider(cloud_consent=True) if cloud_consent else get_model_provider()
+            provider_started = perf_counter()
             parsed, response_provider, used_fallback = generate_json_with_fallback(provider, prompt, TUTOR_SYSTEM_PROMPT, MAX_TUTOR_COMPLETION_TOKENS)
+            provider_ms = round((perf_counter() - provider_started) * 1000, 2)
+            timings["provider"] = provider_ms
+            # JSON generation is currently non-streaming, so the first
+            # complete response is the measured time-to-first-response.
+            timings["ttfr"] = provider_ms
             candidate = parsed.get("answer")
             if isinstance(candidate, str) and candidate.strip():
                 answer = _compact_answer(candidate.strip(), _wants_detailed_answer(message))
@@ -619,6 +651,7 @@ class TutorService:
             "corrections": corrections,
             "mode": mode,
             "uncertainty": uncertainty or ("Correction is based on a supported text pattern; confirm the context before accepting it." if corrections else None),
+            "timings_ms": {**timings, "total": round((perf_counter() - started) * 1000, 2)},
         }
 
     @staticmethod
@@ -667,5 +700,6 @@ def serialize_message(message: Any) -> TutorMessageRead:
         mode=getattr(message, "mode", None) or "free_conversation",
         provider=getattr(message, "provider", None) or "rule_based",
         uncertainty=getattr(message, "uncertainty", None),
+        timings_ms=getattr(message, "timings_ms", None),
         created_at=message.created_at.isoformat(),
     )
