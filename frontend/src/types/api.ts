@@ -224,6 +224,13 @@ export interface PracticeSession {
   completed_at: string
   response_text: string | null
   feedback: Feedback | null
+  assessment_id?: string | null
+  assessment_type?: string | null
+  criterion_scores?: Record<string, number | null>
+  evidence_summary?: string[]
+  scoring_method?: string | null
+  score_available_at?: string | null
+  result_route?: string | null
 }
 
 export interface FeedbackCriterion {

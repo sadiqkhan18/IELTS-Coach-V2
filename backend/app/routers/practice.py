@@ -66,7 +66,7 @@ def create_practice_session(
     )
     db.commit()
     db.refresh(session)
-    return session
+    return PracticeSessionRead.model_validate(session)
 
 
 @router.get("/sessions", response_model=list[PracticeSessionRead])
@@ -84,7 +84,7 @@ def list_practice_sessions(
     )
     if skill in {"speaking", "writing", "reading", "listening"}:
         statement = statement.where(PracticeSession.skill == skill)
-    return list(db.scalars(statement).all())
+    return [PracticeSessionRead.model_validate(session) for session in db.scalars(statement).all()]
 
 
 @router.get("/sessions/{session_id}", response_model=PracticeSessionRead)
@@ -101,4 +101,4 @@ def read_practice_session(
     )
     if session is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Practice session not found")
-    return session
+    return PracticeSessionRead.model_validate(session)
