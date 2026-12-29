@@ -59,7 +59,7 @@ class ListeningGradeResponse(BaseModel):
     correct_answers: int
     total_questions: int
     percentage: float
-    estimated_band: float
+    estimated_band: float | None = None
     results: list[ListeningAnswerResult]
     mode: Literal["practice", "mock"] = "practice"
 

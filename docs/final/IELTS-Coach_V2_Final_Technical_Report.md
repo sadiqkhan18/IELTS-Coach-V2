@@ -96,3 +96,7 @@ IELTS-Coach V2 is ready for final local submission for its documented scope. The
 The approved HTML SHA-256 remains 31C06B748351AA5A9F3427116B6DA75BC3FBBB8C8ADBE91A082A8A52229FB496. The active routes use explicit component geometry rather than root font changes, CSS zoom, or transform scaling. The final pass added compact Dashboard empty-state handling, fixed Digital Library filter labels/local matching and compact real-book cards, selected-lesson-first Phoneme Practice, Listening section playback cleanup, and a shared-PDF repair backup path derived from the resolved file.
 
 Fresh checks: TypeScript passed, Vite passed with 76 transformed modules, targeted Playwright regression passed with zero console errors, the existing Speaking/Listening/Tutor smoke passed, and the affected backend test groups passed. No authorized audio fixture was present, so live Whisper transcription and physical playback remain conditional. Research models and Groq safeguards are unchanged.
+
+## Final four-skill repair addendum
+
+The final practical repair report is `docs/final/FINAL_FOUR_SKILL_FUNCTIONAL_REPAIR_REPORT.md`. It records the STT consent diagnosis, read-aloud finalization repair, readable grouped Task 1 visualization, 24-passage Listening Practice bank, short-practice band safeguard, and verified test results. The supplied approved HTML remains unchanged; physical microphone, audible playback, and real provider submission remain conditional evidence gates.

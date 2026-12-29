@@ -530,7 +530,7 @@ export interface ListeningGrade {
   correct_answers: number
   total_questions: number
   percentage: number
-  estimated_band: number
+  estimated_band: number | null
   results: ListeningAnswerResult[]
 }
 

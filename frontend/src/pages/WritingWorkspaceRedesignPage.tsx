@@ -118,6 +118,33 @@ function TaskVisual({ task }: { task: TaskDefinition }) {
   return <div className="mt-5 rounded-xl border border-[var(--shell-line)] bg-[var(--shell-surface)] p-4"><p className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-[var(--shell-action)]">Original task data · {task.visual_type}</p><div className="space-y-3">{labels.map((label, index) => <div key={label}><div className="mb-1 flex justify-between gap-2 text-xs text-[var(--shell-muted)]"><span>{label}</span><span>{series.map((item) => `${item.label ?? ''} ${item.values?.[index] ?? ''}`).join(' · ')}</span></div><div className="h-2 rounded-full bg-[var(--shell-control)]">{series.map((item) => <span key={item.label} className="mr-1 inline-block h-2 rounded-full bg-teal-500 align-top" style={{ width: `${((item.values?.[index] ?? 0) / max) * 100}%` }} />)}</div></div>)}</div></div>
 }
 
+function TaskVisualReadable({ task }: { task: TaskDefinition }) {
+  const data = task.visual_data
+  if (!data || !task.visual_type) return null
+  const labels = Array.isArray(data.labels) ? data.labels.map(String) : []
+  const series = Array.isArray(data.series) ? data.series as Array<{ label?: string; values?: number[] }> : []
+  if (task.visual_type !== 'bar' || !labels.length || !series.length) return <TaskVisual task={task} />
+  const max = Math.max(...series.flatMap((item) => item.values ?? [0]), 1)
+  const colors = ['#24694e', '#d29a2e', '#4b7f9f', '#b85c5c']
+  const left = 52
+  const top = 24
+  const width = 720
+  const height = 300
+  const plotWidth = width - left - 20
+  const plotHeight = height - top - 48
+  const groupWidth = plotWidth / labels.length
+  const barWidth = Math.max(8, Math.min(34, (groupWidth * 0.72) / series.length))
+  return <div className="mt-5 overflow-x-auto rounded-xl border border-[var(--shell-line)] bg-[var(--shell-surface)] p-4">
+    <div className="flex flex-wrap items-start justify-between gap-3"><p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--shell-action)]">Original task data - grouped bar chart</p><div className="flex flex-wrap gap-4 text-xs text-[var(--shell-muted)]" aria-label="Chart legend">{series.map((item, index) => <span key={item.label ?? index} className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: colors[index % colors.length] }} />{item.label ?? `Series ${index + 1}`}</span>)}</div></div>
+    <svg className="mt-3 h-auto min-w-[620px] w-full" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Readable grouped bar chart">
+      <g stroke="currentColor" opacity=".14">{[0, .25, .5, .75, 1].map((fraction) => <line key={fraction} x1={left} x2={width - 20} y1={top + plotHeight * fraction} y2={top + plotHeight * fraction} />)}</g>
+      <g fill="currentColor" fontSize="11" opacity=".72">{[0, .25, .5, .75, 1].map((fraction) => <text key={fraction} x="4" y={top + plotHeight * (1 - fraction) + 4}>{Math.round(max * fraction)}%</text>)}{labels.map((label, index) => <text key={label} textAnchor="middle" x={left + groupWidth * (index + .5)} y={height - 12}>{label}</text>)}</g>
+      {labels.map((label, labelIndex) => series.map((item, seriesIndex) => { const value = item.values?.[labelIndex] ?? 0; const barHeight = (value / max) * plotHeight; return <rect key={`${label}-${item.label ?? seriesIndex}`} x={left + groupWidth * labelIndex + groupWidth * .14 + barWidth * seriesIndex} y={top + plotHeight - barHeight} width={barWidth - 3} height={barHeight} rx="3" fill={colors[seriesIndex % colors.length]}><title>{`${label} - ${item.label ?? `Series ${seriesIndex + 1}`}: ${value}%`}</title></rect> }))}
+    </svg>
+    <table className="mt-3 w-full text-left text-xs"><caption className="sr-only">Exact values used in the grouped bar chart</caption><thead><tr><th className="px-2 py-1 text-[var(--shell-muted)]">Category</th>{series.map((item, index) => <th key={item.label ?? index} className="px-2 py-1 text-[var(--shell-muted)]">{item.label ?? `Series ${index + 1}`}</th>)}</tr></thead><tbody>{labels.map((label, index) => <tr key={label} className="border-t border-[var(--shell-line)]"><th className="px-2 py-1 font-semibold text-[var(--shell-ink)]">{label}</th>{series.map((item, index2) => <td key={item.label ?? index2} className="px-2 py-1 text-[var(--shell-muted)]">{item.values?.[index] ?? 0}%</td>)}</tr>)}</tbody></table>
+  </div>
+}
+
 export function WritingWorkspaceRedesignPage() {
   const [writingType, setWritingType] = useState<WritingType>('academic')
   const [taskType, setTaskType] = useState<WritingTaskType>('task2')
@@ -308,7 +335,7 @@ export function WritingWorkspaceRedesignPage() {
         <Panel className="p-6 sm:p-8">
             <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-sm font-semibold text-[var(--shell-action)]">{task.label}</p><p className={`mt-2 text-sm font-bold ${words >= task.minimum ? 'text-emerald-700' : 'text-[var(--shell-muted)]'}`} aria-live="polite">{words} / {task.minimum} words</p></div><div className="text-right text-xs text-[var(--shell-muted)]"><p role="status" aria-live="polite">{saveState}</p><p className="mt-1">Revision {draft.revision}</p></div></div>
             <ProgressBar value={(words / task.minimum) * 100} label={`${words} of ${task.minimum} words written`} />
-          <div className="mt-6 rounded-2xl bg-[var(--shell-ink)] p-6 text-[var(--shell-surface)]"><div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-semibold text-teal-300">Your question</p>{task.id && <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-teal-100">{task.id}</span>}</div><p className="mt-4 text-base leading-7 text-slate-200">{task.prompt}</p><TaskVisual task={task} /></div>
+          <div className="mt-6 rounded-2xl bg-[var(--shell-ink)] p-6 text-[var(--shell-surface)]"><div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-semibold text-teal-300">Your question</p>{task.id && <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-teal-100">{task.id}</span>}</div><p className="mt-4 text-base leading-7 text-slate-200">{task.prompt}</p><TaskVisualReadable task={task} /></div>
           <label htmlFor="writing-redesign-response" className="sr-only">Writing response</label>
           <textarea id="writing-redesign-response" className="mt-5 min-h-[30rem] w-full rounded-2xl border border-[var(--shell-line)] bg-[var(--shell-control)] px-5 py-4 text-sm leading-7 text-[var(--shell-ink)] outline-none focus:border-[var(--shell-action)] focus:bg-[var(--shell-surface)]" value={draft.responseText} onChange={(event) => updateResponse(event.target.value)} placeholder="Write your complete answer here..." aria-describedby="writing-redesign-help" />
           <div id="writing-redesign-help" className="mt-3 flex flex-wrap justify-between gap-3 text-sm text-[var(--shell-muted)]"><span>Drafts autosave in this browser.</span><span>{words >= task.minimum ? 'Minimum reached' : `${task.minimum - words} words to minimum`}</span></div>

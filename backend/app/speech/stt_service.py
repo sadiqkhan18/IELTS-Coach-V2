@@ -79,6 +79,8 @@ class WhisperSTTService:
                 return GroqService().transcribe(audio_path, language)
             except GroqError:
                 pass
+        if self.settings.groq_enabled and self.settings.groq_api_key and not cloud_consent and not self.settings.whisper_model_path:
+            raise SpeechServiceError("Speech transcription needs cloud audio consent for Groq Whisper, or a local WHISPER_MODEL_PATH. Open Profile and Preferences to enable cloud audio processing.")
         model = self._load_model()
         semaphore = self._semaphore()
         if not semaphore.acquire(timeout=self.settings.speech_queue_timeout_seconds):
@@ -127,5 +129,7 @@ class WhisperSTTService:
                 return await GroqService().transcribe_async(audio_path, language)
             except GroqError:
                 pass
+        if self.settings.groq_enabled and self.settings.groq_api_key and not cloud_consent and not self.settings.whisper_model_path:
+            raise SpeechServiceError("Speech transcription needs cloud audio consent for Groq Whisper, or a local WHISPER_MODEL_PATH. Open Profile and Preferences to enable cloud audio processing.")
         return await asyncio.to_thread(self.transcribe, audio_path, language, False)
 

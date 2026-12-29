@@ -35,7 +35,7 @@ from app.schemas.modules import (
     ListeningTypePerformance,
     SpeakingPart,
 )
-from app.services.module_catalog import LISTENING_MOCK_DURATION_MINUTES, LISTENING_MOCK_ID, LISTENING_MODULES, SPEAKING_PARTS, estimated_listening_band, listening_band_from_raw, get_listening_module
+from app.services.module_catalog import LISTENING_MOCK_DURATION_MINUTES, LISTENING_MOCK_ID, LISTENING_MODULES, LISTENING_PRACTICE_MODULES, SPEAKING_PARTS, estimated_listening_band, listening_band_from_raw, get_listening_module
 from app.services.listening_catalog import LISTENING_TESTS, get_listening_section, get_listening_test
 from app.services.security import get_current_user
 from app.speech.stt_service import SpeechServiceError
@@ -66,7 +66,7 @@ def listening_modules(_: User = Depends(get_current_user)) -> list[ListeningModu
             audio_available=_audio_available(),
             questions=module["questions"],
         )
-        for module in LISTENING_MODULES
+        for module in LISTENING_PRACTICE_MODULES
     ]
 
 
@@ -350,7 +350,8 @@ def grade_listening(
     correct = sum(1 for result in results if result.correct)
     total = len(results)
     percentage = round(correct / total * 100, 1) if total else 0.0
-    estimated_band = estimated_listening_band(percentage)
+    is_short_practice = module_id in {item["id"] for item in LISTENING_PRACTICE_MODULES}
+    estimated_band = None if is_short_practice else estimated_listening_band(percentage)
     session_id: int | None = None
     if db is not None and current_user is not None:
         session = PracticeSession(
@@ -368,6 +369,9 @@ def grade_listening(
                 "grammar_notes": [],
                 "vocabulary_notes": [],
                 "evaluator_source": "listening_module_grader",
+                "assessment_status": "feedback_only" if is_short_practice else "estimated",
+                "uncertainty": "Short practice accuracy is shown without an IELTS band; complete the 40-question mock for the documented raw-score conversion." if is_short_practice else "",
+                "module_id": module_id,
             },
         )
         db.add(session)

@@ -1,6 +1,8 @@
 export type SpeechPlayback = {
   promise: Promise<void>
   cancel: () => void
+  pause: () => void
+  resume: () => void
 }
 
 type SpeechPlaybackOptions = {
@@ -75,6 +77,8 @@ export function speakSyntheticText(text: string, options: SpeechPlaybackOptions 
   return {
     promise,
     cancel: () => cancelPlayback(),
+    pause: () => window.speechSynthesis.pause(),
+    resume: () => window.speechSynthesis.resume(),
   }
 }
 

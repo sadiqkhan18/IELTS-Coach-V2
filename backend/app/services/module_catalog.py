@@ -100,12 +100,57 @@ LISTENING_MODULES: tuple[ListeningModule, ...] = (
     },
 )
 
+
+def _practice_module(module_id: str, title: str, difficulty: str, topic: str, details: tuple[str, str, str, str, str, str]) -> ListeningModule:
+    place, time, contact, item, extra, distractor = details
+    questions = [
+        {"id": f"{module_id}-purpose", "prompt": f"What is the main purpose of the {topic} conversation?", "options": [f"Arrange {topic}", f"Cancel a meeting", f"Report a lost item"], "answer": f"Arrange {topic}", "explanation": f"The speaker says the conversation is about arranging {topic}."},
+        {"id": f"{module_id}-time", "prompt": "What time is mentioned for the appointment or service?", "options": [time, distractor, "18:30"], "answer": time, "explanation": f"The stated time is {time}."},
+        {"id": f"{module_id}-place", "prompt": "Where should the listener go?", "options": [place, "The main reception", "The south gate"], "answer": place, "explanation": f"The location given by the speaker is {place}."},
+        {"id": f"{module_id}-detail", "prompt": "Which practical detail is confirmed?", "options": [item, extra, "No preparation is needed"], "answer": item, "explanation": f"The speaker confirms that the listener should bring or use {item}."},
+    ]
+    script = f"This {difficulty} listening practice is about {topic}. The coordinator explains that the purpose is to arrange {topic}. The appointment or service is at {time}, and the listener should go to {place}. The contact person is {contact}. The practical instruction is to bring or use {item}. The discussion also mentions {extra}, but it is not the main instruction."
+    return {"id": module_id, "title": title, "difficulty": difficulty, "accent": "International English", "duration_minutes": 5, "script": script, "questions": questions}
+
+
+# Short, original practice passages are separate from the strict two-section
+# pilot mock. Their scripts and keys are deterministic and reviewed together,
+# while the mock keeps its existing eight-question/time-limit contract.
+_PRACTICE_SPECS = (
+    ("library-renewal", "Renewing a library loan", "foundation", "renew a library book", ("the help desk", "09:15", "Mina Patel", "your membership card", "the return shelf", "14:00")),
+    ("library-study-room", "Booking a study room", "foundation", "book a study room", ("Room 204", "10:30", "Jon Bell", "a student number", "the quiet zone", "16:00")),
+    ("bus-timetable", "Checking a bus timetable", "foundation", "check a bus timetable", ("the east stop", "07:40", "Lena Morris", "a travel card", "the weekend route", "08:20")),
+    ("train-ticket", "Changing a train ticket", "foundation", "change a train ticket", ("Platform 3", "12:05", "Ava Singh", "the booking code", "the return journey", "13:05")),
+    ("hotel-checkin", "Hotel check-in details", "foundation", "arrange hotel check-in", ("the reception desk", "15:00", "Carlos Reed", "a passport", "the breakfast room", "17:00")),
+    ("community-centre", "Community centre registration", "foundation", "register for a community class", ("the front office", "11:45", "Nora Ali", "a completed form", "the evening class", "12:45")),
+    ("campus-card", "Replacing a campus card", "foundation", "replace a campus card", ("the security office", "14:20", "Peter Wong", "photo identification", "the student union", "15:20")),
+    ("sports-centre", "Joining a sports centre", "foundation", "join a sports centre", ("the membership desk", "08:50", "Grace Khan", "comfortable shoes", "the swimming pool", "09:50")),
+    ("doctor-appointment", "Booking a clinic appointment", "intermediate", "book a clinic appointment", ("the west clinic", "09:35", "Dr Ellis", "your health number", "the waiting room", "10:35")),
+    ("museum-tour", "Organising a museum tour", "intermediate", "organise a museum tour", ("the education entrance", "13:10", "Sofia Grant", "a notebook", "the modern art wing", "14:10")),
+    ("university-registration", "University registration", "intermediate", "complete university registration", ("the registry building", "10:00", "Omar Lewis", "an offer letter", "the finance office", "11:00")),
+    ("student-orientation", "Student orientation", "intermediate", "attend student orientation", ("the main auditorium", "09:25", "Hana Yusuf", "an access card", "the language centre", "10:25")),
+    ("workplace-induction", "Workplace induction", "intermediate", "complete workplace induction", ("Training Room B", "08:15", "Elaine Cole", "closed shoes", "the staff entrance", "09:15")),
+    ("office-training", "Office software training", "intermediate", "join office software training", ("Lab 2", "16:30", "Ravi Shah", "a charger", "the practice folder", "17:30")),
+    ("community-volunteers", "Community volunteer briefing", "intermediate", "join a volunteer briefing", ("the community hall", "17:45", "Beth Carter", "a name badge", "the garden gate", "18:45")),
+    ("hotel-reservation", "Hotel reservation enquiry", "intermediate", "confirm a hotel reservation", ("the booking office", "11:20", "Yuki Tan", "the confirmation email", "the late checkout", "12:20")),
+    ("research-seminar", "Research seminar arrangements", "advanced", "arrange a research seminar", ("Seminar Room 5", "14:40", "Dr Karim", "the presentation slides", "the methods group", "15:40")),
+    ("study-group", "Study group planning", "advanced", "plan a study group", ("the graduate lounge", "18:10", "Maya Ford", "the reading list", "the online forum", "19:10")),
+    ("workplace-safety", "Workplace safety refresher", "advanced", "book safety training", ("Unit C", "15:30", "Rosa Alvarez", "protective glasses", "the practical demonstration", "16:30")),
+    ("public-service", "Public-service announcement", "advanced", "understand a public-service update", ("the civic centre", "07:55", "Sam Brooks", "a reference number", "the information line", "08:55")),
+    ("academic-discussion", "Academic discussion meeting", "advanced", "prepare an academic discussion", ("the faculty lounge", "13:45", "Professor Rao", "the discussion notes", "the seminar chair", "14:45")),
+    ("research-presentation", "Research presentation briefing", "advanced", "prepare a research presentation", ("Lecture Theatre 2", "10:50", "Dr Helen Shah", "a data chart", "the question period", "11:50")),
+    ("transport-planning", "Transport planning meeting", "advanced", "review a transport plan", ("the planning office", "16:05", "Daniel Ortiz", "the route map", "the traffic survey", "17:05")),
+    ("environmental-project", "Environmental project briefing", "advanced", "join an environmental project", ("the field station", "06:40", "Professor Lee", "waterproof boots", "the control site", "07:40")),
+)
+
+LISTENING_PRACTICE_MODULES: tuple[ListeningModule, ...] = tuple(_practice_module(module_id, title, difficulty, topic, details) for module_id, title, difficulty, topic, details in _PRACTICE_SPECS)
+
 LISTENING_MOCK_ID = "listening-pilot-v1"
 LISTENING_MOCK_DURATION_MINUTES = 20
 
 
 def get_listening_module(module_id: str) -> ListeningModule | None:
-    return next((module for module in LISTENING_MODULES if module["id"] == module_id), None)
+    return next((module for module in (*LISTENING_MODULES, *LISTENING_PRACTICE_MODULES) if module["id"] == module_id), None)
 
 
 def estimated_listening_band(percentage: float) -> float:

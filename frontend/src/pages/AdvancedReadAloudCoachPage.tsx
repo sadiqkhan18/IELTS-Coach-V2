@@ -97,7 +97,7 @@ export function AdvancedReadAloudCoachPage() {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); const preferredType = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((type) => MediaRecorder.isTypeSupported(type)); const recorder = new MediaRecorder(stream, preferredType ? { mimeType: preferredType } : undefined)
       chunksRef.current = []; streamRef.current = stream; recorderRef.current = recorder
       recorder.ondataavailable = (event) => { if (event.data.size) chunksRef.current.push(event.data) }
-      recorder.onstop = () => { const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' }); const next = fileFromRecording(blob, `reading-aloud.${blob.type.includes('mp4') ? 'mp4' : 'webm'}`); stopStreams(); setIsRecording(false); setIsPaused(false); if (next) { setFile(next); setStatus(`Recording ready · ${recordingSeconds}s`) } else setError('No audio was captured. Please record again.') }
+      recorder.onstop = () => { const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' }); const next = fileFromRecording(blob, `reading-aloud.${blob.type.includes('mp4') ? 'mp4' : 'webm'}`); stopStreams(); setIsRecording(false); setIsPaused(false); if (next) { setFile(next); setAudioUrl((current) => { if (current) URL.revokeObjectURL(current); return URL.createObjectURL(next) }); setStatus(`Recording ready · ${recordingSeconds}s`) } else setError('No audio was captured. Please record again.'); chunksRef.current = [] }
       recorder.start(250); setRecordingSeconds(0); setIsRecording(true); setFile(null)
     } catch (recordingError) { setError(recordingError instanceof Error ? recordingError.message : 'Microphone permission was not granted') }
   }

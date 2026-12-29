@@ -145,6 +145,15 @@ were started in this recovery session.
 - The specified `ielts-coach-3d (2).html` reference remains missing and was not substituted. No live microphone-to-Wav2Vec2 extraction or authorized OULAD row fixture was available; both limitations are explicitly exposed.
 - Demonstration guide: `docs/final/THREE_ML_MODELS_LIVE_DEMONSTRATION_GUIDE.md`. Integration report: `docs/final/PRACTICAL_ML_WEBSITE_INTEGRATION_REPORT.md`.
 
+## Final four-skill practical repair
+
+- Diagnosed live speech configuration: Groq Whisper `whisper-large-v3-turbo` is available; local Whisper, MFA, and Piper are not configured. Added explicit consent/local-model guidance without bypassing consent.
+- Read-aloud stop finalization now creates immediate playback from the completed recording Blob.
+- Academic bar-chart Task 1 visualization now uses grouped SVG bars, legend, exact-value table, and common percentage scale without changing catalog values.
+- Listening Practice now exposes 24 original passages across foundation, intermediate, and advanced levels. Short practice reports accuracy without a band; the strict mock conversion remains separate.
+- Verification: backend 183 passed/3 skipped, TypeScript/Vite passed, and live browser smoke passed. Physical audio/STT and the stale Digital Library Playwright assertion remain documented blockers.
+- Report: `docs/final/FINAL_FOUR_SKILL_FUNCTIONAL_REPAIR_REPORT.md`.
+
 ## Complete band score integration
 
 - Added a normalized persisted-session result contract with assessment identity/type, criterion scores, evidence summary, scoring method, score availability, and reopen route.
