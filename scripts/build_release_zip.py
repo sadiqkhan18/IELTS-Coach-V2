@@ -33,7 +33,7 @@ def build() -> None:
     with zipfile.ZipFile(OUT, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for relative in [
             'README.md', 'AGENTS.md', '.gitignore', '.env.example', 'PROJECT_PROGRESS.md',
-            'alembic.ini', 'ielts-coach-3d (1).html',
+            'alembic.ini', 'ielts-coach-3d (3).html',
             'backend/.env.example', 'backend/requirements.txt', 'backend/requirements-ml.txt', 'backend/requirements-speech.txt',
             'frontend/package.json', 'frontend/package-lock.json', 'frontend/playwright.config.ts',
             'frontend/tsconfig.json', 'frontend/tsconfig.app.json', 'frontend/tsconfig.node.json', 'frontend/vite.config.ts', 'frontend/index.html',

@@ -22,7 +22,7 @@ Fresh evidence and the owner-confirmation gate are in `docs/final/manual-testing
 
 ## Source checkpoint
 
-The old project `D:\IELTS PROJECT` is read-only reference material. The active V2 tree is the only implementation/release source. The approved HTML remains byte-identical to its recorded baseline.
+The old project `D:\IELTS PROJECT` is read-only reference material. The active V2 tree is the only implementation/release source. The authoritative approved HTML is `ielts-coach-3d (3).html` with SHA-256 `0747CF11713B3DA24CCF8F5CC69A54C8AAF971AF87C505945409B27EDBFDC741`; it remains byte-identical to the supplied reference.
 
 ## Three-model website integration
 
@@ -34,3 +34,7 @@ The restoration report is docs/final/FINAL_DESIGN_AND_FUNCTIONAL_REPAIR_REPORT.m
 ## Complete band score integration
 
 See `docs/final/COMPLETE_BAND_SCORE_INTEGRATION_REPORT.md`. The report documents raw-score conversion, persisted result contracts, Dashboard/History consistency, evidence gates, and current verification limitations. Regenerate the sanitized archive after the integration commit.
+
+## Frontend replacement verification
+
+See `docs/final/FRONTEND_REPLACEMENT_VERIFICATION_REPORT.md` for the approved-reference hash, desktop/mobile comparisons, live route regression, and the one stale Playwright library-copy assertion that remains.
