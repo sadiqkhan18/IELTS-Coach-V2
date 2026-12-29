@@ -31,6 +31,8 @@ The sanitized release documentation includes `PRACTICAL_ML_WEBSITE_INTEGRATION_R
 
 The restoration report is docs/final/FINAL_DESIGN_AND_FUNCTIONAL_REPAIR_REPORT.md. Visual evidence is under docs/final/visual-restoration/ with approved-reference, baseline, and after captures plus JSON metadata. The active source preserves the approved HTML hash, 19 real shared PDFs, research-model safeguards, and ignored credentials. The final browser regression and isolated production build passed; physical microphone, live STT, and audible playback remain owner-confirmed manual gates. Do not package backend/.env, private data, recordings, caches, or build-check output.
 
+Read-Aloud alignment evidence and its limitations are documented in `READ_ALOUD_PRONUNCIATION_ANALYSIS_REPORT.md`. The release preserves transcript alignment and interactive History reopening, but does not claim phoneme correctness without an available, validated acoustic pipeline and authorized real-audio verification.
+
 ## Complete band score integration
 
 See `docs/final/COMPLETE_BAND_SCORE_INTEGRATION_REPORT.md`. The report documents raw-score conversion, persisted result contracts, Dashboard/History consistency, evidence gates, and current verification limitations. Regenerate the sanitized archive after the integration commit.

@@ -145,6 +145,13 @@ were started in this recovery session.
 - The specified `ielts-coach-3d (2).html` reference remains missing and was not substituted. No live microphone-to-Wav2Vec2 extraction or authorized OULAD row fixture was available; both limitations are explicitly exposed.
 - Demonstration guide: `docs/final/THREE_ML_MODELS_LIVE_DEMONSTRATION_GUIDE.md`. Integration report: `docs/final/PRACTICAL_ML_WEBSITE_INTEGRATION_REPORT.md`.
 
+## Read-Aloud alignment evidence
+
+- Added stable, evidence-limited Reading Read-Aloud alignment for accepted orthographic variants, missing/substituted/extra/repeated/out-of-order states, real offsets/timings, and explicit `NOT_ENOUGH_EVIDENCE` pronunciation status.
+- Added interactive original-passage highlighting and selected-word evidence in the existing Read-Aloud workspace, plus persisted passage/word feedback in the existing session JSON so History result reopening survives refresh/login.
+- Complete backend verification after this change: 186 passed, 3 skipped; TypeScript/Vite build passed. Playwright finished 5 passed, 1 failed; the failure is the known stale Digital Library assertion and the new Read-Aloud UI fixture passed.
+- Full phoneme-level pronunciation detection remains manual/blocked: this task had no authorized real speech recording, no available MFA executable/models, and no compatible live Wav2Vec2 extraction runtime. See `docs/final/READ_ALOUD_PRONUNCIATION_ANALYSIS_REPORT.md`.
+
 ## Final four-skill practical repair
 
 - Diagnosed live speech configuration: Groq Whisper `whisper-large-v3-turbo` is available; local Whisper, MFA, and Piper are not configured. Added explicit consent/local-model guidance without bypassing consent.

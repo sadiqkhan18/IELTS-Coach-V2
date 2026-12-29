@@ -50,6 +50,10 @@ Listening Practice now exposes 24 original passages across three difficulty leve
 ### Speaking result safety
 
 If audio evidence is incomplete, Speaking results show `Not available` for unsupported metrics and preserve the available transcript/feedback. The page keeps the recording for retry and does not invent a band. Browser recording cleanup is safe across stop, retake, navigation, and repeated attempts; physical microphone and live STT still require permission and an available provider.
+
+### Reading Read-Aloud evidence
+
+Read-Aloud compares the recognized transcript with the selected passage. Passage colors show matched transcript words, substitutions or extra words, omitted words, uncertain evidence, and repeated words. Select a colored word to inspect expected text, recognized text, category, timing, and available playback/retry actions. Transcript comparison is not a pronunciation score: pronunciation remains `NOT_ENOUGH_EVIDENCE` unless a separately validated acoustic pipeline is available. Saved read-aloud attempts reopen from History with the original passage and word evidence.
 # Three trained ML research demonstrations
 
 The Study Plan, Pronunciation Lab, and Writing Task 2 pages contain compact research-only controls for the three verified trained artifacts. Use `THREE_ML_MODELS_LIVE_DEMONSTRATION_GUIDE.md` for the exact steps. These outputs are experimental, separate from Groq coaching, and never official IELTS scores.

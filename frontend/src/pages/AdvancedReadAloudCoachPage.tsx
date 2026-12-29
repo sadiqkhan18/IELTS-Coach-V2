@@ -8,14 +8,34 @@ import type { AlignedWord, ReadingPassage, ReadingReadAloudResponse, ReadingWord
 
 type Filter = 'all' | 'mismatches' | 'omitted' | 'repeated' | 'uncertain'
 
-const categoryClass: Record<string, string> = { matched: 'bg-emerald-200 text-emerald-950', substituted: 'bg-rose-200 text-rose-950', skipped: 'bg-amber-200 text-amber-950', repeated: 'bg-sky-200 text-sky-950', unexpected: 'bg-rose-200 text-rose-950', unattempted: 'bg-slate-200 text-slate-700' }
+const categoryClass: Record<string, string> = { matched: 'bg-emerald-200 text-emerald-950', substituted: 'bg-rose-200 text-rose-950', out_of_order: 'bg-rose-200 text-rose-950', skipped: 'bg-amber-200 text-amber-950', repeated: 'bg-sky-200 text-sky-950', unexpected: 'bg-rose-200 text-rose-950', unattempted: 'bg-amber-200 text-amber-950', uncertain: 'bg-yellow-200 text-yellow-950' }
 
 function categoryLabel(word: AlignedWord) {
-  if (word.uncertainty || word.timestamp_available === false && word.actual) return 'uncertain'
   if (word.classification === 'skipped') return 'omitted'
-  if (word.classification === 'substituted' || word.classification === 'unexpected') return 'mismatches'
+  if (word.classification === 'unattempted') return 'omitted'
+  if (word.classification === 'substituted' || word.classification === 'out_of_order' || word.classification === 'unexpected') return 'mismatches'
   if (word.classification === 'repeated') return 'repeated'
+  if (word.uncertainty || word.timestamp_available === false && word.actual) return 'uncertain'
   return 'matched'
+}
+
+function normalizeAlignmentLabel(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, '')
+}
+
+function mergeForcedWordBoundaries(response: ReadingReadAloudResponse, forced: NonNullable<ReadingReadAloudResponse['forced_alignment']>): ReadingReadAloudResponse {
+  const intervals = forced.words.filter((interval) => interval.label.trim())
+  let cursor = 0
+  const words = response.analysis.words.map((word) => {
+    if (!word.reference || !word.actual || word.timestamp_available) return word
+    const expected = normalizeAlignmentLabel(word.reference)
+    while (cursor < intervals.length && normalizeAlignmentLabel(intervals[cursor].label) !== expected) cursor += 1
+    const interval = intervals[cursor]
+    if (!interval || normalizeAlignmentLabel(interval.label) !== expected) return word
+    cursor += 1
+    return { ...word, actual_start: interval.start, actual_end: interval.end, timestamp_available: true, evidence_source: 'mfa_word_boundary' }
+  })
+  return { ...response, analysis: { ...response.analysis, words }, forced_alignment: forced, assessment_status: 'alignment_only' }
 }
 
 function renderFeedbackPassage(text: string, words: AlignedWord[], selected: number | null, onSelect: (index: number) => void) {
@@ -28,8 +48,7 @@ function renderFeedbackPassage(text: string, words: AlignedWord[], selected: num
     const end = word.reference_end ?? start
     if (start < cursor || end <= start) return
     if (start > cursor) output.push(<span key={`gap-${index}`}>{text.slice(cursor, start)}</span>)
-    const category = word.classification ?? 'unattempted'
-    output.push(<button key={`word-${index}`} type="button" onClick={() => onSelect(index)} className={`rounded px-0.5 text-left underline decoration-2 underline-offset-4 ${categoryClass[category] ?? categoryClass.unattempted} ${selected === index ? 'ring-2 ring-slate-900' : ''}`} title={`${word.reference ?? ''}: ${word.actual ?? 'not detected'}`}>{text.slice(start, end)}</button>)
+    output.push(<button key={word.id ?? `word-${index}`} type="button" onClick={() => onSelect(index)} aria-label={`Expected ${word.reference ?? text.slice(start, end)}; recognized ${word.actual ?? 'not detected'}; ${categoryLabel(word)}`} className={`rounded px-0.5 text-left underline decoration-2 underline-offset-4 ${categoryClass[categoryLabel(word)] ?? categoryClass.unattempted} ${selected === index ? 'ring-2 ring-slate-900' : ''}`} title={`${word.reference ?? ''}: ${word.actual ?? 'not detected'}`}>{text.slice(start, end)}</button>)
     cursor = end
   })
   if (cursor < text.length) output.push(<span key="tail">{text.slice(cursor)}</span>)
@@ -83,7 +102,7 @@ export function AdvancedReadAloudCoachPage() {
         const job = await getAlignmentJob(jobId)
         if (stopped) return
         setAlignmentJobStatus(job.status)
-        if (job.status === 'completed' && job.result) { setResponse((current) => current ? { ...current, assessment_status: 'alignment_only', forced_alignment: job.result } : current); return }
+        if (job.status === 'completed' && job.result) { setResponse((current) => current ? mergeForcedWordBoundaries(current, job.result!) : current); return }
         if (!['failed', 'timeout', 'cancelled', 'interrupted'].includes(job.status)) timer = window.setTimeout(() => void poll(), 1000)
       } catch { if (!stopped) setError('Detailed alignment status is unavailable; transcript feedback remains available.') }
     }

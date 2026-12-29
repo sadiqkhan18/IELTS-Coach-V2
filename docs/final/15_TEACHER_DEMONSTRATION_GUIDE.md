@@ -40,6 +40,8 @@ For the nullable Speaking regression, use `docs/final/manual-testing/evidence/sp
 `docs/final/screenshots/`, `docs/final/openapi.json`, `docs/PHASE06_COMPLETION_REPORT.md`, `docs/PHASE07_1_BLOCKER_RESOLUTION_REPORT.md`, and the model manifests under the ignored local runtime directory.
 
 The fresh final acceptance checklist and conditional hardware status are in `docs/final/manual-testing/01_FINAL_MANUAL_TEST_CHECKLIST.md` and `10_FINAL_ACCEPTANCE_REPORT.md`.
+
+For the Read-Aloud implementation, use `READ_ALOUD_PRONUNCIATION_ANALYSIS_REPORT.md`. Demonstrate the interactive original passage and persisted History result with controlled transcript evidence, then state that phoneme-level pronunciation detection is not complete until owner-authorized audio cases and a validated acoustic runtime are available.
 # Practical three-model website demonstration
 
 For the current live controls and five-minute viva sequence, use `THREE_ML_MODELS_LIVE_DEMONSTRATION_GUIDE.md`. It documents the exact pages, buttons, protected endpoints, actual artifact outputs, and research limitations.

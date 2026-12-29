@@ -268,5 +268,7 @@ class MFAService:
             "phoneme_level": False,
             "phoneme_correctness_available": False,
             "capability": "proxy_only",
-            "message": "Whisper transcript and word timing are proxy evidence; no phoneme correctness score is available.",
+            "acoustic_evidence_status": "unavailable",
+            "assessment_status": "NOT_ENOUGH_EVIDENCE",
+            "message": "Whisper transcript and word timing are word-alignment evidence only; no phoneme correctness score is available.",
         }

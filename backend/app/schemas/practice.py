@@ -26,6 +26,9 @@ class FeedbackRead(BaseModel):
     rag_sources: list[dict[str, object]] = Field(default_factory=list)
     assessment_status: Literal["estimated", "feedback_only"] | None = None
     uncertainty: str | None = None
+    # Read-aloud attempts keep their evidence in the existing JSON feedback
+    # column so History and result reopening do not require a schema migration.
+    read_aloud: dict[str, object] | None = None
 
 
 class PracticeSessionCreate(BaseModel):

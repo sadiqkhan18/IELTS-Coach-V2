@@ -251,6 +251,23 @@ export interface Feedback {
   rag_sources?: Array<Record<string, unknown>>
   assessment_status?: 'estimated' | 'feedback_only'
   uncertainty?: string
+  read_aloud?: ReadAloudFeedback | null
+}
+
+export interface ReadAloudFeedback {
+  version: number
+  passage_id: string
+  passage: string
+  transcript: string
+  words: AlignedWord[]
+  alignment_score: number
+  pace_wpm: number
+  pause_count: number
+  duration_seconds: number | null
+  pronunciation: Record<string, unknown>
+  transcription_provider: string
+  assessment_status: 'feedback_only' | 'alignment_only'
+  limitation: string
 }
 
 export type WritingTaskType = 'task1' | 'task2'
@@ -688,10 +705,14 @@ export interface TranscriptionResponse {
 }
 
 export interface AlignedWord {
+  id?: string | null
   reference: string | null
   actual: string | null
+  reference_surface?: string | null
+  actual_surface?: string | null
   status: 'match' | 'mismatch' | 'missing' | 'unexpected' | string
-  classification?: 'matched' | 'skipped' | 'repeated' | 'substituted' | 'unexpected' | string
+  classification?: 'matched' | 'skipped' | 'repeated' | 'substituted' | 'unexpected' | 'out_of_order' | 'unattempted' | string
+  match_kind?: 'exact' | 'accepted_variant' | 'substitution' | 'out_of_order' | 'repeated' | 'extra' | string | null
   reference_index?: number | null
   actual_index?: number | null
   reference_start?: number | null
@@ -701,6 +722,9 @@ export interface AlignedWord {
   timestamp_available?: boolean
   evidence_source?: string
   uncertainty?: string | null
+  pronunciation_status?: 'NOT_ENOUGH_EVIDENCE' | string
+  pronunciation_confidence?: number | null
+  phonemes?: Array<Record<string, unknown>>
 }
 
 export interface SpeechAnalysis {
@@ -714,7 +738,11 @@ export interface SpeechAnalysis {
   strengths: string[]
   improvements: string[]
   words: AlignedWord[]
-  pronunciation: { method: string; phoneme_level: boolean; message: string }
+  spoken_word_count?: number
+  active_speech_seconds?: number | null
+  pause_duration_seconds?: number | null
+  transcription_provider?: string
+  pronunciation: { method: string; phoneme_level: boolean; message: string; assessment_status?: string; acoustic_evidence_status?: string; phoneme_correctness_available?: boolean }
 }
 
 export interface PronunciationStatus {

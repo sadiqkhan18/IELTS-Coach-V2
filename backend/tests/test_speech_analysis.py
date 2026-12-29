@@ -46,6 +46,28 @@ def test_alignment_reports_missing_timestamps_without_inventing_them() -> None:
     assert all(item["actual_start"] is None and item["actual_end"] is None for item in aligned)
 
 
+def test_alignment_accepts_orthographic_variants_without_calling_them_pronunciation_errors() -> None:
+    aligned = align_words("The colour is in the centre", "The color is in the center")
+
+    assert all(item["classification"] == "matched" for item in aligned)
+    assert [item["match_kind"] for item in aligned] == ["exact", "accepted_variant", "exact", "exact", "exact", "accepted_variant"]
+    assert all(item["pronunciation_status"] == "NOT_ENOUGH_EVIDENCE" for item in aligned)
+
+
+def test_alignment_identifies_reordered_reference_tokens() -> None:
+    aligned = align_words("Read the book today", "Read the today book")
+
+    assert any(item["classification"] == "out_of_order" for item in aligned)
+    assert all(item["pronunciation_status"] == "NOT_ENOUGH_EVIDENCE" for item in aligned)
+
+
+def test_alignment_assigns_stable_ids_to_reference_and_extra_tokens() -> None:
+    aligned = align_words("Read the book", "Read the book book")
+
+    assert [item["id"] for item in aligned if item["reference"]] == ["reference-0", "reference-1", "reference-2"]
+    assert any(item["id"] == "actual-3" and item["match_kind"] == "repeated" for item in aligned)
+
+
 def test_speaking_analysis_calculates_pace_pauses_and_feedback() -> None:
     result = analyze_speaking(
         reference_text="I enjoy reading books",

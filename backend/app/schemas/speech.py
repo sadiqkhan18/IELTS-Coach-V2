@@ -34,10 +34,14 @@ class TranscriptionResponse(BaseModel):
 
 
 class AlignedWord(BaseModel):
+    id: str | None = None
     reference: str | None = None
     actual: str | None = None
+    reference_surface: str | None = None
+    actual_surface: str | None = None
     status: str
     classification: str | None = None
+    match_kind: str | None = None
     reference_index: int | None = None
     actual_index: int | None = None
     reference_start: int | None = None
@@ -47,6 +51,9 @@ class AlignedWord(BaseModel):
     timestamp_available: bool = False
     evidence_source: str = "transcript"
     uncertainty: str | None = None
+    pronunciation_status: str = "NOT_ENOUGH_EVIDENCE"
+    pronunciation_confidence: float | None = None
+    phonemes: list[dict[str, object]] = Field(default_factory=list)
 
 
 class SpeechAnalysisResponse(BaseModel):
