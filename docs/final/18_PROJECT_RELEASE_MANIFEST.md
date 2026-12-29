@@ -51,6 +51,16 @@ See `docs/final/BOOK_BASED_RAG_AND_ML_INTEGRATION_REPORT.md` for the 23-book
 inventory, page-aware PDF ingestion, cited retrieval, exercise bank, live
 PostgreSQL checks, model preservation and remaining hardware/cloud limits.
 
+## Navigation, Reading and Library upgrade
+
+See `docs/final/NAVIGATION_READING_AND_LIBRARY_UPGRADE_REPORT.md` for the
+verified dock lifecycle, route-aware active states, compact Reading panels,
+focused PDF reader, page-aware upload ingestion manifests, current 23-booklet
+inventory, screenshot evidence, and the explicit absence of owner-authorized
+full-length book files. The new report and navigation/Reading/Library evidence
+are included in the next sanitized release archive; temporary Playwright output,
+private data and cache markers are excluded.
+
 ## Final pronunciation/ML acceptance package
 
 The release documentation now includes `FINAL_PRONUNCIATION_ML_AND_ACCEPTANCE_REPORT.md`, `ML_MODELS_PRACTICAL_DEMONSTRATION_GUIDE.md`, `PRONUNCIATION_PIPELINE_TECHNICAL_GUIDE.md`, and `FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md`. The current acceptance status is Conditional Acceptance: real microphone/STT, MFA, compatible Wav2Vec2 extraction and independently labelled pronunciation validation remain blocked and are not represented as passed.

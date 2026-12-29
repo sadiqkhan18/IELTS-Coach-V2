@@ -34,8 +34,22 @@ export function LibraryReaderPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [searchMessage, setSearchMessage] = useState('')
   const [sequence, setSequence] = useState(0)
+  const [readerFocus, setReaderFocus] = useState(false)
+  const [readerSidebarOpen, setReaderSidebarOpen] = useState(true)
+  const [readerContextOpen, setReaderContextOpen] = useState(false)
   const readerRef = useRef<HTMLDivElement | null>(null)
   const firstLoad = useRef(true)
+
+  useEffect(() => {
+    const shell = document.querySelector('.approved-app')
+    shell?.classList.toggle('reader-focus', readerFocus)
+    return () => { shell?.classList.remove('reader-focus') }
+  }, [readerFocus])
+  useEffect(() => {
+    const pageRoot = document.querySelector('.library-reader-page')
+    pageRoot?.classList.toggle('reader-sidebar-collapsed', !readerSidebarOpen)
+    pageRoot?.classList.toggle('reader-context-open', readerContextOpen)
+  }, [readerSidebarOpen, readerContextOpen])
 
   useEffect(() => {
     if (!bookId) return undefined
@@ -155,8 +169,8 @@ export function LibraryReaderPage() {
   if (!book || !pdf) return <PageFrame><EmptyState title="This book could not be opened" description={error || 'The PDF is unavailable or is not a supported document.'} /></PageFrame>
 
   const pageHighlights = book.highlights.filter((item) => item.page_number === page)
-  return <PageFrame maxWidth="max-w-[1800px]">
-    <div className="mb-3 flex justify-end"><button type="button" onClick={() => void fitWidth()} className="min-h-10 rounded-lg border border-[var(--shell-line)] px-3 text-sm font-bold">Fit page to reader width</button></div>
+  return <PageFrame maxWidth="max-w-[1800px]" className="library-reader-page">
+    <div className="reader-toolbar mb-3 flex flex-wrap items-center justify-between gap-2"><div className="flex flex-wrap gap-2"><button type="button" onClick={() => setReaderSidebarOpen((value) => !value)} aria-expanded={readerSidebarOpen} className="min-h-10 rounded-lg border border-[var(--shell-line)] px-3 text-sm font-bold">{readerSidebarOpen ? 'Hide book map' : 'Show book map'}</button><button type="button" onClick={() => setReaderContextOpen((value) => !value)} aria-expanded={readerContextOpen} className="reader-context-toggle min-h-10 rounded-lg border border-[var(--shell-line)] px-3 text-sm font-bold">{readerContextOpen ? 'Hide notes' : 'Show notes'}</button></div><div className="flex flex-wrap gap-2"><button type="button" onClick={() => void fitWidth()} className="min-h-10 rounded-lg border border-[var(--shell-line)] px-3 text-sm font-bold">Fit width</button><button type="button" onClick={() => setReaderFocus((value) => !value)} aria-pressed={readerFocus} className="min-h-10 rounded-lg border border-[var(--shell-line)] px-3 text-sm font-bold">{readerFocus ? 'Exit reading focus' : 'Reading focus'}</button></div></div>
     <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--shell-line)] pb-5"><div className="min-w-0"><button type="button" onClick={() => navigate('/library')} className="text-sm font-bold text-[var(--shell-action)]">← Library</button><h1 className="mt-2 truncate text-2xl font-extrabold tracking-[-0.04em]">{book.title}</h1><p className="mt-1 text-sm text-[var(--shell-muted)]">{book.author} · {book.license}</p></div><div className="flex flex-wrap items-center gap-2"><button type="button" onClick={() => goToPage(page - 1)} disabled={page <= 1} className="min-h-10 rounded-lg border border-[var(--shell-line)] px-3 text-sm font-bold">Previous</button><label className="flex min-h-10 items-center gap-2 rounded-lg border border-[var(--shell-line)] px-3 text-sm font-bold"><span className="sr-only">Current page</span><input aria-label="Current page" value={pageInput} onChange={(event) => setPageInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') goToPage(Number(pageInput)) }} onBlur={() => goToPage(Number(pageInput))} className="w-10 bg-transparent text-center outline-none" /> / {pdf.numPages}</label><button type="button" onClick={() => goToPage(page + 1)} disabled={page >= pdf.numPages} className="min-h-10 rounded-lg border border-[var(--shell-line)] px-3 text-sm font-bold">Next</button><button type="button" onClick={() => changeZoom(-0.1)} className="min-h-10 rounded-lg border border-[var(--shell-line)] px-3 text-sm font-bold" aria-label="Zoom out">−</button><span className="text-xs font-bold text-[var(--shell-muted)]">{Math.round(zoom * 100)}%</span><button type="button" onClick={() => changeZoom(0.1)} className="min-h-10 rounded-lg border border-[var(--shell-line)] px-3 text-sm font-bold" aria-label="Zoom in">+</button><button type="button" onClick={() => setRotation((value) => (value + 90) % 360)} className="min-h-10 rounded-lg border border-[var(--shell-line)] px-3 text-sm font-bold">Rotate</button><button type="button" onClick={() => readerRef.current?.requestFullscreen?.()} className="min-h-10 rounded-lg border border-[var(--shell-line)] px-3 text-sm font-bold">Full screen</button></div></div>
     <div className="mt-5 flex flex-wrap items-end gap-3 rounded-xl border border-[var(--shell-line)] bg-[var(--shell-surface)] p-4"><Field label="Search inside this book" htmlFor="library-search-text"><input id="library-search-text" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void searchBook() }} placeholder="Find a word or phrase" className="min-h-10 w-64 rounded-lg border border-[var(--shell-line)] bg-[var(--shell-control)] px-3 text-sm" /></Field><PrimaryButton type="button" disabled={!searchQuery.trim() || working} onClick={() => void searchBook()}>Search PDF</PrimaryButton>{searchMessage && <p className="pb-2 text-sm text-[var(--shell-muted)]" role="status">{searchMessage}</p>}</div>
     {error && <div className="mt-5"><StatusMessage tone="error">{error}</StatusMessage></div>}{notice && <div className="mt-5"><StatusMessage tone="success">{notice}</StatusMessage></div>}

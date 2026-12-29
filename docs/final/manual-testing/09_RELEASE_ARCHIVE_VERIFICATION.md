@@ -11,3 +11,12 @@ The release excludes actual `.env` files, API keys, database passwords, tokens, 
 The final archive byte size and SHA-256 are recorded in the external sidecar `release/IELTS-Coach-V2-Sadiq-Ullah-34.zip.sha256` and in the final handoff. They are intentionally kept outside the ZIP so the hash does not become self-referential. The three original Colab archives remain at `D:\IELTS-COACH-V2-MODELS` and are not deleted or copied blindly into the release.
 
 Status before owner hardware confirmation: **PASS for archive integrity/content; CONDITIONAL for overall project acceptance.**
+
+## Navigation, Reading and Library upgrade evidence
+
+`docs/final/NAVIGATION_READING_AND_LIBRARY_UPGRADE_REPORT.md` records the
+verified dock/More lifecycle, compact Reading panels, focused reader controls,
+page-aware PDF ingestion and current authorized-book limitation. New sanitized
+screenshots are under `docs/final/manual-testing/evidence/` with the
+`navigation-upgrade-` prefix. No temporary Playwright output, private learner
+data or unlicensed book files are included in the distributable archive.

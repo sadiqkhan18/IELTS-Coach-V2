@@ -85,6 +85,7 @@ def test_required_routes_are_registered() -> None:
         "/vocabulary/quiz/{quiz_id}/answer",
         "/library/books",
         "/library/books/{book_id}",
+        "/library/books/{book_id}/ingestion",
         "/library/books/{book_id}/pdf",
         "/library/books/{book_id}/progress",
         "/library/books/upload",
@@ -125,6 +126,6 @@ def test_listening_mock_grade_precedes_dynamic_module_grade() -> None:
 
 def test_library_routes_require_bearer_authentication() -> None:
     paths = app.openapi()["paths"]
-    for path in ("/library/books", "/library/books/{book_id}", "/library/books/{book_id}/pdf", "/library/books/{book_id}/progress", "/library/books/upload", "/library/books/{book_id}/bookmarks", "/library/bookmarks/{bookmark_id}", "/library/books/{book_id}/highlights", "/library/books/{book_id}/notes", "/library/books/{book_id}/save-word", "/library/books/{book_id}/assist", "/library/collections", "/library/collections/{collection_id}/books"):
+    for path in ("/library/books", "/library/books/{book_id}", "/library/books/{book_id}/ingestion", "/library/books/{book_id}/pdf", "/library/books/{book_id}/progress", "/library/books/upload", "/library/books/{book_id}/bookmarks", "/library/bookmarks/{bookmark_id}", "/library/books/{book_id}/highlights", "/library/books/{book_id}/notes", "/library/books/{book_id}/save-word", "/library/books/{book_id}/assist", "/library/collections", "/library/collections/{collection_id}/books"):
         assert path in paths
         assert any("bearer" in str(security).lower() for operation in paths[path].values() for security in operation.get("security", []))

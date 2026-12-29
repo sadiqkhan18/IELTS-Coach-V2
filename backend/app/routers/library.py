@@ -23,6 +23,7 @@ from app.services.security import get_current_user
 from app.services.tutor_service import tutor_service
 from app.services.vocabulary_catalog import lookup_word, upsert_vocabulary_record
 from app.services.library_storage import STARTER_BOOKS, ensure_starter_pdf, read_storage, save_private_pdf, storage_root, validate_pdf
+from app.services.library_ingestion import ingest_pdf, read_ingestion_manifest
 
 router = APIRouter(prefix="/library", tags=["library"])
 
@@ -98,6 +99,12 @@ def book_detail(book_id: int, db: Session = Depends(get_db), current_user: User 
     return LibraryBookDetail(**base.model_dump(), bookmarks=[BookmarkRead.model_validate(item, from_attributes=True) for item in bookmarks], highlights=[HighlightRead.model_validate(item, from_attributes=True) for item in highlights], notes=[NoteRead.model_validate(item, from_attributes=True) for item in notes])
 
 
+@router.get("/books/{book_id}/ingestion")
+def book_ingestion(book_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)) -> dict[str, object]:
+    book = _book(db, book_id, current_user.id)
+    return read_ingestion_manifest(book.storage_key) or {"status": "not_indexed", "page_count": book.page_count, "extracted_pages": 0, "failed_extraction_pages": [], "indexed_chunks": 0}
+
+
 @router.get("/books/{book_id}/pdf")
 def book_pdf(book_id: int, range_header: str | None = Header(default=None, alias="Range"), db: Session = Depends(get_db), current_user: User = Depends(get_current_user)) -> Response:
     book = _book(db, book_id, current_user.id)
@@ -145,6 +152,7 @@ async def upload_book(file: UploadFile = File(...), title: str = Form(..., min_l
     used = sum(book.file_size_bytes for book in db.scalars(select(LibraryBook).where(LibraryBook.owner_user_id == current_user.id, LibraryBook.is_shared.is_(False))).all())
     if used + len(data) > get_settings().library_user_quota_bytes: raise HTTPException(status_code=413, detail="Your private library storage quota has been reached")
     storage_key, size = save_private_pdf(current_user.id, data)
+    ingest_pdf(storage_key, data, {"title": title, "author": author, "license": "Student-provided material; upload rights confirmed by the student", "category": category, "is_shared": False, "owner_user_id": current_user.id})
     book = LibraryBook(owner_user_id=current_user.id, slug=f"upload-{current_user.id}-{storage_key.split('/')[-1][:-4]}", title=_clean(title, 240), author=_clean(author, 240) or "Student upload", description=_clean(description, 2_000) or "Private student-uploaded PDF.", category=_clean(category, 80) or "Personal upload", language="English", difficulty=None, edition="Student upload", license="Student-provided material; upload rights confirmed by the student", attribution=None, page_count=page_count, file_size_bytes=size, storage_key=storage_key, is_shared=False)
     db.add(book); db.commit(); db.refresh(book)
     return _book_read(db, book, current_user.id)

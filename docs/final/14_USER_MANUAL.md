@@ -58,6 +58,14 @@ If audio evidence is incomplete, Speaking results show `Not available` for unsup
 ### Reading Read-Aloud evidence
 
 Read-Aloud compares the recognized transcript with the selected passage. Passage colors show matched transcript words, substitutions or extra words, omitted words, uncertain evidence, and repeated words. Select a colored word to inspect expected text, recognized text, category, timing, and available playback/retry actions. Transcript comparison is not a pronunciation score: pronunciation remains `NOT_ENOUGH_EVIDENCE` unless a separately validated acoustic pipeline is available. Saved read-aloud attempts reopen from History with the original passage and word evidence.
+
+### Navigation, compact Reading and Library reader
+
+The floating bottom dock can be collapsed with its accessible handle and reveals again on pointer entry or explicit tap. `More` closes on outside click, Escape, navigation, or route change. The highlighted item is based on the current route, so nested Reading, Library and More pages retain their parent selection.
+
+Reading setup and passage selection are compact collapsible panels. The active passage and question remain usable with independent scrolling for long text; answers, timer, flags, evidence and submission are unchanged. Digital Library keeps search visible, places category filters in a collapsible panel, separates verified full-length books from the original IELTS-Coach booklets, and keeps Add PDF closed until requested. In the reader, use the book map toggle, Fit width, Reading focus, PDF search, page controls, zoom, bookmarks, notes and fullscreen. Only the selected PDF page is rendered at a time.
+
+The current deployment has 23 original project-owned booklets and no owner-authorized full-length book PDFs. Do not treat the booklet catalogue as commercial books. A complete book can be added only with a PDF and redistribution/license provenance that the owner is authorized to provide.
 # Three trained ML research demonstrations
 
 The Study Plan, Pronunciation Lab, and Writing Task 2 pages contain compact research-only controls for the three verified trained artifacts. Use `THREE_ML_MODELS_LIVE_DEMONSTRATION_GUIDE.md` for the exact steps. These outputs are experimental, separate from Groq coaching, and never official IELTS scores.

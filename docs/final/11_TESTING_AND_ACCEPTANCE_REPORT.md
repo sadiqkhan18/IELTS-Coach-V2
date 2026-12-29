@@ -56,6 +56,17 @@ The follow-up correction is recorded in `manual-testing/SPEAKING_LISTENING_TUTOR
 - Physical microphone, live STT, physical playback, MFA and compatible Wav2Vec2 extraction: **BLOCKED/MANUAL_CONFIRMATION_REQUIRED**.
 
 The detailed status matrix is `FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md`; the overall status is Conditional Acceptance.
+
+## Navigation, Reading and Library upgrade rerun — 2026-12-29
+
+- Backend: `192 passed, 3 skipped, 19 warnings`; the three skips remain the existing optional audio/MFA/model-resource guards.
+- New page-aware ingestion/API tests: `6 passed`.
+- TypeScript/Vite production build: `PASS` (`86 modules transformed`).
+- Full Playwright suite after adding the current-task scenarios: `8 passed`.
+- Current-task visual matrix: Reading and Library at 1920×1080, 1440×900, 1366×768 and 390×844 in light mode, plus dark 1440×900; overflow assertions passed.
+- Backend `/health`: `ok`; `/ready`: `ready`, PostgreSQL ready.
+- No full-length authorized book PDF was available, so the application reports zero verified full-length books and preserves the 23 original project-owned booklets without fabrication.
+- Evidence and detailed limitations: `NAVIGATION_READING_AND_LIBRARY_UPGRADE_REPORT.md`.
 ## Final restoration follow-up
 
 Fresh targeted evidence is in docs/final/visual-restoration/. The current integration follow-up passed the authenticated browser suite 6/6, the full backend suite 189/3 skipped, and TypeScript/Vite. The live browser flow includes the current 23-book Library catalogue, PDF search/bookmark and mobile no-overflow. Physical Speaking microphone/STT and audible Listening checks remain MANUAL_CONFIRMATION_REQUIRED. See `BOOK_BASED_RAG_AND_ML_INTEGRATION_REPORT.md` for the live PostgreSQL, RAG and four-skill results.

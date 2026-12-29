@@ -36,3 +36,15 @@ This checklist separates fresh automated evidence from tests that require the pr
 - `evidence/library-first-middle-final-summary.json`
 - `evidence/before-dashboard-light-1440x1000.png` and `after-dashboard-light-1440x1000.png`
 - `evidence/before-dashboard-dark-1440x1000.png` and `after-dashboard-dark-1440x1000.png`
+
+## Navigation, Reading and Library upgrade supplement — 2026-12-29
+
+| Test ID | Module | Actual result / evidence | Status |
+|---|---|---|---|
+| NAV-01 | Floating dock | Auto-hide/reveal handle, pointer-delay guard, route active state, More outside click and Escape dismissal passed in `navigation-reading-library-upgrade.spec.ts` | PASS |
+| READ-01 | Reading workspace | Compact setup/passage selectors, live submission and Assessment Result capture passed | PASS |
+| LIB-01A | Digital Library | Search/filter organization, truthful zero full-length state, collapsed Add PDF, reader book-map toggle and Reading focus passed | PASS |
+| VIS-02A | Visual matrix | Current Reading and Library routes passed at 1920×1080, 1440×900, 1366×768 and 390×844; light captures plus dark 1440×900 captures were saved | PASS |
+| ING-01 | PDF ingestion | Page-aware checksum/idempotency/provenance tests passed; no unauthorized full book was imported | PASS |
+
+Current final automated counts: backend `192 passed, 3 skipped`; TypeScript/Vite `PASS`; full Playwright `8 passed`. Evidence files begin with `navigation-upgrade-`.

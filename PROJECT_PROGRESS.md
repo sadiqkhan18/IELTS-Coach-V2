@@ -145,6 +145,16 @@ were started in this recovery session.
 - The current approved `ielts-coach-3d (3).html` reference is hash-verified. No live microphone-to-Wav2Vec2 extraction or authorized OULAD row fixture was available; both limitations are explicitly exposed.
 - Demonstration guide: `docs/final/THREE_ML_MODELS_LIVE_DEMONSTRATION_GUIDE.md`. Integration report: `docs/final/PRACTICAL_ML_WEBSITE_INTEGRATION_REPORT.md`.
 
+## Navigation, Reading and Library upgrade — 2026-12-29
+
+- Added an accessible auto-hide/reveal handle to the approved floating bottom dock, route-derived active states for nested routes, and deterministic More-menu dismissal on outside click, Escape, navigation, route change and collapse.
+- Added the reusable `CollapsibleOptionPanel` and compact Reading setup/passage selectors; bounded Reading passage/question panels with independent scrolling while preserving answers, timers, flags, evidence, scoring and read-aloud routes.
+- Organized Digital Library into complete-book and original-booklet sections, kept the compact search visible, moved category filters into a collapsible panel, and collapsed Add PDF by default. All 23 original project-owned booklets remain available.
+- Added focused PDF reader controls for book-map collapse, optional context, fit width, reading focus, search, page navigation, bookmark/progress persistence and one-page-at-a-time PDF.js rendering.
+- Added page-aware, checksum/idempotent private PDF ingestion manifests with actual page counts, failed extraction pages, chunk counts, provenance and authenticated status inspection. No unauthorized full-length books were added; the verified full-length collection remains empty until owner-authorized files are supplied.
+- New live evidence: `docs/final/manual-testing/evidence/navigation-upgrade-*`. Full backend regression: 192 passed, 3 skipped; TypeScript/Vite passed; full Playwright: 8 passed; health/readiness passed with PostgreSQL ready.
+- Detailed report: `docs/final/NAVIGATION_READING_AND_LIBRARY_UPGRADE_REPORT.md`. Overall status remains conditional only for previously documented physical audio/MFA/pronunciation resources and the unavailable authorized full-book files.
+
 ## Final pronunciation, ML and acceptance audit — 2026-12-29
 
 - Verified the approved `ielts-coach-3d (3).html` SHA-256: `0747CF11713B3DA24CCF8F5CC69A54C8AAF971AF87C505945409B27EDBFDC741`.
