@@ -12,6 +12,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+from time import perf_counter
 from typing import Any
 
 import numpy as np
@@ -92,16 +93,22 @@ def manifest_status() -> dict[str, Any]:
 
 
 def infer_early_warning(features: dict[str, float]) -> dict[str, Any]:
+    started = perf_counter()
     manifest = _manifest("early_warning")
     columns = list(manifest.get("features") or [])
     missing = [column for column in columns if column not in features]
     if missing:
         raise ValueError(f"Missing approved early-warning features: {missing}")
+    extra = [column for column in features if column not in columns]
+    if extra:
+        raise ValueError(f"Unsupported early-warning features: {extra}")
+    if not all(np.isfinite(float(features[column])) for column in columns):
+        raise ValueError("Early-warning features must be finite numbers")
     frame = pd.DataFrame([{column: float(features[column]) for column in columns}], columns=columns)
     model = _load("early_warning")
     probability = float(model.predict_proba(frame)[0][1])
     prediction = int(model.predict(frame)[0])
-    return {"research_only": True, "production_activation": False, "model_version": manifest.get("model_version"), "dataset": manifest.get("dataset"), "prediction": prediction, "probability": round(probability, 6), "threshold": manifest.get("threshold"), "interpretation": "OULAD course-outcome research demonstration; not an IELTS learner risk prediction."}
+    return {"model_identifier": "phase06.early_warning.random_forest", "research_only": True, "production_activation": False, "model_version": manifest.get("model_version"), "dataset": manifest.get("dataset"), "algorithm": "Random Forest Classifier", "input_source": "compatible OULAD 13-feature research vector", "prediction": prediction, "probability": round(probability, 6), "threshold": manifest.get("threshold"), "inference_latency_ms": round((perf_counter() - started) * 1000, 3), "limitations": [str(manifest.get("limitation") or "OULAD outcomes are not IELTS outcomes."), "This vector is not mapped from the logged-in learner's IELTS activity."], "interpretation": "OULAD course-outcome research demonstration; not an IELTS learner risk prediction."}
 
 
 def _writing_features(essay: str, question: str) -> dict[str, float | str]:
@@ -119,19 +126,21 @@ def _writing_features(essay: str, question: str) -> dict[str, float | str]:
 
 
 def infer_writing(essay: str, question: str) -> dict[str, Any]:
+    started = perf_counter()
     if len(re.findall(r"\b[\w'-]+\b", essay)) < 250:
         raise ValueError("The research model requires at least 250 words")
     model = _load("writing")
     prediction = float(model.predict(pd.DataFrame([_writing_features(essay, question)]))[0])
     manifest = _manifest("writing")
-    return {"research_only": True, "production_activation": False, "model_version": manifest.get("model_version"), "dataset": manifest.get("dataset"), "task_type": "task2", "predicted_band": round(prediction * 2) / 2, "uncertainty_status": "NOT_VALIDATED", "interpretation": "Research estimate from the supplied labelled Task 2 corpus; not an official IELTS score and not used by live examiner scoring."}
+    return {"model_identifier": "phase06.writing.tfidf_ridge", "research_only": True, "production_activation": False, "model_version": manifest.get("model_version"), "dataset": manifest.get("dataset"), "algorithm": "TF-IDF + Ridge Regression", "input_source": "authenticated learner Task 2 draft", "task_type": "task2", "predicted_band": round(prediction * 2) / 2, "uncertainty_status": "NOT_VALIDATED", "inference_latency_ms": round((perf_counter() - started) * 1000, 3), "limitations": [str(item) for item in manifest.get("limitations", [])[:4]], "interpretation": "Research estimate from the supplied labelled Task 2 corpus; not an official IELTS score and not used by live examiner scoring."}
 
 
 def infer_pronunciation(embedding: list[float], base_phoneme: str, duration_seconds: float) -> dict[str, Any]:
+    started = perf_counter()
     if len(embedding) != 768:
         raise ValueError("Pronunciation research inference requires the 768-value Wav2Vec2 embedding contract")
     model = _load("pronunciation")
     frame = pd.DataFrame([{**{f"audio_{index:03d}": float(value) for index, value in enumerate(embedding)}, "log_duration": float(np.log1p(max(duration_seconds, 0))), "base_phoneme": base_phoneme}])
     prediction = float(model.predict(frame)[0])
     manifest = _manifest("pronunciation")
-    return {"research_only": True, "production_activation": False, "model_version": manifest.get("model_version"), "dataset": manifest.get("dataset"), "native_prediction_0_to_2": round(prediction, 6), "evidence_status": "NOT_ENOUGH_EVIDENCE", "score_range": None, "interpretation": "Research inference from a supplied feature vector only; no personal pronunciation score or range is activated."}
+    return {"model_identifier": "phase06.pronunciation.random_forest", "research_only": True, "production_activation": False, "model_version": manifest.get("model_version"), "dataset": manifest.get("dataset"), "algorithm": "Wav2Vec2 embeddings + Random Forest Regressor", "input_source": "precomputed Wav2Vec2 acoustic feature vector", "native_prediction_0_to_2": round(prediction, 6), "evidence_status": "NOT_ENOUGH_EVIDENCE", "score_range": None, "inference_latency_ms": round((perf_counter() - started) * 1000, 3), "limitations": ["The input is not live microphone-to-Wav2Vec2 inference.", "Personal weakest-phoneme ranking and calibrated score intervals remain disabled."], "interpretation": "Research inference from a supplied feature vector only; no personal pronunciation score or range is activated."}

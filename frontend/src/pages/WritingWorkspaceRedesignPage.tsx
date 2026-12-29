@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 import { EmptyState, PageFrame, PageHeader, Panel, PrimaryButton, ProgressBar, SecondaryButton, StatusMessage } from '../components/PagePrimitives'
-import { analyzeWritingDraft, evaluateWriting, getWritingCatalog, getWritingMistakes, getWritingResearchStatus, saveWritingVocabulary } from '../services/api'
+import { analyzeWritingDraft, evaluateWriting, getWritingCatalog, getWritingMistakes, getWritingResearchStatus, inferWritingResearch, saveWritingVocabulary } from '../services/api'
 import { correctionKey, unicodeOffsetToIndex } from '../services/writingAnnotations'
-import type { Feedback, WritingCatalog, WritingCorrectionCard, WritingDraftAnalysis, WritingExaminerResponse, WritingMistake, WritingResearchSummary, WritingTaskType, WritingType } from '../types/api'
+import type { Feedback, ResearchInferenceResponse, WritingCatalog, WritingCorrectionCard, WritingDraftAnalysis, WritingExaminerResponse, WritingMistake, WritingResearchSummary, WritingTaskType, WritingType } from '../types/api'
 
 type TaskDefinition = { id?: string; label: string; minimum: number; prompt: string; description: string; checklist: string[]; visual_type?: string | null; visual_data?: Record<string, unknown> | null; instructions?: string[]; source?: string }
 type DraftState = { responseText: string; elapsed: number; revision: number }
@@ -134,6 +134,8 @@ export function WritingWorkspaceRedesignPage() {
   const [submitting, setSubmitting] = useState(false)
   const [ignoredKeys, setIgnoredKeys] = useState<Set<string>>(new Set())
   const [acceptedCount, setAcceptedCount] = useState(0)
+  const [researchInference, setResearchInference] = useState<ResearchInferenceResponse | null>(null)
+  const [researchBusy, setResearchBusy] = useState(false)
   const analysisAbort = useRef<AbortController | null>(null)
   const lastAnalyzedText = useRef('')
   const catalogTasks = catalog ? (taskType === 'task2' ? catalog.task2 : writingType === 'academic' ? catalog.academic_task1 : catalog.general_task1) : []
@@ -256,6 +258,13 @@ export function WritingWorkspaceRedesignPage() {
     try { setResult(await evaluateWriting({ task_type: taskType, writing_type: writingType, prompt: task.prompt, response_text: draft.responseText, duration_seconds: draft.elapsed })) } catch (submitError) { setError(submitError instanceof Error ? submitError.message : 'Unable to evaluate this writing response') } finally { setSubmitting(false) }
   }
 
+  async function runWritingResearch() {
+    if (taskType !== 'task2') { setError('The trained research artifact is validated for Task 2 only.'); return }
+    if (words < 250) { setError('Write at least 250 words before running the Task 2 research estimate.'); return }
+    setResearchBusy(true); setError(''); setResearchInference(null)
+    try { setResearchInference(await inferWritingResearch(draft.responseText, task.prompt)) } catch (cause) { setError(cause instanceof Error ? cause.message : 'Writing research inference was unavailable') } finally { setResearchBusy(false) }
+  }
+
   function startNewDraft() {
     try { localStorage.removeItem(draftKey(writingType, taskType)) } catch { /* session state still resets */ }
     resetView()
@@ -303,7 +312,7 @@ export function WritingWorkspaceRedesignPage() {
           <label htmlFor="writing-redesign-response" className="sr-only">Writing response</label>
           <textarea id="writing-redesign-response" className="mt-5 min-h-[30rem] w-full rounded-2xl border border-[var(--shell-line)] bg-[var(--shell-control)] px-5 py-4 text-sm leading-7 text-[var(--shell-ink)] outline-none focus:border-[var(--shell-action)] focus:bg-[var(--shell-surface)]" value={draft.responseText} onChange={(event) => updateResponse(event.target.value)} placeholder="Write your complete answer here..." aria-describedby="writing-redesign-help" />
           <div id="writing-redesign-help" className="mt-3 flex flex-wrap justify-between gap-3 text-sm text-[var(--shell-muted)]"><span>Drafts autosave in this browser.</span><span>{words >= task.minimum ? 'Minimum reached' : `${task.minimum - words} words to minimum`}</span></div>
-          <div className="mt-5 flex flex-wrap gap-3"><SecondaryButton type="button" disabled={analysisBusy || words < task.minimum} onClick={() => void reviewDraft()}>{analysisBusy ? 'Reviewing...' : 'Review draft estimate'}</SecondaryButton><PrimaryButton type="button" disabled={submitting || words < task.minimum} onClick={() => void submit()}>{submitting ? 'Examining response...' : 'Submit to examiner'}</PrimaryButton><SecondaryButton type="button" onClick={startNewDraft}>Start new draft</SecondaryButton></div>
+          <div className="mt-5 flex flex-wrap gap-3"><SecondaryButton type="button" disabled={analysisBusy || words < task.minimum} onClick={() => void reviewDraft()}>{analysisBusy ? 'Reviewing...' : 'Review draft estimate'}</SecondaryButton><SecondaryButton type="button" disabled={researchBusy || taskType !== 'task2' || words < 250} onClick={() => void runWritingResearch()}>{researchBusy ? 'Running ML…' : 'Run ML Research Estimate'}</SecondaryButton><PrimaryButton type="button" disabled={submitting || words < task.minimum} onClick={() => void submit()}>{submitting ? 'Examining response...' : 'Submit to examiner'}</PrimaryButton><SecondaryButton type="button" onClick={startNewDraft}>Start new draft</SecondaryButton></div>
         </Panel>
 
         <aside>
@@ -316,6 +325,7 @@ export function WritingWorkspaceRedesignPage() {
         </aside>
       </div>
 
+      {researchInference && <Panel className="mt-8 border border-amber-200 bg-amber-50 p-6" aria-label="ML research result"><p className="text-xs font-bold uppercase tracking-[0.14em] text-amber-800">Custom-trained model output · separate from Groq feedback</p><h2 className="mt-2 text-xl font-bold text-amber-950">Task 2 research estimate: {researchInference.predicted_band?.toFixed(1)}</h2><p className="mt-2 text-sm leading-6 text-amber-900">{researchInference.interpretation}</p><p className="mt-2 text-xs text-amber-800">{researchInference.model_version} · {researchInference.algorithm} · {researchInference.inference_latency_ms} ms · {researchInference.uncertainty_status}</p><p className="mt-3 text-xs leading-5 text-amber-900">{researchInference.limitations?.join(' ')}</p></Panel>}
       {result && <Panel className="mt-8 p-6 sm:p-8"><div className="flex flex-wrap items-center justify-between gap-4"><div><p className="text-sm font-semibold text-[var(--shell-action)]">Final assessment report</p><h2 className="mt-2 text-2xl font-extrabold text-[var(--shell-ink)]">{result.task_type === 'task1' ? 'Task 1' : 'Task 2'} · {result.word_count} words</h2></div><Link to={`/practice/results/${result.session.id}`} className="inline-flex min-h-11 items-center rounded-lg border border-[var(--shell-line)] bg-[var(--shell-surface)] px-4 py-2.5 text-sm font-bold text-[var(--shell-ink)] hover:bg-[var(--shell-hover)]">Open saved result</Link></div><div className="mt-6"><FeedbackPanel feedback={result.feedback} /></div></Panel>}
     </PageFrame>
   )

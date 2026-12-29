@@ -33,3 +33,6 @@ If Ollama, speech hardware, or a microphone is unavailable, demonstrate the capt
 `docs/final/screenshots/`, `docs/final/openapi.json`, `docs/PHASE06_COMPLETION_REPORT.md`, `docs/PHASE07_1_BLOCKER_RESOLUTION_REPORT.md`, and the model manifests under the ignored local runtime directory.
 
 The fresh final acceptance checklist and conditional hardware status are in `docs/final/manual-testing/01_FINAL_MANUAL_TEST_CHECKLIST.md` and `10_FINAL_ACCEPTANCE_REPORT.md`.
+# Practical three-model website demonstration
+
+For the current live controls and five-minute viva sequence, use `THREE_ML_MODELS_LIVE_DEMONSTRATION_GUIDE.md`. It documents the exact pages, buttons, protected endpoints, actual artifact outputs, and research limitations.

@@ -135,3 +135,21 @@ were started in this recovery session.
 - Captured approved-reference and after screenshots for Digital Library and Speaking at 1920x1080, 1440x900, 1366x768, 1280x720, and 390x844 under `docs/final/visual-restoration/library-speaking/`.
 - Targeted browser restoration and cross-page regression passed with zero console/page errors and no mobile horizontal overflow; TypeScript and Vite production build passed.
 - The approved HTML SHA-256 remains unchanged. Phase 09 was not started.
+
+## Practical three-model website integration
+
+- Added compact authenticated research controls to Study Plan (`/learning-plan`), Pronunciation Lab (`/pronunciation`), and Writing Task 2 (`/writing`) using the existing verified Phase 06 inference endpoints.
+- Added model identifier, algorithm, input source, inference latency, and limitation fields to the shared research response contract.
+- Preserved the OULAD fixed-cutoff support report, pronunciation `NOT_ENOUGH_EVIDENCE` gate, writing `NOT_VALIDATED` gate, and separation from Groq/Ollama feedback.
+- Phase 06 runtime/API tests: 29 passed, 1 skipped; TypeScript and Vite build passed.
+- The specified `ielts-coach-3d (2).html` reference remains missing and was not substituted. No live microphone-to-Wav2Vec2 extraction or authorized OULAD row fixture was available; both limitations are explicitly exposed.
+- Demonstration guide: `docs/final/THREE_ML_MODELS_LIVE_DEMONSTRATION_GUIDE.md`. Integration report: `docs/final/PRACTICAL_ML_WEBSITE_INTEGRATION_REPORT.md`.
+
+## Practical three-model website integration
+
+- Added compact authenticated research controls to Study Plan (`/learning-plan`), Pronunciation Lab (`/pronunciation`), and Writing Task 2 (`/writing`) using the existing verified Phase 06 inference endpoints.
+- Added model identifier, algorithm, input source, inference latency, and limitation fields to the shared research response contract.
+- Preserved the OULAD fixed-cutoff support report, pronunciation `NOT_ENOUGH_EVIDENCE` gate, writing `NOT_VALIDATED` gate, and separation from Groq/Ollama feedback.
+- Phase 06 runtime/API tests: 29 passed, 1 skipped; TypeScript and Vite build passed.
+- The specified `ielts-coach-3d (2).html` reference remains missing and was not substituted. No live microphone-to-Wav2Vec2 extraction or authorized OULAD row fixture was available; both limitations are explicitly exposed.
+- Demonstration guide: `docs/final/THREE_ML_MODELS_LIVE_DEMONSTRATION_GUIDE.md`. Integration report: `docs/final/PRACTICAL_ML_WEBSITE_INTEGRATION_REPORT.md`.

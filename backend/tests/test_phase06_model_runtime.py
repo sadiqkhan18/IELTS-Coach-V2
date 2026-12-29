@@ -39,11 +39,18 @@ def test_early_warning_uses_actual_artifact_but_is_not_production() -> None:
     assert result["production_activation"] is False
     assert result["prediction"] in (0, 1)
     assert 0 <= result["probability"] <= 1
+    assert result["model_identifier"] == "phase06.early_warning.random_forest"
+    assert result["inference_latency_ms"] >= 0
 
 
 def test_early_warning_rejects_incomplete_feature_contract() -> None:
     with pytest.raises(ValueError, match="Missing approved"):
         infer_early_warning({})
+
+    invalid = _early_features()
+    invalid["unexpected"] = 1.0
+    with pytest.raises(ValueError, match="Unsupported"):
+        infer_early_warning(invalid)
 
 
 def test_writing_artifact_requires_research_minimum_and_stays_gated() -> None:
@@ -53,6 +60,8 @@ def test_writing_artifact_requires_research_minimum_and_stays_gated() -> None:
     assert result["research_only"] is True
     assert result["production_activation"] is False
     assert result["uncertainty_status"] == "NOT_VALIDATED"
+    assert result["model_identifier"] == "phase06.writing.tfidf_ridge"
+    assert result["inference_latency_ms"] >= 0
 
 
 def test_pronunciation_artifact_preserves_uncertainty_gate() -> None:
@@ -62,3 +71,5 @@ def test_pronunciation_artifact_preserves_uncertainty_gate() -> None:
     assert result["research_only"] is True
     assert result["evidence_status"] == "NOT_ENOUGH_EVIDENCE"
     assert result["score_range"] is None
+    assert result["model_identifier"] == "phase06.pronunciation.random_forest"
+    assert result["inference_latency_ms"] >= 0

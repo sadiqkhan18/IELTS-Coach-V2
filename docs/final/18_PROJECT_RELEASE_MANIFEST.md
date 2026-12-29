@@ -23,6 +23,10 @@ Fresh evidence and the owner-confirmation gate are in `docs/final/manual-testing
 ## Source checkpoint
 
 The old project `D:\IELTS PROJECT` is read-only reference material. The active V2 tree is the only implementation/release source. The approved HTML remains byte-identical to its recorded baseline.
+
+## Three-model website integration
+
+The sanitized release documentation includes `PRACTICAL_ML_WEBSITE_INTEGRATION_REPORT.md` and `THREE_ML_MODELS_LIVE_DEMONSTRATION_GUIDE.md`. Model binaries remain excluded from the release archive; extracted artifact fingerprints and setup/inference instructions are documented. The external model archive path named by the owner was not present in this workspace, and no replacement archive was created.
 ## Final restoration evidence
 
 The restoration report is docs/final/FINAL_DESIGN_AND_FUNCTIONAL_REPAIR_REPORT.md. Visual evidence is under docs/final/visual-restoration/ with approved-reference, baseline, and after captures plus JSON metadata. The active source preserves the approved HTML hash, 19 real shared PDFs, research-model safeguards, and ignored credentials. The final browser regression and isolated production build passed; physical microphone, live STT, and audible playback remain owner-confirmed manual gates. Do not package backend/.env, private data, recordings, caches, or build-check output.

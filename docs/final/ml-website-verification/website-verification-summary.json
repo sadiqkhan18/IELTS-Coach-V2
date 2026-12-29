@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-12-29T06:48:06.879Z",
+  "routes": [
+    "/learning-plan",
+    "/writing",
+    "/pronunciation"
+  ],
+  "controls_executed": [
+    "Run prediction",
+    "Run ML Research Estimate",
+    "Run research inference"
+  ],
+  "pronunciation_mode": "precomputed feature-vector-only; not live audio-to-Wav2Vec2",
+  "console_error_count": 0,
+  "page_error_count": 0,
+  "console_errors": [],
+  "page_errors": []
+}

@@ -172,6 +172,18 @@ export function getWritingResearchStatus() {
   return request<WritingResearchSummary>('/writing/research')
 }
 
+export function inferEarlyWarningResearch(features: Record<string, number>) {
+  return request<import('../types/api').ResearchInferenceResponse>('/ml/research/early-warning/infer', { method: 'POST', body: JSON.stringify({ features }) })
+}
+
+export function inferPronunciationResearch(embedding: number[], basePhoneme: string, durationSeconds: number) {
+  return request<import('../types/api').ResearchInferenceResponse>('/ml/research/pronunciation/infer', { method: 'POST', body: JSON.stringify({ embedding, base_phoneme: basePhoneme, duration_seconds: durationSeconds }) })
+}
+
+export function inferWritingResearch(essay: string, question: string) {
+  return request<import('../types/api').ResearchInferenceResponse>('/ml/research/writing/infer', { method: 'POST', body: JSON.stringify({ essay, question }) }, 45_000)
+}
+
 export function getAdaptivePlan(options: { examDate?: string; dailyMinutes?: number; includeAi?: boolean } = {}) {
   const params = new URLSearchParams()
   if (options.examDate) params.set('exam_date', options.examDate)

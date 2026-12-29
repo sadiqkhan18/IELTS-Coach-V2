@@ -34,6 +34,7 @@ class MLPredictionResponse(BaseModel):
 
 
 class ResearchInferenceResponse(BaseModel):
+    model_identifier: str | None = None
     research_only: bool = True
     production_activation: bool = False
     model_version: str | None = None
@@ -48,6 +49,10 @@ class ResearchInferenceResponse(BaseModel):
     score_range: dict[str, float] | None = None
     uncertainty_status: str | None = None
     interpretation: str
+    algorithm: str | None = None
+    input_source: str | None = None
+    inference_latency_ms: float | None = None
+    limitations: list[str] = Field(default_factory=list)
 
 
 class EarlyWarningResearchInferenceRequest(BaseModel):

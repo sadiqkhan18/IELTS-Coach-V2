@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { EmptyState, PageFrame, PageHeader, StatusMessage } from '../components/PagePrimitives'
-import { getAdaptivePlan, getLearningSupportReport, getPreferences } from '../services/api'
-import type { ActivitySupportReport, AdaptivePlan, SkillName } from '../types/api'
+import { EmptyState, PageFrame, PageHeader, PrimaryButton, StatusMessage } from '../components/PagePrimitives'
+import { getAdaptivePlan, getLearningSupportReport, getPreferences, inferEarlyWarningResearch } from '../services/api'
+import type { ActivitySupportReport, AdaptivePlan, ResearchInferenceResponse, SkillName } from '../types/api'
 
 const skillStyles: Record<SkillName, { badge: string; value: string }> = {
   speaking: { badge: 'bg-teal-50 text-teal-700', value: 'text-teal-700' },
@@ -13,6 +13,7 @@ const skillStyles: Record<SkillName, { badge: string; value: string }> = {
 }
 
 const browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+const earlyWarningFeatureNames = ['total_clicks', 'active_days', 'unique_resources', 'interaction_count', 'first_active_day', 'max_daily_clicks', 'avg_clicks_per_active_day', 'week1_clicks', 'week2_clicks', 'week3_clicks', 'week4_clicks', 'active_weeks', 'days_since_last_activity']
 
 function inputValueInTimeZone(value: Date, timeZone: string) {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(value)
@@ -35,6 +36,10 @@ export function LearningPlanRedesignPage() {
   const [supportError, setSupportError] = useState('')
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(true)
+  const [earlyFeatures, setEarlyFeatures] = useState<Record<string, string>>(() => Object.fromEntries(earlyWarningFeatureNames.map((name) => [name, ''])))
+  const [earlyResult, setEarlyResult] = useState<ResearchInferenceResponse | null>(null)
+  const [earlyBusy, setEarlyBusy] = useState(false)
+  const [earlyError, setEarlyError] = useState('')
 
   useEffect(() => {
     getAdaptivePlan()
@@ -62,6 +67,13 @@ export function LearningPlanRedesignPage() {
     }
   }
 
+  async function runEarlyWarningResearch() {
+    const features = Object.fromEntries(earlyWarningFeatureNames.map((name) => [name, Number(earlyFeatures[name])]))
+    if (earlyWarningFeatureNames.some((name) => !Number.isFinite(features[name]))) { setEarlyError('Enter all 13 numeric OULAD features. These values must come from a compatible research record, not IELTS activity counts.'); return }
+    setEarlyBusy(true); setEarlyError(''); setEarlyResult(null)
+    try { setEarlyResult(await inferEarlyWarningResearch(features)) } catch (cause) { setEarlyError(cause instanceof Error ? cause.message : 'Research inference was unavailable') } finally { setEarlyBusy(false) }
+  }
+
   return (
     <PageFrame>
       <PageHeader
@@ -87,6 +99,14 @@ export function LearningPlanRedesignPage() {
           {supportError && <p className="mt-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800" role="alert">{supportError}</p>}
           {supportReport && <div className="mt-5 grid gap-4 lg:grid-cols-[.7fr_1.3fr]"><div className="rounded-xl bg-slate-950 p-5 text-white"><div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs font-bold uppercase tracking-[0.12em] text-teal-300">{supportReport.status.replace(/_/g, ' ')}</p>{supportReport.activity_only && <span className="rounded-full bg-amber-300/20 px-2.5 py-1 text-[11px] font-bold text-amber-200">Activity only</span>}</div><p className="mt-3 text-sm leading-6 text-slate-300">{supportReport.explanation}</p><dl className="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-5"><div><dt className="text-slate-400">Events</dt><dd className="mt-1 text-lg font-bold">{supportReport.eligible_event_count}</dd></div><div><dt className="text-slate-400">Sessions</dt><dd className="mt-1 text-lg font-bold">{supportReport.eligible_session_count}</dd></div><div><dt className="text-slate-400">Eligible scores</dt><dd className="mt-1 text-lg font-bold">{supportReport.eligible_scores_count}</dd></div><div><dt className="text-slate-400">Missing time</dt><dd className="mt-1 text-lg font-bold">{supportReport.scores_missing_availability_count}</dd></div><div><dt className="text-slate-400">After cutoff</dt><dd className="mt-1 text-lg font-bold">{supportReport.scores_available_after_cutoff_count}</dd></div></dl></div><div className="rounded-xl bg-slate-50 p-5"><p className="text-sm font-bold text-slate-900">Recommended next steps</p><ul className="mt-3 space-y-2 text-sm leading-6 text-slate-600">{supportReport.recommended_actions.map((action) => <li key={action}>→ {action}</li>)}</ul><p className="mt-4 text-sm leading-6 text-slate-700">{supportReport.score_availability_explanation}</p><p className="mt-4 text-xs leading-5 text-slate-500">Cutoff: {formatInTimeZone(supportReport.cutoff_at_utc, supportReport.cutoff_timezone)} ({supportReport.cutoff_timezone}) · UTC {formatInTimeZone(supportReport.cutoff_at_utc, 'UTC')} · report {supportReport.report_id}</p><details className="mt-3 text-xs text-slate-500"><summary className="cursor-pointer font-bold">Score policy</summary><p className="mt-2 leading-5">{supportReport.score_policy}</p></details></div></div>}
         </section>
+        <details className="mt-6 rounded-2xl border border-[var(--shell-line)] bg-[var(--shell-surface)] p-5" aria-label="ML Research Prediction">
+          <summary className="cursor-pointer text-sm font-bold text-[var(--shell-ink)]">ML Research Prediction <span className="ml-2 text-xs font-semibold text-[var(--shell-muted)]">Research only · OULAD Random Forest</span></summary>
+          <div className="mt-4 rounded-xl bg-[var(--shell-control)] p-4 text-sm leading-6 text-[var(--shell-muted)]">This executes the verified OULAD model with its exact 13-feature contract. It is not a prediction about the logged-in IELTS learner. No authorized OULAD row is bundled here, so enter a compatible research vector only; do not map IELTS activity counts into these fields.</div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{earlyWarningFeatureNames.map((name) => <label key={name} className="text-xs font-bold text-[var(--shell-muted)]">{name}<input type="number" step="any" value={earlyFeatures[name]} onChange={(event) => setEarlyFeatures((current) => ({ ...current, [name]: event.target.value }))} className="mt-1 min-h-9 w-full rounded-lg border border-[var(--shell-line)] bg-[var(--shell-surface)] px-2 py-1.5 text-sm text-[var(--shell-ink)]" /></label>)}</div>
+          <div className="mt-4 flex flex-wrap items-center gap-3"><PrimaryButton type="button" disabled={earlyBusy} onClick={() => void runEarlyWarningResearch()}>{earlyBusy ? 'Running model…' : 'Run prediction'}</PrimaryButton><span className="text-xs text-[var(--shell-muted)]">Fixed OULAD cutoff: day 30 · threshold 0.45</span></div>
+          {earlyError && <p className="mt-3 text-sm text-rose-700" role="alert">{earlyError}</p>}
+          {earlyResult && <div className="mt-4 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-950"><p className="font-bold">Prediction: {earlyResult.prediction === 1 ? 'Fail/Withdrawn warning' : 'Pass/Distinction class'} · probability {earlyResult.probability?.toFixed(4)} · threshold {earlyResult.threshold}</p><p className="mt-2">{earlyResult.interpretation}</p><p className="mt-2 text-xs">{earlyResult.model_version} · {earlyResult.inference_latency_ms} ms · {earlyResult.limitations?.join(' ')}</p></div>}
+        </details>
       </>}
     </PageFrame>
   )

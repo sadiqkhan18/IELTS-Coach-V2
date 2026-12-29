@@ -40,3 +40,6 @@ For the final hardware acceptance procedure, see `manual-testing/02_PHYSICAL_HAR
 The Dashboard keeps its four summary cells and four skill cards; a blank practice rhythm is an honest no-activity state. Digital Library filters are fixed to All, Academic, General, Grammar, Vocabulary, Reading, Writing, Speaking, Listening, Pronunciation, and Saved, and the directory keeps the real compact book covers. Phoneme Practice keeps all 44 lessons and places the selected lesson before the grid.
 
 Listening displays one active question at a time. Use Previous and Next question to review answers; answers remain selected and the timer continues. Section changes clean up playback, and browser synthetic audio is labelled as synthetic. Speaking preserves a failed recording for retry. Actual transcription and audible playback still require microphone/speaker confirmation and an authorized consented provider or configured local Whisper resource.
+# Three trained ML research demonstrations
+
+The Study Plan, Pronunciation Lab, and Writing Task 2 pages contain compact research-only controls for the three verified trained artifacts. Use `THREE_ML_MODELS_LIVE_DEMONSTRATION_GUIDE.md` for the exact steps. These outputs are experimental, separate from Groq coaching, and never official IELTS scores.
