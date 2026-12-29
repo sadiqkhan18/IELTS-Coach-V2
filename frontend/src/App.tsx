@@ -3,10 +3,9 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { ApprovedAppShell as AppShell } from './components/ApprovedAppShell'
-import { LandingPage } from './pages/LandingPage'
-import { LoginPage } from './pages/LoginPage'
-import { RegisterPage } from './pages/RegisterPage'
-import { useBackendHealth } from './hooks/useBackendHealth'
+import { StudyDeskHomePage } from './StudyDeskHomePage'
+import { StudyDeskSignInPage } from './StudyDeskSignInPage'
+import { StudyDeskSignUpPage } from './StudyDeskSignUpPage'
 
 const DashboardEvidencePage = lazy(() => import('./pages/DashboardCompactPage').then((module) => ({ default: module.DashboardCompactPage })))
 const PracticeHubRedesignPage = lazy(() => import('./pages/PracticeHubRedesignPage').then((module) => ({ default: module.PracticeHubRedesignPage })))
@@ -39,15 +38,13 @@ const LibraryPage = lazy(() => import('./pages/LibraryExactRestoredPage').then((
 const LibraryReaderPage = lazy(() => import('./pages/LibraryReaderPage').then((module) => ({ default: module.LibraryReaderPage })))
 
 function App() {
-  const { status, health } = useBackendHealth()
-
   return (
     <BrowserRouter>
       <Suspense fallback={<div className="min-h-screen bg-[var(--shell-background)] p-8 text-sm font-semibold text-[var(--shell-muted)]">Loading workspace...</div>}>
         <Routes>
-          <Route path="/" element={<LandingPage status={status} health={health} />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/" element={<StudyDeskHomePage />} />
+          <Route path="/login" element={<StudyDeskSignInPage />} />
+          <Route path="/register" element={<StudyDeskSignUpPage />} />
           <Route element={<ProtectedRoute />}>
             <Route element={<AppShell />}>
             <Route path="/dashboard" element={<DashboardEvidencePage />} />

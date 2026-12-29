@@ -1,6 +1,7 @@
 import type { ActivitySupportReport, AdaptivePlan, AlignmentJobResponse, AuthResponse, CloudQuotaStatus, DashboardOverview, DashboardSummary, DiagnosticQuestion, DiagnosticResult, HealthResponse, LibraryAssistantResponse, LibraryBook, LibraryBookmark, LibraryCollection, LibraryDetail, LibraryHighlight, LibraryNote, ListeningAdvancedGrade, ListeningAdvancedTest, ListeningAnswerValue, ListeningGrade, ListeningHistoryItem, ListeningMistake, ListeningMock, ListeningMockGrade, ListeningModule, ListeningTestSummary, MLResearchStatus, MLPrediction, PhonemeLesson, PhonemeProgress, PhonemeQuizResponse, PhonemeSummary, PracticeActivity, PracticeSession, Preferences, PronunciationAssessment, PronunciationEvidence, PronunciationStatus, ReadingGrade, ReadingMistake, ReadingPassage, ReadingReadAloudResponse, ReadingTest, ReadingTestGrade, ReadingWordRetryResponse, SpeakingCatalog, SpeakingExaminerResponse, SpeakingHistoryItem, SpeakingMistake, SpeakingMockComplete, SpeakingPart, SpeechAnalysis, SpeechStatus, TranscriptionResponse, TutorConversation, TutorConversationDetail, TutorLearningSummary, TutorMessage, TutorQuiz, TutorQuizAnswerResult, User, VocabularyCatalogResponse, VocabularyEntry, VocabularyNotebookEntry, VocabularyQuiz, VocabularyQuizResult, VocabularySummary, WritingCatalog, WritingDraftAnalysis, WritingExaminerResponse, WritingMistake, WritingMockResponse, WritingResearchSummary, WritingTaskType, WritingType } from '../types/api'
 
 import type { GrammarSession, GrammarSessionHistory, GrammarSubmitResult, GrammarTopic } from '../types/api'
+import { getToken } from './auth'
 
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8001').replace(/\/$/, '')
 const DEFAULT_REQUEST_TIMEOUT_MS = 30_000
@@ -29,7 +30,7 @@ async function fetchWithTimeout(input: RequestInfo | URL, options: RequestInit =
 
 async function uploadMultipart<T>(path: string, formData: FormData, fallbackMessage: string, timeoutMs = AUDIO_REQUEST_TIMEOUT_MS, signal?: AbortSignal): Promise<T> {
   const headers = new Headers()
-  const token = localStorage.getItem('ielts_coach_token')
+  const token = getToken()
   if (token) headers.set('Authorization', `Bearer ${token}`)
   const response = await fetchWithTimeout(`${apiBaseUrl}${path}`, { method: 'POST', headers, body: formData, signal }, timeoutMs)
   const body = await response.json().catch(() => null) as { detail?: string } | null
@@ -50,7 +51,7 @@ export async function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
 async function request<T>(path: string, options: RequestInit = {}, timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS): Promise<T> {
   const headers = new Headers(options.headers)
   headers.set('Content-Type', 'application/json')
-  const token = localStorage.getItem('ielts_coach_token')
+  const token = getToken()
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
   const response = await fetchWithTimeout(`${apiBaseUrl}${path}`, { ...options, headers }, timeoutMs)
@@ -97,7 +98,7 @@ export function getLibraryBooks(filters: { query?: string; category?: string; so
 }
 export function getLibraryBook(bookId: number) { return request<LibraryDetail>(`/library/books/${bookId}`) }
 export async function fetchLibraryPdf(bookId: number, signal?: AbortSignal) {
-  const token = localStorage.getItem('ielts_coach_token')
+  const token = getToken()
   const headers = new Headers(); if (token) headers.set('Authorization', `Bearer ${token}`)
   const response = await fetchWithTimeout(`${apiBaseUrl}/library/books/${bookId}/pdf`, { headers, signal }, 60_000)
   if (!response.ok) throw new Error(`Unable to open PDF (${response.status})`)
@@ -222,7 +223,7 @@ export function getTutorWeeklySummary() {
 
 export async function synthesizeTutorSpeech(text: string): Promise<Blob> {
   const headers = new Headers({ 'Content-Type': 'application/json' })
-  const token = localStorage.getItem('ielts_coach_token')
+  const token = getToken()
   if (token) headers.set('Authorization', `Bearer ${token}`)
   const response = await fetchWithTimeout(`${apiBaseUrl}/speech/synthesize`, { method: 'POST', headers, body: JSON.stringify({ text }) }, AUDIO_REQUEST_TIMEOUT_MS)
   if (!response.ok) throw new Error(`Speech synthesis failed (${response.status})`)
@@ -332,7 +333,7 @@ export function saveSpeakingDifficultWord(sessionId: number, word: string, conte
 }
 
 export async function getSpeakingRecording(sessionId: number): Promise<Blob> {
-  const response = await fetch(`${apiBaseUrl}/speaking/history/${sessionId}/recording`, { headers: { Authorization: `Bearer ${localStorage.getItem('ielts_coach_token') ?? ''}` } })
+  const response = await fetch(`${apiBaseUrl}/speaking/history/${sessionId}/recording`, { headers: { Authorization: `Bearer ${getToken() ?? ''}` } })
   if (!response.ok) throw new Error(`Recording unavailable (${response.status})`)
   return response.blob()
 }
@@ -420,7 +421,7 @@ export function getReadingMistakes(limit = 50) {
 }
 
 export async function getReadAloudRecording(sessionId: number): Promise<Blob> {
-  const response = await fetch(`${apiBaseUrl}/reading/read-aloud/${sessionId}/recording`, { headers: { Authorization: `Bearer ${localStorage.getItem('ielts_coach_token') ?? ''}` } })
+  const response = await fetch(`${apiBaseUrl}/reading/read-aloud/${sessionId}/recording`, { headers: { Authorization: `Bearer ${getToken() ?? ''}` } })
   if (!response.ok) throw new Error(`Read-aloud recording unavailable (${response.status})`)
   return response.blob()
 }
@@ -432,7 +433,7 @@ export function getListeningPlaybackText(moduleId: string) {
 export async function playListeningAudio(moduleId: string): Promise<Blob> {
   const response = await fetch(`${apiBaseUrl}/modules/listening/${encodeURIComponent(moduleId)}/audio`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${localStorage.getItem('ielts_coach_token') ?? ''}` },
+    headers: { Authorization: `Bearer ${getToken() ?? ''}` },
   })
   if (!response.ok) {
     const body = await response.json().catch(() => null) as { detail?: string } | null
@@ -497,7 +498,7 @@ export async function analyzePronunciation(file: File, referenceText: string, re
 }
 
 export async function getPronunciationRecording(sessionId: number): Promise<Blob> {
-  const response = await fetch(`${apiBaseUrl}/pronunciation/history/${sessionId}/recording`, { headers: { Authorization: `Bearer ${localStorage.getItem('ielts_coach_token') ?? ''}` } })
+  const response = await fetch(`${apiBaseUrl}/pronunciation/history/${sessionId}/recording`, { headers: { Authorization: `Bearer ${getToken() ?? ''}` } })
   if (!response.ok) throw new Error(`Pronunciation recording unavailable (${response.status})`)
   return response.blob()
 }
@@ -505,7 +506,7 @@ export async function getPronunciationRecording(sessionId: number): Promise<Blob
 export async function synthesizeSpeech(text: string): Promise<Blob> {
   const response = await fetch(`${apiBaseUrl}/speech/synthesize`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ielts_coach_token') ?? ''}` },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken() ?? ''}` },
     body: JSON.stringify({ text }),
   })
   if (!response.ok) {

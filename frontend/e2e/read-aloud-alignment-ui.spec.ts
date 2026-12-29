@@ -6,7 +6,7 @@ async function register(page: Page) {
   await page.getByLabel('Full name').fill('Read Aloud Alignment Fixture')
   await page.getByLabel('Email address').fill(`read-aloud-${suffix}@example.test`)
   await page.getByLabel('Password').fill(`ReadAloud-${suffix}-Valid!`)
-  await page.getByLabel('Target band').fill('6.5')
+  await page.getByRole('button', { name: '6.5', exact: true }).click()
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(page).toHaveURL(/\/dashboard$/)
 }

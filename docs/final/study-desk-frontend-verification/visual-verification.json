@@ -1,0 +1,436 @@
+{
+  "previewPath": "D:\\IELTS-COACH-V2\\tmp\\study-desk-20261229-200334\\Preview.html",
+  "integratedBaseUrl": "http://127.0.0.1:5174",
+  "viewports": [
+    {
+      "name": "1920x1080",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "1440x900",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "1366x768",
+      "width": 1366,
+      "height": 768
+    },
+    {
+      "name": "390x844",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "results": [
+    {
+      "source": "original",
+      "page": "home",
+      "viewport": "1920x1080",
+      "url": "file:///D:/IELTS-COACH-V2/tmp/study-desk-20261229-200334/Preview.html",
+      "screenshot": "original-home-1920x1080.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach preview",
+        "bodyWidth": 1920,
+        "viewportWidth": 1920,
+        "bodyHeight": 1080,
+        "viewportHeight": 1080
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "original",
+      "page": "sign-in",
+      "viewport": "1920x1080",
+      "url": null,
+      "screenshot": "original-sign-in-1920x1080.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach preview",
+        "bodyWidth": 1920,
+        "viewportWidth": 1920,
+        "bodyHeight": 1128,
+        "viewportHeight": 1080
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "original",
+      "page": "sign-up",
+      "viewport": "1920x1080",
+      "url": null,
+      "screenshot": "original-sign-up-1920x1080.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach preview",
+        "bodyWidth": 1920,
+        "viewportWidth": 1920,
+        "bodyHeight": 1120,
+        "viewportHeight": 1080
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "integrated",
+      "page": "home",
+      "viewport": "1920x1080",
+      "url": "http://127.0.0.1:5174/",
+      "screenshot": "integrated-home-1920x1080.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+        "bodyWidth": 1920,
+        "viewportWidth": 1920,
+        "bodyHeight": 1080,
+        "viewportHeight": 1080
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "integrated",
+      "page": "sign-in",
+      "viewport": "1920x1080",
+      "url": "http://127.0.0.1:5174/login",
+      "screenshot": "integrated-sign-in-1920x1080.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+        "bodyWidth": 1920,
+        "viewportWidth": 1920,
+        "bodyHeight": 1080,
+        "viewportHeight": 1080
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "integrated",
+      "page": "sign-up",
+      "viewport": "1920x1080",
+      "url": "http://127.0.0.1:5174/register",
+      "screenshot": "integrated-sign-up-1920x1080.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+        "bodyWidth": 1920,
+        "viewportWidth": 1920,
+        "bodyHeight": 1080,
+        "viewportHeight": 1080
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "original",
+      "page": "home",
+      "viewport": "1440x900",
+      "url": "file:///D:/IELTS-COACH-V2/tmp/study-desk-20261229-200334/Preview.html",
+      "screenshot": "original-home-1440x900.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach preview",
+        "bodyWidth": 1440,
+        "viewportWidth": 1440,
+        "bodyHeight": 900,
+        "viewportHeight": 900
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "original",
+      "page": "sign-in",
+      "viewport": "1440x900",
+      "url": null,
+      "screenshot": "original-sign-in-1440x900.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach preview",
+        "bodyWidth": 1440,
+        "viewportWidth": 1440,
+        "bodyHeight": 948,
+        "viewportHeight": 900
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "original",
+      "page": "sign-up",
+      "viewport": "1440x900",
+      "url": null,
+      "screenshot": "original-sign-up-1440x900.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach preview",
+        "bodyWidth": 1440,
+        "viewportWidth": 1440,
+        "bodyHeight": 940,
+        "viewportHeight": 900
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "integrated",
+      "page": "home",
+      "viewport": "1440x900",
+      "url": "http://127.0.0.1:5174/",
+      "screenshot": "integrated-home-1440x900.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+        "bodyWidth": 1440,
+        "viewportWidth": 1440,
+        "bodyHeight": 900,
+        "viewportHeight": 900
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "integrated",
+      "page": "sign-in",
+      "viewport": "1440x900",
+      "url": "http://127.0.0.1:5174/login",
+      "screenshot": "integrated-sign-in-1440x900.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+        "bodyWidth": 1440,
+        "viewportWidth": 1440,
+        "bodyHeight": 900,
+        "viewportHeight": 900
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "integrated",
+      "page": "sign-up",
+      "viewport": "1440x900",
+      "url": "http://127.0.0.1:5174/register",
+      "screenshot": "integrated-sign-up-1440x900.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+        "bodyWidth": 1440,
+        "viewportWidth": 1440,
+        "bodyHeight": 900,
+        "viewportHeight": 900
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "original",
+      "page": "home",
+      "viewport": "1366x768",
+      "url": "file:///D:/IELTS-COACH-V2/tmp/study-desk-20261229-200334/Preview.html",
+      "screenshot": "original-home-1366x768.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach preview",
+        "bodyWidth": 1366,
+        "viewportWidth": 1366,
+        "bodyHeight": 768,
+        "viewportHeight": 768
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "original",
+      "page": "sign-in",
+      "viewport": "1366x768",
+      "url": null,
+      "screenshot": "original-sign-in-1366x768.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach preview",
+        "bodyWidth": 1366,
+        "viewportWidth": 1366,
+        "bodyHeight": 816,
+        "viewportHeight": 768
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "original",
+      "page": "sign-up",
+      "viewport": "1366x768",
+      "url": null,
+      "screenshot": "original-sign-up-1366x768.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach preview",
+        "bodyWidth": 1366,
+        "viewportWidth": 1366,
+        "bodyHeight": 808,
+        "viewportHeight": 768
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "integrated",
+      "page": "home",
+      "viewport": "1366x768",
+      "url": "http://127.0.0.1:5174/",
+      "screenshot": "integrated-home-1366x768.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+        "bodyWidth": 1366,
+        "viewportWidth": 1366,
+        "bodyHeight": 768,
+        "viewportHeight": 768
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "integrated",
+      "page": "sign-in",
+      "viewport": "1366x768",
+      "url": "http://127.0.0.1:5174/login",
+      "screenshot": "integrated-sign-in-1366x768.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+        "bodyWidth": 1366,
+        "viewportWidth": 1366,
+        "bodyHeight": 768,
+        "viewportHeight": 768
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "integrated",
+      "page": "sign-up",
+      "viewport": "1366x768",
+      "url": "http://127.0.0.1:5174/register",
+      "screenshot": "integrated-sign-up-1366x768.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+        "bodyWidth": 1366,
+        "viewportWidth": 1366,
+        "bodyHeight": 768,
+        "viewportHeight": 768
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "original",
+      "page": "home",
+      "viewport": "390x844",
+      "url": "file:///D:/IELTS-COACH-V2/tmp/study-desk-20261229-200334/Preview.html",
+      "screenshot": "original-home-390x844.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach preview",
+        "bodyWidth": 390,
+        "viewportWidth": 390,
+        "bodyHeight": 844,
+        "viewportHeight": 844
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "original",
+      "page": "sign-up",
+      "viewport": "390x844",
+      "url": null,
+      "screenshot": "original-sign-up-390x844.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach preview",
+        "bodyWidth": 390,
+        "viewportWidth": 390,
+        "bodyHeight": 884,
+        "viewportHeight": 844
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "original",
+      "page": "sign-in",
+      "viewport": "390x844",
+      "url": null,
+      "screenshot": "original-sign-in-390x844.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach preview",
+        "bodyWidth": 390,
+        "viewportWidth": 390,
+        "bodyHeight": 868,
+        "viewportHeight": 844
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "integrated",
+      "page": "home",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:5174/",
+      "screenshot": "integrated-home-390x844.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+        "bodyWidth": 390,
+        "viewportWidth": 390,
+        "bodyHeight": 844,
+        "viewportHeight": 844
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "integrated",
+      "page": "sign-in",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:5174/login",
+      "screenshot": "integrated-sign-in-390x844.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+        "bodyWidth": 390,
+        "viewportWidth": 390,
+        "bodyHeight": 844,
+        "viewportHeight": 844
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "source": "integrated",
+      "page": "sign-up",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:5174/register",
+      "screenshot": "integrated-sign-up-390x844.png",
+      "horizontalOverflow": false,
+      "metrics": {
+        "title": "IELTS-Coach | Your Personal AI IELTS Coach",
+        "bodyWidth": 390,
+        "viewportWidth": 390,
+        "bodyHeight": 844,
+        "viewportHeight": 844
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ]
+}

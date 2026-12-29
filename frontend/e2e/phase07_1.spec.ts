@@ -6,7 +6,7 @@ async function registerLearner(page: Page) {
   await page.getByLabel('Full name').fill('Phase 07.1 E2E Learner')
   await page.getByLabel('Email address').fill(`phase071-e2e-${suffix}@example.test`)
   await page.getByLabel('Password').fill(`Phase071-${suffix}-Valid!`)
-  await page.getByLabel('Target band').fill('6.5')
+  await page.getByRole('button', { name: '6.5', exact: true }).click()
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(page).toHaveURL(/\/dashboard$/)
   await expect(page.getByText('Practice rhythm')).toBeVisible()
