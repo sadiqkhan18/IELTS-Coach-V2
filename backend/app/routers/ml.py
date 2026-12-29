@@ -11,7 +11,7 @@ from app.schemas.ml import EarlyWarningResearchInferenceRequest, MLStatusRespons
 from app.schemas.intelligence import MLResearchStatus
 from app.services.ml_service import MLService
 from app.services.security import get_current_user
-from app.services.phase06_model_service import infer_early_warning, infer_pronunciation, infer_writing, manifest_status
+from app.services.phase06_model_service import Phase06ModelRuntimeError, infer_early_warning, infer_pronunciation, infer_writing, manifest_status
 
 router = APIRouter(prefix="/ml", tags=["ml"])
 ml_service = MLService()
@@ -50,6 +50,8 @@ def research_early_warning_infer(payload: EarlyWarningResearchInferenceRequest, 
         return ResearchInferenceResponse.model_validate(infer_early_warning(payload.features))
     except (FileNotFoundError, ValueError) as exc:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+    except Phase06ModelRuntimeError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
 
 
 @router.post("/research/writing/infer", response_model=ResearchInferenceResponse)
@@ -58,6 +60,8 @@ def research_writing_infer(payload: WritingResearchInferenceRequest, _: User = D
         return ResearchInferenceResponse.model_validate(infer_writing(payload.essay, payload.question))
     except (FileNotFoundError, ValueError) as exc:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+    except Phase06ModelRuntimeError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
 
 
 @router.post("/research/pronunciation/infer", response_model=ResearchInferenceResponse)
@@ -66,3 +70,5 @@ def research_pronunciation_infer(payload: PronunciationResearchInferenceRequest,
         return ResearchInferenceResponse.model_validate(infer_pronunciation(payload.embedding, payload.base_phoneme, payload.duration_seconds))
     except (FileNotFoundError, ValueError) as exc:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+    except Phase06ModelRuntimeError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc

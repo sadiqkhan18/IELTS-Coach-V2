@@ -34,6 +34,8 @@ class MLPredictionResponse(BaseModel):
 
 
 class ResearchInferenceResponse(BaseModel):
+    execution_id: str | None = None
+    artifact_sha256: str | None = None
     model_identifier: str | None = None
     research_only: bool = True
     production_activation: bool = False

@@ -41,6 +41,9 @@ def test_early_warning_uses_actual_artifact_but_is_not_production() -> None:
     assert 0 <= result["probability"] <= 1
     assert result["model_identifier"] == "phase06.early_warning.random_forest"
     assert result["inference_latency_ms"] >= 0
+    assert result["execution_id"].startswith("phase06-")
+    assert len(result["artifact_sha256"]) == 64
+    assert manifest_status()["early_warning"]["loaded"] is True
 
 
 def test_early_warning_rejects_incomplete_feature_contract() -> None:
@@ -73,3 +76,12 @@ def test_pronunciation_artifact_preserves_uncertainty_gate() -> None:
     assert result["score_range"] is None
     assert result["model_identifier"] == "phase06.pronunciation.random_forest"
     assert result["inference_latency_ms"] >= 0
+    assert result["execution_id"].startswith("phase06-")
+    assert len(result["artifact_sha256"]) == 64
+
+
+def test_pronunciation_rejects_non_finite_features() -> None:
+    embedding = [0.0] * 768
+    embedding[12] = float("nan")
+    with pytest.raises(ValueError, match="finite"):
+        infer_pronunciation(embedding, "AA", 1.2)
