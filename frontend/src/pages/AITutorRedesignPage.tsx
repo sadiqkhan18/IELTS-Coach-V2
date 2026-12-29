@@ -50,6 +50,7 @@ export function AITutorRedesignPage() {
   const chunks = useRef<Blob[]>([])
   const audio = useRef<HTMLAudioElement | null>(null)
   const audioUrl = useRef<string | null>(null)
+  const sendInFlight = useRef(false)
 
   useEffect(() => {
     const prompt = searchParams.get('prompt')
@@ -115,11 +116,12 @@ export function AITutorRedesignPage() {
   function stopSpeaking() { audio.current?.pause(); audio.current = null; cancelSyntheticSpeech(); setIsSpeaking(false) }
 
   async function sendContent(content: string) {
-    if (!content || !conversationId || isBusy) return
+    if (!content || !conversationId || isBusy || sendInFlight.current) return
+    sendInFlight.current = true
     setIsBusy(true); setError(''); setNotice(''); setInput(''); setQuizResult(null)
     const optimistic: TutorMessage = { id: Date.now(), role: 'user', content, tool_names: [], sources: [], actions: [], quiz: null, corrections: [], mode: activeMode, provider: 'browser', uncertainty: null, created_at: new Date().toISOString() }
     setMessages((current) => [...current, optimistic])
-    try { const response = await sendTutorMessage(conversationId, content, personalization, correctionPreference); setLastFailedContent(''); setMessages((current) => [...current, response]); void speakReply(response.content) } catch (cause) { setMessages((current) => current.filter((message) => message.id !== optimistic.id)); setLastFailedContent(content); setError(cause instanceof Error ? cause.message : 'Tutor response failed') } finally { setIsBusy(false) }
+    try { const response = await sendTutorMessage(conversationId, content, personalization, correctionPreference); setLastFailedContent(''); setMessages((current) => [...current, response]); void speakReply(response.content) } catch (cause) { setMessages((current) => current.filter((message) => message.id !== optimistic.id)); setLastFailedContent(content); setError(cause instanceof Error ? cause.message : 'Tutor response failed') } finally { sendInFlight.current = false; setIsBusy(false) }
   }
 
   async function send() { await sendContent(input.trim()) }

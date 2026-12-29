@@ -123,7 +123,7 @@ def send_message(
         except CloudQuotaExceeded as exc:
             raise HTTPException(status_code=429, detail=str(exc), headers={"Retry-After": str(exc.retry_after_seconds)}) from exc
     db.add(user_message)
-    history = [{"role": item.role, "content": item.content} for item in conversation.messages[-8:]]
+    history = [{"role": item.role, "content": item.content} for item in conversation.messages[-6:]]
     result = tutor_service.reply(db, current_user, content, personalization, cloud_consent, payload.correction_preference, history)
     assistant_message = TutorMessage(
         conversation_id=conversation.id,

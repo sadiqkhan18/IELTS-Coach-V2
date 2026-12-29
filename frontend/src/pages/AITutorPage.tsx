@@ -18,6 +18,7 @@ export function AITutorPage() {
   const [quizResult, setQuizResult] = useState<TutorQuizAnswerResult | null>(null)
   const recorder = useRef<MediaRecorder | null>(null)
   const chunks = useRef<Blob[]>([])
+  const sendInFlight = useRef(false)
 
   async function loadConversation(id: number) {
     const conversation = await getTutorConversation(id)
@@ -48,7 +49,8 @@ export function AITutorPage() {
 
   async function send() {
     const content = input.trim()
-    if (!content || !conversationId || isBusy) return
+    if (!content || !conversationId || isBusy || sendInFlight.current) return
+    sendInFlight.current = true
     setIsBusy(true); setError(''); setInput(''); setQuizResult(null)
     const optimistic: TutorMessage = { id: Date.now(), role: 'user', content, tool_names: [], sources: [], actions: [], quiz: null, created_at: new Date().toISOString() }
     setMessages((current) => [...current, optimistic])
@@ -57,7 +59,7 @@ export function AITutorPage() {
       setMessages((current) => [...current, response])
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Tutor response failed')
-    } finally { setIsBusy(false) }
+    } finally { sendInFlight.current = false; setIsBusy(false) }
   }
 
   async function startRecording() {

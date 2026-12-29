@@ -29,7 +29,7 @@ class OllamaService:
         self.base_url = (base_url or settings.ollama_base_url).rstrip("/")
         self.model = model or settings.ollama_model
 
-    def generate_json(self, prompt: str) -> dict[str, Any]:
+    def generate_json(self, prompt: str, system_prompt: str | None = None, max_completion_tokens: int | None = None) -> dict[str, Any]:
         if not self.base_url:
             raise OllamaError("OLLAMA_BASE_URL is not configured")
 
@@ -39,14 +39,14 @@ class OllamaService:
             data=json.dumps(
                 {
                     "model": self.model,
-                    "prompt": prompt,
+                    "prompt": f"{system_prompt}\n\n{prompt}" if system_prompt else prompt,
                     "stream": False,
                     "format": "json",
                     "think": settings.ollama_think,
                     "keep_alive": "10m",
                     "options": {
                         "temperature": 0.2,
-                        "num_predict": settings.ollama_num_predict,
+                        "num_predict": min(max_completion_tokens or settings.ollama_num_predict, settings.ollama_num_predict),
                     },
                 }
             ).encode("utf-8"),

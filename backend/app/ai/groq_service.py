@@ -175,7 +175,7 @@ class GroqService:
             raise GroqError("Groq completion JSON must be an object")
         return parsed
 
-    def _chat_payload(self, prompt: str, system_prompt: str | None) -> dict[str, Any]:
+    def _chat_payload(self, prompt: str, system_prompt: str | None, max_completion_tokens: int | None = None) -> dict[str, Any]:
         messages: list[dict[str, str]] = []
         if system_prompt:
             messages.append({"role": "system", "content": system_prompt})
@@ -184,16 +184,16 @@ class GroqService:
             "model": self.model,
             "messages": messages,
             "temperature": 0.2,
-            "max_completion_tokens": min(self.max_response_chars, 8_000),
+            "max_completion_tokens": min(max_completion_tokens or self.max_response_chars, 8_000),
             "response_format": {"type": "json_object"},
         }
 
-    def generate_json(self, prompt: str, system_prompt: str | None = None) -> dict[str, Any]:
-        payload = self._request("chat/completions", self._chat_payload(prompt, system_prompt))
+    def generate_json(self, prompt: str, system_prompt: str | None = None, max_completion_tokens: int | None = None) -> dict[str, Any]:
+        payload = self._request("chat/completions", self._chat_payload(prompt, system_prompt, max_completion_tokens))
         return self._parse_completion(payload, self.max_response_chars)
 
-    async def generate_json_async(self, prompt: str, system_prompt: str | None = None) -> dict[str, Any]:
-        payload = await self._async_request("chat/completions", self._chat_payload(prompt, system_prompt))
+    async def generate_json_async(self, prompt: str, system_prompt: str | None = None, max_completion_tokens: int | None = None) -> dict[str, Any]:
+        payload = await self._async_request("chat/completions", self._chat_payload(prompt, system_prompt, max_completion_tokens))
         return self._parse_completion(payload, self.max_response_chars)
 
     def list_models(self) -> list[str]:

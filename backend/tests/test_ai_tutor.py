@@ -2,7 +2,7 @@
 
 from types import SimpleNamespace
 
-from app.services.tutor_service import TOOL_REGISTRY, TutorService, _conversation_corrections, _select_tools, generate_quiz, serialize_message
+from app.services.tutor_service import TOOL_REGISTRY, TutorService, _compact_answer, _conversation_corrections, _select_tools, generate_quiz, serialize_message
 
 
 def test_tutor_tool_selection_is_bounded_and_context_oriented() -> None:
@@ -96,6 +96,15 @@ def test_english_teacher_patterns_cover_common_learner_sentences() -> None:
         assert corrections[0]["roman_urdu_explanation"]
 
 
+def test_multiple_errors_are_corrected_without_grading_roman_urdu() -> None:
+    corrections = _conversation_corrections("Yesterday I go to university. She don't like reading books.")
+
+    assert len(corrections) == 2
+    assert corrections[0]["suggestion"] == "Yesterday I went to university"
+    assert corrections[1]["suggestion"] == "She doesn’t like reading books"
+    assert _conversation_corrections("Mujhe English practice karni hai") == []
+
+
 def test_common_english_teacher_correction_does_not_call_provider(monkeypatch) -> None:
     def fail_provider(**_kwargs):
         raise AssertionError("supported sentence corrections should not call the model")
@@ -112,3 +121,50 @@ def test_common_english_teacher_correction_does_not_call_provider(monkeypatch) -
     assert result["source"] == "rule_based_grammar"
     assert result["mode"] == "english_teacher"
     assert result["corrections"][0]["suggestion"] == "I want to improve my English"
+
+
+def test_ordinary_provider_reply_is_compact_and_asks_at_most_one_question(monkeypatch) -> None:
+    captured: dict[str, object] = {}
+
+    class FakeProvider:
+        provider_name = "groq"
+        model = "openai/gpt-oss-20b"
+
+    def fake_generate(_provider, prompt, system_prompt, max_completion_tokens):
+        captured.update(prompt=prompt, system_prompt=system_prompt, max_completion_tokens=max_completion_tokens)
+        return {"answer": "Here is a useful strategy. Practise one skill at a time. Keep an error log. Would you like a speaking example?", "follow_up_question": "Would you like a writing example?", "corrections": []}, FakeProvider(), False
+
+    monkeypatch.setattr("app.services.tutor_service.get_model_provider", lambda **_kwargs: FakeProvider())
+    monkeypatch.setattr("app.services.tutor_service.generate_json_with_fallback", fake_generate)
+    result = TutorService().reply(None, SimpleNamespace(full_name="English Learner"), "What is a good IELTS strategy?", False)
+
+    assert len(result["content"].split()) <= 60
+    assert result["content"].count("?") <= 1
+    assert captured["max_completion_tokens"] == 320
+    assert "2–4 short sentences" in captured["system_prompt"]
+
+
+def test_correct_sentence_does_not_receive_an_invented_correction(monkeypatch) -> None:
+    class FakeProvider:
+        provider_name = "ollama"
+        model = "qwen3:4b"
+
+    monkeypatch.setattr("app.services.tutor_service.get_model_provider", lambda **_kwargs: FakeProvider())
+    monkeypatch.setattr(
+        "app.services.tutor_service.generate_json_with_fallback",
+        lambda *_args, **_kwargs: ({"answer": "That sentence is correct.", "corrections": []}, FakeProvider(), False),
+    )
+    result = TutorService().reply(None, SimpleNamespace(full_name="English Learner"), "I agree with you.", False)
+
+    assert result["corrections"] == []
+    assert result["content"] == "That sentence is correct."
+
+
+def test_answer_normalizer_removes_repeated_sentences_and_headings() -> None:
+    answer = "### Answer\nPractise daily. Practise daily. Use short tasks. Track mistakes. Ask for feedback. Extra sentence."
+
+    assert _compact_answer(answer) == "Practise daily. Use short tasks. Track mistakes. Ask for feedback."
+
+
+def test_answer_normalizer_removes_unnecessary_no_correction_disclaimer() -> None:
+    assert _compact_answer("Great to hear! ' No corrections needed here.") == "Great to hear!"

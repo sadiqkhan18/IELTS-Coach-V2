@@ -24,6 +24,7 @@ def generate_json_with_fallback(
     provider: OllamaService | GroqService,
     prompt: str,
     system_prompt: str | None = None,
+    max_completion_tokens: int | None = None,
 ) -> tuple[dict[str, Any], OllamaService | GroqService, bool]:
     """Make one primary request and, only for Groq failures, one local retry.
 
@@ -33,17 +34,21 @@ def generate_json_with_fallback(
     """
 
     try:
-        if system_prompt is None:
+        if system_prompt is None and max_completion_tokens is None:
             parsed = provider.generate_json(prompt)
         else:
-            parsed = provider.generate_json(prompt, system_prompt)
+            parsed = provider.generate_json(prompt, system_prompt, max_completion_tokens)
         return parsed, provider, False
     except Exception as primary_error:
         if getattr(provider, "provider_name", "") != "groq":
             raise
         fallback = OllamaService()
         try:
-            return fallback.generate_json(prompt), fallback, True
+            if system_prompt is None and max_completion_tokens is None:
+                parsed = fallback.generate_json(prompt)
+            else:
+                parsed = fallback.generate_json(prompt, system_prompt, max_completion_tokens)
+            return parsed, fallback, True
         except Exception:
             # Keep the original safe provider error; it contains no secret.
             raise primary_error
