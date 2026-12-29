@@ -146,4 +146,12 @@ def _ollama_evaluation(skill: str, response: str, cloud_consent: bool = False) -
 
 
 def evaluate_response(skill: str, response: str, cloud_consent: bool = False) -> Evaluation:
-    return _ollama_evaluation(skill, response, cloud_consent) or _local_evaluation(skill, response)
+    evaluated = _ollama_evaluation(skill, response, cloud_consent) or _local_evaluation(skill, response)
+    if not evaluated.rag_sources:
+        try:
+            from app.ai.rag_service import get_rag_service
+
+            _, evaluated.rag_sources = get_rag_service().build_context(response, limit=3)
+        except Exception:
+            evaluated.rag_sources = []
+    return evaluated

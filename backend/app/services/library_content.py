@@ -272,4 +272,7 @@ _EXTRA_BOOKS = _EXTRA_BOOKS + (book("english-phonetics-pronunciation-handbook", 
     chapter("Glossary and answer guidance", "IPA is a symbol system for speech sounds. A consonant uses a narrowing or closure; a vowel has an open vocal tract; a diphthong moves within one syllable; schwa is /ə/ in many unstressed syllables.", "The handbook uses a conventional British classroom inventory and keeps teaching symbols separate from speech-model identifiers.", "Name the difference between a lesson completion and a pronunciation score.", "Completion and quiz accuracy show learning activity; they do not prove phoneme correctness or produce an IELTS band.", "Keep research model gates inactive."),
 ]),)
 
-ALL_BOOKS = _ensure_unique_books()
+from app.services.book_additions import ADDITIONAL_BOOKS  # noqa: E402
+
+_BASE_BOOKS = _ensure_unique_books()
+ALL_BOOKS = _BASE_BOOKS + tuple(item for item in ADDITIONAL_BOOKS if item["slug"] not in {book["slug"] for book in _BASE_BOOKS})

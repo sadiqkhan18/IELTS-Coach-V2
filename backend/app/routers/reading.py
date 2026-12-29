@@ -10,6 +10,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.ai.rag_service import get_rag_service
 from app.database.session import get_db
 from app.models.learning_activity_event import LearningActivityEvent
 from app.models.practice_session import PracticeSession
@@ -44,6 +45,14 @@ READING_TEST_ID = "academic-reading-practice-v1"
 GENERAL_READING_TEST_ID = "general-training-reading-practice-v1"
 READING_TEST_DURATION_SECONDS = 60 * 60
 MAX_WORD_RETRY_BYTES = 4 * 1024 * 1024
+
+
+def _book_sources(query: str) -> list[dict[str, object]]:
+    try:
+        _, sources = get_rag_service().build_context(query, limit=3, filters={"skill": "reading"})
+        return sources
+    except Exception:
+        return []
 
 
 def _public_passage(passage: dict) -> ReadingPassageRead:
@@ -179,10 +188,11 @@ def _grade_reading_test(payload: ReadingAnswerSubmission, db: Session, current_u
     percentage = round(correct / len(combined_results) * 100, 1) if combined_results else 0.0
     estimated_band = reading_band_from_raw(correct, track) if payload.answers else None
     test_id = READING_TEST_ID if track == "academic" else GENERAL_READING_TEST_ID
+    rag_sources = _book_sources(f"{track} reading evidence, paraphrase, structure and answer checking")
     session = PracticeSession(
         user_id=current_user.id, skill="reading", score=estimated_band, duration_seconds=payload.duration_seconds,
         response_text="; ".join(f"{key}: {value}" for key, value in payload.answers.items()) or None,
-        feedback={"overall_band": estimated_band, "summary": f"You answered {correct} of {len(combined_results)} Reading questions correctly. This is a practice estimate.", "criteria": [{"name": f"{track.replace('_', ' ').title()} Reading accuracy", "score": estimated_band, "comment": "Deterministic answer-key grading for the reviewed Reading mock."}], "strengths": ["You completed the Reading test."], "improvements": ["Review the evidence for each incorrect answer and repeat the weakest question type."] if correct < len(combined_results) else ["Keep practising under the time limit."], "grammar_notes": [], "vocabulary_notes": [], "evaluator_source": "reading_answer_key", "assessment_status": "estimated", "uncertainty": "This is a practice estimate, not an official IELTS result.", "reading_attempt": {"test_id": test_id, "track": track, "mode": payload.mode, "percentage": percentage}},
+        feedback={"overall_band": estimated_band, "summary": f"You answered {correct} of {len(combined_results)} Reading questions correctly. This is a practice estimate.", "criteria": [{"name": f"{track.replace('_', ' ').title()} Reading accuracy", "score": estimated_band, "comment": "Deterministic answer-key grading for the reviewed Reading mock."}], "strengths": ["You completed the Reading test."], "improvements": ["Review the evidence for each incorrect answer and repeat the weakest question type."] if correct < len(combined_results) else ["Keep practising under the time limit."], "grammar_notes": [], "vocabulary_notes": [], "evaluator_source": "reading_answer_key", "assessment_status": "estimated", "uncertainty": "This is a practice estimate, not an official IELTS result.", "rag_sources": rag_sources, "reading_attempt": {"test_id": test_id, "track": track, "mode": payload.mode, "percentage": percentage}},
     )
     db.add(session)
     db.flush()
@@ -190,7 +200,7 @@ def _grade_reading_test(payload: ReadingAnswerSubmission, db: Session, current_u
     _persist_comprehension_mistakes(db, current_user.id, test_id, session.id, combined_results)
     db.commit()
     db.refresh(session)
-    return ReadingTestGradeResponse(test_id=test_id, track=track, session_id=session.id, mode=payload.mode, correct_answers=correct, total_questions=len(combined_results), percentage=percentage, estimated_band=estimated_band, raw_score=correct, accuracy_percentage=percentage, results=combined_results)
+    return ReadingTestGradeResponse(test_id=test_id, track=track, session_id=session.id, mode=payload.mode, correct_answers=correct, total_questions=len(combined_results), percentage=percentage, estimated_band=estimated_band, raw_score=correct, accuracy_percentage=percentage, results=combined_results, rag_sources=rag_sources)
 
 
 @router.post("/tests/academic/grade", response_model=ReadingTestGradeResponse)
@@ -224,6 +234,7 @@ def grade_reading_passage(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reading passage not found")
     results, correct, percentage = grade_reading(passage, payload.answers)
     estimated_band = estimated_reading_band(percentage)
+    rag_sources = _book_sources("reading evidence paraphrase and answer checking")
     feedback = {
         "overall_band": estimated_band,
         "summary": f"You answered {correct} of {len(results)} Reading questions correctly. This is a practice estimate.",
@@ -233,6 +244,7 @@ def grade_reading_passage(
         "grammar_notes": [],
         "vocabulary_notes": [],
         "evaluator_source": "reading_answer_key",
+        "rag_sources": rag_sources,
         "assessment_status": "estimated",
         "uncertainty": "The band is an estimate from a short local practice set, not an official IELTS conversion.",
         "reading_attempt": {"passage_id": passage_id, "mode": payload.mode, "percentage": percentage, "results": [result.model_dump() for result in results]},
@@ -271,6 +283,7 @@ def grade_reading_passage(
         raw_score=correct,
         accuracy_percentage=percentage,
         results=results,
+        rag_sources=rag_sources,
     )
 
 

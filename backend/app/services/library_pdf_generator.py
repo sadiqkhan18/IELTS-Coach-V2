@@ -25,7 +25,7 @@ from app.services.library_content import ALL_BOOKS
 PAGE_WIDTH, PAGE_HEIGHT = A4
 BODY_MARGIN = 18 * mm
 BACKUP_DIRECTORY = "backups"
-REBUILD_MINIMUM_PAGES = 10
+REBUILD_MINIMUM_PAGES = 12
 REBUILD_VERSION = "IELTS-Coach Library Content Rebuild 2026"
 
 
@@ -37,6 +37,10 @@ def _legacy_pages(definition: dict[str, Any]) -> list[str]:
         f"{item['title']}\n\n{item['lesson']}\n\nWorked example: {item['example']}\n\nTry it: {item['practice']}\n\nSuggested answer: {item['answer']}\n\nStudy tip: {item['tip']}"
         for item in chapters
     )
+    pages.extend([
+        "Revision checklist\n\nReturn to the chapters and write one decision you can now make more confidently. Check the example, complete the practice prompt without looking at the suggested answer, and record one question for your next session.",
+        "Study record\n\nDate: ____________________\n\nWhat I practised: ________________________________________________\n\nOne useful correction or strategy: ________________________________\n\nNext action: _____________________________________________________",
+    ])
     return pages
 
 
@@ -158,6 +162,14 @@ def build_book_pdf(definition: dict[str, Any]) -> bytes:
         story.extend([Paragraph(f"{number + 1}. {item['title']}", styles["chapter"]), Paragraph(item["lesson"], styles["body"]), Paragraph("Worked example", styles["label"]), Paragraph(item["example"], styles["callout"]), Paragraph("Try it", styles["label"]), Paragraph(item["practice"], styles["body"]), Paragraph(f"<b>Suggested answer:</b> {item['answer']}", styles["body"]), Paragraph(f"<b>Study tip:</b> {item['tip']}", styles["footer"]), Paragraph("Apply it", styles["label"]), Paragraph(_transfer_paragraph(definition, item), styles["body"])])
         if number != len(chapters) - 1:
             story.append(PageBreak())
+    story.extend([
+        PageBreak(),
+        Paragraph("Revision checklist", styles["chapter"]),
+        Paragraph("Return to the chapters and write one decision you can now make more confidently. Check the example, complete the practice prompt without looking at the suggested answer, and record one question for your next session.", styles["body"]),
+        PageBreak(),
+        Paragraph("Study record", styles["chapter"]),
+        Paragraph("Date: ____________________<br/><br/>What I practised: ________________________________________________<br/><br/>One useful correction or strategy: ________________________________<br/><br/>Next action: _____________________________________________________", styles["body"]),
+    ])
     doc.multiBuild(story)
     return output.getvalue()
 

@@ -62,6 +62,7 @@ class ListeningGradeResponse(BaseModel):
     estimated_band: float | None = None
     results: list[ListeningAnswerResult]
     mode: Literal["practice", "mock"] = "practice"
+    rag_sources: list[dict[str, object]] = Field(default_factory=list)
 
 
 class ListeningMockGradeResponse(BaseModel):
@@ -76,6 +77,7 @@ class ListeningMockGradeResponse(BaseModel):
     unanswered_questions: int
     transcript_by_section: dict[str, str] = Field(default_factory=dict)
     results: list[ListeningAnswerResult]
+    rag_sources: list[dict[str, object]] = Field(default_factory=list)
 
 
 class ListeningTestSummary(BaseModel):
@@ -182,6 +184,7 @@ class ListeningAdvancedGradeResponse(BaseModel):
     accuracy_percentage: float | None = None
     scoring_method: str = "listening_answer_key"
     evidence_status: str = "complete_answer_key"
+    rag_sources: list[dict[str, object]] = Field(default_factory=list)
 
 
 class ListeningMistakeRead(BaseModel):

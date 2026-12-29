@@ -159,7 +159,6 @@ def analyze_writing_draft(
 
 
 def _local_writing_evaluation(task_type: str, prompt: str, response: str) -> Evaluation:
-    del prompt
     minimum = TASK_MINIMUMS[task_type]
     words = re.findall(r"\b[\w'-]+\b", response)
     count = len(words)
@@ -212,6 +211,15 @@ def _local_writing_evaluation(task_type: str, prompt: str, response: str) -> Eva
         {"name": criteria_names[2], "score": _band(overall_band - 0.5 if unique_ratio < 0.45 else overall_band), "comment": vocabulary_notes[0]},
         {"name": criteria_names[3], "score": _band(overall_band - 0.5 if grammar_flags else overall_band), "comment": grammar_notes[0]},
     ]
+    rag_sources: list[dict[str, object]] = []
+    try:
+        _, rag_sources = get_rag_service().build_context(
+            f"{TASK_LABELS[task_type]} {prompt}",
+            limit=3,
+            filters={"skill": "writing"},
+        )
+    except Exception:
+        rag_sources = []
     return Evaluation(
         overall_band=overall_band,
         summary=f"Your {TASK_LABELS[task_type]} coaching estimate is band {overall_band:.1f}. It is based on task length, organisation, vocabulary variety, linking, and common grammar patterns.",
@@ -221,6 +229,7 @@ def _local_writing_evaluation(task_type: str, prompt: str, response: str) -> Eva
         grammar_notes=grammar_notes,
         vocabulary_notes=vocabulary_notes,
         evaluator_source="local-writing-examiner",
+        rag_sources=rag_sources,
     )
 
 

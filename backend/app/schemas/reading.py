@@ -72,6 +72,7 @@ class ReadingGradeResponse(BaseModel):
     accuracy_percentage: float | None = None
     scoring_method: str = "reading_answer_key"
     evidence_status: str = "complete_answer_key"
+    rag_sources: list[dict[str, object]] = Field(default_factory=list)
     results: list[ReadingAnswerResult]
 
 
@@ -98,6 +99,7 @@ class ReadingTestGradeResponse(BaseModel):
     accuracy_percentage: float | None = None
     scoring_method: str = "reading_answer_key"
     evidence_status: str = "complete_answer_key"
+    rag_sources: list[dict[str, object]] = Field(default_factory=list)
     results: list[ReadingAnswerResult]
 
 

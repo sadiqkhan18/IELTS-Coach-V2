@@ -10,10 +10,10 @@ The archive is built from a sanitized allowlist and excludes active `.env` files
 
 ## Verification checklist
 
-- [ ] ZIP contents list contains no `.env`, `node_modules`, `*.joblib`, database backup, recording, or private upload.
-- [ ] Required `backend/app`, `backend/alembic`, `frontend/src`, tests, scripts, `docs/final`, and shared library PDFs are present.
-- [ ] The archive extracts into a temporary directory without overwriting the active project.
-- [ ] The extracted documentation includes the OpenAPI JSON, diagrams, screenshots, and technical PDF.
+- [x] ZIP contents list contains no `.env`, `node_modules`, `*.joblib`, database backup, recording, or private upload.
+- [x] Required `backend/app`, `backend/alembic`, `frontend/src`, tests, scripts, `docs/final`, and shared library PDFs are present.
+- [x] The archive extracts into a temporary directory without overwriting the active project.
+- [x] The extracted documentation includes the OpenAPI JSON, diagrams, screenshots, and technical PDF.
 - [ ] Model archives remain preserved at the authorized external path and are supplied by fingerprint/import instructions rather than copied blindly.
 
 ## Manual-testing supplement
@@ -29,7 +29,7 @@ The old project `D:\IELTS PROJECT` is read-only reference material. The active V
 The sanitized release documentation includes `PRACTICAL_ML_WEBSITE_INTEGRATION_REPORT.md` and `THREE_ML_MODELS_LIVE_DEMONSTRATION_GUIDE.md`. Model binaries remain excluded from the release archive; extracted artifact fingerprints and setup/inference instructions are documented. The external model archive path named by the owner was not present in this workspace, and no replacement archive was created.
 ## Final restoration evidence
 
-The restoration report is docs/final/FINAL_DESIGN_AND_FUNCTIONAL_REPAIR_REPORT.md. Visual evidence is under docs/final/visual-restoration/ with approved-reference, baseline, and after captures plus JSON metadata. The active source preserves the approved HTML hash, 19 real shared PDFs, research-model safeguards, and ignored credentials. The final browser regression and isolated production build passed; physical microphone, live STT, and audible playback remain owner-confirmed manual gates. Do not package backend/.env, private data, recordings, caches, or build-check output.
+The restoration report is docs/final/FINAL_DESIGN_AND_FUNCTIONAL_REPAIR_REPORT.md. Visual evidence is under docs/final/visual-restoration/ with approved-reference, baseline, and after captures plus JSON metadata. The active source preserves the approved HTML hash, 23 real shared original PDFs, research-model safeguards, and ignored credentials. The final browser regression and isolated production build passed; physical microphone, live STT, and audible playback remain owner-confirmed manual gates. Do not package backend/.env, private data, recordings, caches, or build-check output.
 
 Read-Aloud alignment evidence and its limitations are documented in `READ_ALOUD_PRONUNCIATION_ANALYSIS_REPORT.md`. The release preserves transcript alignment and interactive History reopening, but does not claim phoneme correctness without an available, validated acoustic pipeline and authorized real-audio verification.
 
@@ -43,4 +43,10 @@ See `docs/final/SPEAKING_ANALYSIS_CRASH_REPAIR_REPORT.md`. It records the nullab
 
 ## Frontend replacement verification
 
-See `docs/final/FRONTEND_REPLACEMENT_VERIFICATION_REPORT.md` for the approved-reference hash, desktop/mobile comparisons, live route regression, and the one stale Playwright library-copy assertion that remains.
+See `docs/final/FRONTEND_REPLACEMENT_VERIFICATION_REPORT.md` for the approved-reference hash and visual comparisons. The stale Playwright Library assertion was corrected after verifying the current live catalogue heading; the final six-test browser regression passes.
+
+## Book-based RAG and ML integration
+
+See `docs/final/BOOK_BASED_RAG_AND_ML_INTEGRATION_REPORT.md` for the 23-book
+inventory, page-aware PDF ingestion, cited retrieval, exercise bank, live
+PostgreSQL checks, model preservation and remaining hardware/cloud limits.

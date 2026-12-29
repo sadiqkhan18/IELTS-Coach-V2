@@ -145,6 +145,24 @@ were started in this recovery session.
 - The specified `ielts-coach-3d (2).html` reference remains missing and was not substituted. No live microphone-to-Wav2Vec2 extraction or authorized OULAD row fixture was available; both limitations are explicitly exposed.
 - Demonstration guide: `docs/final/THREE_ML_MODELS_LIVE_DEMONSTRATION_GUIDE.md`. Integration report: `docs/final/PRACTICAL_ML_WEBSITE_INTEGRATION_REPORT.md`.
 
+## Phase 09 â€” book-based RAG and ML integration verification
+
+- Preserved the approved frontend reference hash and existing source design.
+- Expanded the original shared Digital Library from 19 to 23 booklets with four
+  clearly labelled project-owned workbooks; no proprietary Cambridge material
+  was introduced.
+- Added idempotent, page-aware PDF ingestion, cited hybrid retrieval, metadata
+  filters, private ownership isolation, and 185 protected book-linked exercises.
+- Tutor, Writing, Reading, Speaking and Listening paths retain or persist book
+  source citations without bypassing score or pronunciation evidence gates.
+- Live PostgreSQL readiness passed. The live reindex produced 23 documents and
+  461 chunks from the generated shared PDFs.
+- Full backend regression: 189 passed, 3 skipped. TypeScript/Vite build passed.
+  Playwright regression: 6 passed after correcting the verified stale Library
+  empty-state assertion.
+- Details and live results are in
+  `docs/final/BOOK_BASED_RAG_AND_ML_INTEGRATION_REPORT.md`.
+
 ## Read-Aloud alignment evidence
 
 - Added stable, evidence-limited Reading Read-Aloud alignment for accepted orthographic variants, missing/substituted/extra/repeated/out-of-order states, real offsets/timings, and explicit `NOT_ENOUGH_EVIDENCE` pronunciation status.

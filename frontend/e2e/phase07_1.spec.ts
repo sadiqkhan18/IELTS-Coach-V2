@@ -97,7 +97,7 @@ test.describe('Phase 07.1 authenticated browser regression', () => {
     await expect(page.getByText(/correct/).last()).toBeVisible({ timeout: 15_000 })
 
     await page.goto('/library')
-    await expect(page.getByText('Choose a source and open the page.')).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('heading', { name: 'IELTS-Coach booklets' })).toBeVisible({ timeout: 15_000 })
     await page.getByRole('button', { name: 'Read now' }).first().click()
     await expect(page.getByLabel('Search inside this book')).toBeVisible({ timeout: 15_000 })
     await page.getByLabel('Search inside this book').fill('the')

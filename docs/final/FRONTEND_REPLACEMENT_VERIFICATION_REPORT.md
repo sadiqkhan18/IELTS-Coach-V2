@@ -26,7 +26,7 @@ The rendered dock measured fixed and centered at 1440px, and full-width with 6px
 - Backend tests: **183 passed, 3 skipped**.
 - TypeScript and Vite production build: passed.
 - Live browser regression: passed. Dashboard summary (4 cells), four skill cards, 19 library cards, all 44 phoneme lessons, listening one-question navigation, speaking workspace, mobile overflow, and console checks all passed.
-- Frontend Playwright suite: **2 passed, 1 failed**. The remaining failure is an existing stale assertion expecting the removed library copy `Choose a source and open the page.`; the failure occurs before the PDF search/bookmark assertions and is not caused by the shell replacement.
+- Frontend Playwright suite: **6 passed**. The stale assertion expecting the removed library copy `Choose a source and open the page.` was updated to the current approved `IELTS-Coach booklets` heading after the live Library catalogue was verified; PDF search/bookmark and mobile checks pass.
 
 ## Preservation notes
 

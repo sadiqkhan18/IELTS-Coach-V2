@@ -7,7 +7,7 @@
 | Backend Pytest | 174 passed, 3 skipped in the verified baseline | Skips are environment/resource guards; reasons are retained in the test output and prior phase reports |
 | TypeScript | Passed | `npm run build` runs `tsc --noEmit` first |
 | Vite production build | Passed | Existing source compiled successfully |
-| Playwright baseline | 3 passed | Existing `frontend/e2e/phase07_1.spec.ts` covers registration/navigation/Tutor, Reading/Grammar, Vocabulary/Phoneme/Library/mobile |
+| Playwright baseline | 6 passed | Authenticated browser coverage includes registration/navigation/Tutor, Reading/Grammar, Vocabulary/Phoneme/Library/mobile, Read-Aloud evidence, and Speaking result lifecycle |
 | Phase 08 browser capture | Passed | 21 sanitized screenshots; 0 console errors; 0 page errors; no measured overflow |
 | Health/readiness | Passed | `ok` / `ready`; PostgreSQL connected |
 | Groq provider | Passed | Authenticated `/models`; 11 models; `openai/gpt-oss-20b` and `whisper-large-v3-turbo` available |
@@ -17,7 +17,7 @@
 
 ## Browser acceptance matrix
 
-The shared catalogue audit found 19 actual project-owned PDFs: 18 ten-page booklets and the eleven-page `english-phonetics-pronunciation-handbook.pdf`. Byte-level PDF page counts matched the recorded catalogue values, and the PDF.js audit rendered page 1 of every shared book with no reader error.
+The shared catalogue audit found 23 actual project-owned PDFs. Byte-level PDF page counts matched the recorded catalogue values, and the PDF.js audit rendered page 1 of every shared book with no reader error.
 
 | ID | Module | Actual result | Evidence | Status |
 |---|---|---|---|---|
@@ -31,8 +31,8 @@ The shared catalogue audit found 19 actual project-owned PDFs: 18 ten-page bookl
 | A08 | Phoneme Academy | Curriculum loaded; lesson and quiz result captured | `10-phoneme-academy.png`, `17-phoneme-lesson.png`, `18-phoneme-quiz-result.png` | PASS |
 | A09 | Pronunciation/early warning | Lab and study-plan/report routes loaded | `11-pronunciation-lab.png`, `12-study-plan-early-warning.png` | PASS (route/UI) |
 | A10 | History/grammar/vocabulary | Consolidated pages loaded | `13-assessment-history.png`, `14-grammar-vocabulary.png` | PASS (route/UI) |
-| A11 | Library | 19 shared-book directory rendered (18 existing plus the 11-page Phonetics handbook); compact cards | `15-digital-library.png`, `library-pdf-summary.json` | PASS |
-| A12 | Reader | PDF.js rendered page 1 for all 19 shared PDFs; shared reader opened | `19-library-reader.png`, `library-pdf-summary.json` | PASS |
+| A11 | Library | 23 shared original-book directory rendered; compact cards | `15-digital-library.png`, `library-pdf-summary.json` | PASS |
+| A12 | Reader | PDF.js rendered page 1 for all 23 shared PDFs; shared reader opened | `19-library-reader.png`, `library-pdf-summary.json` | PASS |
 | A13 | Tutor | Full page and floating drawer opened | `16-ai-tutor.png`, `20-ai-tutor-drawer.png` | PASS (UI); real provider separately verified |
 | A14 | Responsive | 390px dashboard rendered without overflow | `21-mobile-dashboard.png`, summary JSON | PASS |
 
@@ -45,4 +45,4 @@ Browser recording implementation, uploaded-audio processing contracts, and speec
 The follow-up correction is recorded in `manual-testing/SPEAKING_LISTENING_TUTOR_IMPROVEMENT_REPORT.md`. Groq reuse and measured fallback behavior are recorded in `manual-testing/04_GROQ_PROVIDER_VERIFICATION.md`. TypeScript passed, the Vite production build passed with 76 transformed modules using isolated output, and the focused Tutor run reached 11 passing test dots before a Windows test-runner shutdown hang. Speaking now preserves failed recordings for retry, Listening handles synthetic speech start/error/end events and one-question navigation, and the Tutor exposes evidence-backed English-teacher correction fields. Physical audio, live STT, and audible playback remain `MANUAL_CONFIRMATION_REQUIRED`.
 ## Final restoration follow-up
 
-Fresh targeted evidence is in docs/final/visual-restoration/. The active app passed the restoration browser check with four Dashboard summary cells, four skill cards, 19 real Library cards, 44 phoneme lessons, one Listening fieldset at a time, persisted Previous/Next answers, mobile no-overflow, and zero console/page errors. TypeScript and the isolated 76-module Vite build passed. Targeted backend suites passed after the resolved shared-PDF backup-path repair. The full Windows pytest process was attempted but did not terminate cleanly after test output, so no new full-suite count is claimed. Physical Speaking microphone/STT and audible Listening checks remain MANUAL_CONFIRMATION_REQUIRED.
+Fresh targeted evidence is in docs/final/visual-restoration/. The current integration follow-up passed the authenticated browser suite 6/6, the full backend suite 189/3 skipped, and TypeScript/Vite. The live browser flow includes the current 23-book Library catalogue, PDF search/bookmark and mobile no-overflow. Physical Speaking microphone/STT and audible Listening checks remain MANUAL_CONFIRMATION_REQUIRED. See `BOOK_BASED_RAG_AND_ML_INTEGRATION_REPORT.md` for the live PostgreSQL, RAG and four-skill results.

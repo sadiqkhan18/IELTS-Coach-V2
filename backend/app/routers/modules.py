@@ -11,6 +11,7 @@ from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 from starlette.background import BackgroundTask
 
+from app.ai.rag_service import get_rag_service
 from app.database.session import get_db
 from app.models.practice_session import PracticeSession
 from app.models.learning_activity_event import LearningActivityEvent
@@ -48,6 +49,14 @@ piper_service = PiperTTSService()
 def _audio_available() -> bool:
     current_status = piper_service.status()
     return bool(current_status["configured"] and current_status["executable_available"])
+
+
+def _book_sources(query: str) -> list[dict[str, object]]:
+    try:
+        _, sources = get_rag_service().build_context(query, limit=3, filters={"skill": "listening"})
+        return sources
+    except Exception:
+        return []
 
 
 @router.get("/speaking", response_model=list[SpeakingPart])
@@ -215,6 +224,7 @@ def grade_advanced_listening(
     correct = sum(result.correct for result in results)
     unanswered = sum(result.selected_answer is None or result.selected_answer == "" or result.selected_answer == [] for result in results)
     percentage = round(correct / len(results) * 100, 1)
+    rag_sources = _book_sources("listening prediction attention shifts distractors and evidence review")
     grade = ListeningAdvancedGradeResponse(
         test_id=test_id, test_title=test["title"], mode="mock", correct_answers=correct, total_questions=len(results),
         incorrect_answers=len(results) - correct - unanswered, unanswered_questions=unanswered, percentage=percentage,
@@ -224,12 +234,13 @@ def grade_advanced_listening(
         results=results, transcript_by_section={section["id"]: section["script"] for section in test["sections"]},
         assessment_status="estimated", audio_evidence_available=False,
         raw_score=correct, accuracy_percentage=percentage,
+        rag_sources=rag_sources,
     )
     if db is not None:
         session = PracticeSession(
             user_id=current_user.id, skill="listening", score=grade.estimated_band, duration_seconds=payload.duration_seconds,
             response_text="; ".join(f"{key}: {value}" for key, value in payload.answers.items()) or None,
-            feedback={"overall_band": grade.estimated_band, "assessment_status": "estimated", "evaluator_source": "listening_deterministic_answer_key", "attempt_id": payload.attempt_id, "advanced_grade": grade.model_dump(mode="json")},
+            feedback={"overall_band": grade.estimated_band, "assessment_status": "estimated", "evaluator_source": "listening_deterministic_answer_key", "attempt_id": payload.attempt_id, "rag_sources": rag_sources, "advanced_grade": grade.model_dump(mode="json")},
         )
         db.add(session)
         db.flush()
@@ -352,6 +363,7 @@ def grade_listening(
     percentage = round(correct / total * 100, 1) if total else 0.0
     is_short_practice = module_id in {item["id"] for item in LISTENING_PRACTICE_MODULES}
     estimated_band = None if is_short_practice else estimated_listening_band(percentage)
+    rag_sources = _book_sources("listening practice questions, prediction and answer evidence")
     session_id: int | None = None
     if db is not None and current_user is not None:
         session = PracticeSession(
@@ -369,6 +381,7 @@ def grade_listening(
                 "grammar_notes": [],
                 "vocabulary_notes": [],
                 "evaluator_source": "listening_module_grader",
+                "rag_sources": rag_sources,
                 "assessment_status": "feedback_only" if is_short_practice else "estimated",
                 "uncertainty": "Short practice accuracy is shown without an IELTS band; complete the 40-question mock for the documented raw-score conversion." if is_short_practice else "",
                 "module_id": module_id,
@@ -387,6 +400,7 @@ def grade_listening(
         estimated_band=estimated_band,
         results=results,
         mode=payload.mode,
+        rag_sources=rag_sources,
     )
 
 
@@ -411,6 +425,7 @@ def grade_listening_mock(
     unanswered = sum(1 for result in results if result.selected_answer is None)
     percentage = round(correct / len(results) * 100, 1) if results else 0.0
     estimated_band = estimated_listening_band(percentage)
+    rag_sources = _book_sources("listening mock strategy, distractors and transcript evidence")
     session = PracticeSession(
         user_id=current_user.id, skill="listening", score=estimated_band,
         duration_seconds=payload.duration_seconds,
@@ -424,6 +439,7 @@ def grade_listening_mock(
             "grammar_notes": [], "vocabulary_notes": [], "evaluator_source": "listening_answer_key",
             "assessment_status": "estimated",
             "uncertainty": "This is a local pilot estimate, not an official IELTS listening conversion.",
+            "rag_sources": rag_sources,
         },
     )
     db.add(session)
@@ -442,4 +458,5 @@ def grade_listening_mock(
         unanswered_questions=unanswered,
         transcript_by_section={module["id"]: module["script"] for module in LISTENING_MODULES},
         results=results,
+        rag_sources=rag_sources,
     )
