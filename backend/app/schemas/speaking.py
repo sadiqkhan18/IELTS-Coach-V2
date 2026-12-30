@@ -67,6 +67,7 @@ class SpeakingHistoryItem(BaseModel):
     duration_seconds: int
     completed_at: str
     recording_url: str | None = None
+    score_unavailable_reason: str | None = None
 
 
 class SpeakingCatalogItem(BaseModel):

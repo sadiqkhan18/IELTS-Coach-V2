@@ -252,6 +252,7 @@ export interface Feedback {
   rag_sources?: Array<Record<string, unknown>>
   assessment_status?: 'estimated' | 'feedback_only'
   uncertainty?: string
+  score_unavailable_reason?: string | null
   read_aloud?: ReadAloudFeedback | null
   speech_analysis?: Record<string, unknown> | null
   details?: Record<string, unknown> | null
@@ -705,6 +706,7 @@ export interface SpeechStatus {
   whisper: { configured: boolean; dependency_available: boolean; model_path: string | null; device: string; compute_type: string }
   piper: { configured: boolean; executable_available: boolean; executable: string; model_path: string | null }
   mfa: { configured: boolean; executable_available: boolean; executable: string; dictionary_path: string | null; acoustic_model_path: string | null; phoneme_alignment_available: boolean }
+  wav2vec2?: { dependency_available: boolean; artifact_configured: boolean; production_activation: boolean; live_inference_available: boolean; phoneme_correctness_available: boolean; message: string }
 }
 
 export interface TranscriptionResponse {
@@ -890,6 +892,7 @@ export interface SpeakingHistoryItem {
   duration_seconds: number
   completed_at: string
   recording_url: string | null
+  score_unavailable_reason?: string | null
 }
 
 export interface SpeakingCatalogItem {

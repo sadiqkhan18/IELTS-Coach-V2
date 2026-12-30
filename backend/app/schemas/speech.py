@@ -10,6 +10,7 @@ class SpeechStatus(BaseModel):
     whisper: dict[str, object]
     piper: dict[str, object]
     mfa: dict[str, object]
+    wav2vec2: dict[str, object] = Field(default_factory=dict)
     groq: dict[str, object] = Field(default_factory=dict)
 
 

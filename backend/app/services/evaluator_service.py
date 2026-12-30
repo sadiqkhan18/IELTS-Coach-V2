@@ -15,7 +15,7 @@ from app.ai.model_router import generate_json_with_fallback, get_model_provider
 
 @dataclass
 class Evaluation:
-    overall_band: float
+    overall_band: float | None
     summary: str
     criteria: list[dict[str, object]]
     strengths: list[str]

@@ -320,6 +320,10 @@ export function getSpeakingHistory() {
   return request<SpeakingHistoryItem[]>('/speaking/history')
 }
 
+export function reanalyzeSpeakingSession(sessionId: number) {
+  return request<SpeakingExaminerResponse>(`/speaking/history/${sessionId}/reanalyze`, { method: 'POST' })
+}
+
 export function getSpeakingMistakes() {
   return request<SpeakingMistake[]>('/speaking/mistakes')
 }

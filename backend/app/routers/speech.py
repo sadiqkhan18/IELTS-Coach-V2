@@ -18,6 +18,7 @@ from app.speech.mfa_service import MFAService
 from app.speech.pronunciation_service import analyze_speaking
 from app.speech.stt_service import SpeechServiceError, WhisperSTTService
 from app.speech.tts_service import PiperTTSService
+from app.speech.wav2vec2_service import status as wav2vec2_status
 from app.models.user import User
 from app.services.security import get_current_user
 from app.services.cloud_consent import has_cloud_ai_consent
@@ -47,7 +48,13 @@ def speech_status() -> SpeechStatus:
     }
     # Keep this endpoint safe for dashboards and readiness checks: status must
     # not invoke optional MFA model discovery or load a speech model.
-    return SpeechStatus(whisper=stt_service.status(), piper=tts_service.status(), mfa=mfa_service.status(probe_models=False), groq=groq)
+    return SpeechStatus(
+        whisper=stt_service.status(),
+        piper=tts_service.status(),
+        mfa=mfa_service.status(probe_models=False),
+        wav2vec2=wav2vec2_status(),
+        groq=groq,
+    )
 
 
 @router.post("/transcribe", response_model=TranscriptionResponse)

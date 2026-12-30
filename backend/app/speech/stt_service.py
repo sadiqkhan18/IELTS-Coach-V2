@@ -74,11 +74,17 @@ class WhisperSTTService:
     def transcribe(self, audio_path: Path, language: str = "en", cloud_consent: bool = False) -> dict[str, object]:
         if not audio_path.exists() or audio_path.stat().st_size == 0:
             raise SpeechServiceError("The uploaded audio file is empty or unavailable")
+        cloud_error: GroqError | None = None
         if self.settings.groq_enabled and cloud_consent and self.settings.groq_api_key:
             try:
                 return GroqService().transcribe(audio_path, language)
-            except GroqError:
-                pass
+            except GroqError as exc:
+                cloud_error = exc
+        if cloud_error is not None and not self.settings.whisper_model_path:
+            raise SpeechServiceError(
+                "Groq Whisper was unavailable after cloud consent was granted "
+                f"({cloud_error}); local fallback is unavailable because WHISPER_MODEL_PATH is not configured."
+            ) from cloud_error
         if self.settings.groq_enabled and self.settings.groq_api_key and not cloud_consent and not self.settings.whisper_model_path:
             raise SpeechServiceError("Speech transcription needs cloud audio consent for Groq Whisper, or a local WHISPER_MODEL_PATH. Open Profile and Preferences to enable cloud audio processing.")
         model = self._load_model()
@@ -127,8 +133,12 @@ class WhisperSTTService:
         if self.settings.groq_enabled and cloud_consent and self.settings.groq_api_key:
             try:
                 return await GroqService().transcribe_async(audio_path, language)
-            except GroqError:
-                pass
+            except GroqError as exc:
+                if not self.settings.whisper_model_path:
+                    raise SpeechServiceError(
+                        "Groq Whisper was unavailable after cloud consent was granted "
+                        f"({exc}); local fallback is unavailable because WHISPER_MODEL_PATH is not configured."
+                    ) from exc
         if self.settings.groq_enabled and self.settings.groq_api_key and not cloud_consent and not self.settings.whisper_model_path:
             raise SpeechServiceError("Speech transcription needs cloud audio consent for Groq Whisper, or a local WHISPER_MODEL_PATH. Open Profile and Preferences to enable cloud audio processing.")
         return await asyncio.to_thread(self.transcribe, audio_path, language, False)

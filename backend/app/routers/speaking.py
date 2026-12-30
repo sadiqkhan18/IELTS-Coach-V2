@@ -62,12 +62,24 @@ def _valid_prompt(part_number: int, prompt: str) -> bool:
     return prompt in part["questions"] or prompt == part.get("cue_card") or prompt in part.get("cue_cards", [])
 
 
+def _score_unavailable_reason(analysis: SpeechAnalysisResponse, criteria: list[dict[str, object]]) -> str | None:
+    missing = [str(item.get("name")) for item in criteria if item.get("score") is None and item.get("name")]
+    if not missing:
+        return None
+    evidence_message = str(analysis.pronunciation.get("message") or "The required evidence was not available in this attempt.")
+    return (
+        "Overall Speaking band withheld because the following required criterion(s) lack sufficient validated evidence: "
+        f"{', '.join(missing)}. {evidence_message}"
+    )
+
+
 def _evaluate_transcript(
     *, part: int, prompt: str, transcript: str, word_timings: list[dict[str, object]],
     duration_seconds: float | None, recording_path: str | None, db: Session, current_user: User,
     forced_alignment: ForcedAlignmentEvidence | None = None,
     transcription_provider: str = "faster_whisper",
     cloud_consent: bool = False,
+    existing_session: PracticeSession | None = None,
 ) -> SpeakingExaminerResponse:
     analysis = SpeechAnalysisResponse.model_validate(analyze_speaking(
         reference_text=prompt,
@@ -119,9 +131,12 @@ def _evaluate_transcript(
     )
     feedback = evaluation.as_dict()
     score_available_at = datetime.now(timezone.utc).isoformat() if evaluation.overall_band is not None else None
+    score_unavailable_reason = _score_unavailable_reason(analysis, evaluation.criteria)
+    assessment_status = "estimated" if evaluation.overall_band is not None else "feedback_only"
     feedback.update({
-        "assessment_status": "estimated" if evaluation.overall_band is not None else "feedback_only",
-        "uncertainty": None if evaluation.overall_band is not None else "Not enough evidence for a complete Speaking band: transcript, timing proxies, and MFA boundaries do not establish pronunciation correctness. Available transcript-based coaching remains useful.",
+        "assessment_status": assessment_status,
+        "uncertainty": score_unavailable_reason,
+        "score_unavailable_reason": score_unavailable_reason,
         "speech_analysis": analysis.model_dump(),
         "part": part,
         "prompt": prompt,
@@ -129,30 +144,75 @@ def _evaluate_transcript(
         "recording_path": recording_path,
         "assessment_id": f"speaking-part-{part}",
         "assessment_type": "speaking_examiner",
-        "scoring_method": "transcript_timing_and_validated_criteria" if evaluation.overall_band is not None else "transcript_timing_coaching_only",
+        "scoring_method": "validated_four_criterion_coaching_estimate" if evaluation.overall_band is not None else "criterion_coaching_with_pronunciation_gate",
         "score_available_at": score_available_at,
+        "recording_url": f"/speaking/history/{existing_session.id}/recording" if existing_session and recording_path else None,
+        "last_analyzed_at": datetime.now(timezone.utc).isoformat(),
     })
     duration = float(analysis.duration_seconds or 0)
-    session = PracticeSession(
-        user_id=current_user.id,
-        skill="speaking",
-        score=evaluation.overall_band,
-        duration_seconds=round(duration),
-        response_text=transcript,
-        feedback=feedback,
-    )
-    db.add(session)
-    db.flush()
-    db.add(LearningActivityEvent(
-        user_id=current_user.id,
-        event_type="session_completed",
-        skill="speaking",
-        activity_id=f"speaking-examiner-part-{part}",
-        practice_session_id=session.id,
-        duration_seconds=round(duration),
-        score=evaluation.overall_band,
-        event_metadata={"source": "speaking_examiner", "part": part, "assessment_status": "estimated" if evaluation.overall_band is not None else "feedback_only", "phoneme_level": False, "recording_available": recording_path is not None},
-    ))
+    session = existing_session
+    if session is None:
+        session = PracticeSession(
+            user_id=current_user.id,
+            skill="speaking",
+            score=evaluation.overall_band,
+            duration_seconds=round(duration),
+            response_text=transcript,
+            feedback=feedback,
+        )
+        db.add(session)
+        db.flush()
+    else:
+        session.score = evaluation.overall_band
+        session.duration_seconds = round(duration)
+        session.response_text = transcript
+        session.feedback = feedback
+        # Reanalysis replaces only the old automatically detected grammar
+        # findings. Learner-saved difficult-word events are retained.
+        prior_grammar_events = db.scalars(
+            select(LearningActivityEvent).where(
+                LearningActivityEvent.practice_session_id == session.id,
+                LearningActivityEvent.event_type == "speaking_mistake",
+            )
+        ).all()
+        for prior_event in prior_grammar_events:
+            if (prior_event.event_metadata or {}).get("category") == "grammar":
+                db.delete(prior_event)
+
+    feedback["recording_url"] = f"/speaking/history/{session.id}/recording" if recording_path else None
+    session.feedback = feedback
+
+    session_event = db.scalar(
+        select(LearningActivityEvent).where(
+            LearningActivityEvent.practice_session_id == session.id,
+            LearningActivityEvent.event_type == "session_completed",
+        ).order_by(LearningActivityEvent.occurred_at.desc())
+    ) if existing_session is not None else None
+    event_metadata = {
+        "source": "speaking_examiner",
+        "part": part,
+        "assessment_status": assessment_status,
+        "phoneme_level": bool(analysis.pronunciation.get("phoneme_level")),
+        "phoneme_correctness_available": bool(analysis.pronunciation.get("phoneme_correctness_available")),
+        "recording_available": recording_path is not None,
+        "score_unavailable_reason": score_unavailable_reason,
+        "reanalysis": existing_session is not None,
+    }
+    if session_event is None:
+        db.add(LearningActivityEvent(
+            user_id=current_user.id,
+            event_type="session_completed",
+            skill="speaking",
+            activity_id=f"speaking-examiner-part-{part}",
+            practice_session_id=session.id,
+            duration_seconds=round(duration),
+            score=evaluation.overall_band,
+            event_metadata=event_metadata,
+        ))
+    else:
+        session_event.duration_seconds = round(duration)
+        session_event.score = evaluation.overall_band
+        session_event.event_metadata = {**(session_event.event_metadata or {}), **event_metadata}
     for finding in grammar_findings:
         db.add(LearningActivityEvent(
             user_id=current_user.id,
@@ -226,6 +286,75 @@ async def evaluate_speaking(
     finally:
         if temporary_path and temporary_path.exists():
             temporary_path.unlink()
+
+
+@router.post("/history/{session_id}/reanalyze", response_model=SpeakingExaminerResponse)
+async def reanalyze_speaking(
+    session_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> SpeakingExaminerResponse:
+    """Re-run STT and Speaking coaching on one saved recording in place.
+
+    The existing PracticeSession is updated rather than creating another
+    history record. This keeps Dashboard, History, and reports consistent with
+    the latest evidence while retaining the original recording and completion
+    timestamp.
+    """
+
+    session = db.scalar(
+        select(PracticeSession).where(
+            PracticeSession.id == session_id,
+            PracticeSession.user_id == current_user.id,
+            PracticeSession.skill == "speaking",
+        )
+    )
+    if session is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Speaking session not found")
+    feedback = session.feedback or {}
+    recording_path = str(feedback.get("recording_path") or "")
+    recording_file = resolve_recording(recording_path, current_user.id) if recording_path else None
+    if recording_file is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Speaking reanalysis is unavailable because this saved session has no accessible recording.",
+        )
+    part = feedback.get("part")
+    prompt = str(feedback.get("prompt") or "")
+    if part not in {1, 2, 3} or not _valid_prompt(int(part), prompt):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Speaking reanalysis is unavailable because the saved prompt or Part metadata is invalid.",
+        )
+    cloud_consent = has_cloud_ai_consent(db, current_user.id)
+    try:
+        try:
+            reserve_if_cloud_enabled(db, current_user.id, cloud_consent, estimated_wav_seconds(recording_file))
+        except CloudQuotaExceeded as exc:
+            raise HTTPException(status_code=429, detail=str(exc), headers={"Retry-After": str(exc.retry_after_seconds)}) from exc
+        transcription = await stt_service.transcribe_async(recording_file, "en", cloud_consent)
+        transcript = str(transcription.get("text", "")).strip()
+        if not transcript:
+            raise HTTPException(status_code=422, detail="No speech detected in the saved recording; the session was not changed.")
+        response = _evaluate_transcript(
+            part=int(part),
+            prompt=prompt,
+            transcript=transcript,
+            word_timings=list(transcription.get("words", [])),
+            duration_seconds=transcription.get("duration_seconds"),
+            recording_path=recording_path,
+            db=db,
+            current_user=current_user,
+            transcription_provider=str(transcription.get("provider", "faster_whisper")),
+            cloud_consent=cloud_consent,
+            existing_session=session,
+        )
+        response.alignment_job_id = _submit_alignment_job(current_user.id, recording_path, prompt)
+        return response
+    except HTTPException:
+        raise
+    except SpeechServiceError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
 
 
 def _submit_alignment_job(user_id: int, recording_path: str, reference_text: str) -> str | None:
@@ -323,6 +452,7 @@ def speaking_history(db: Session = Depends(get_db), current_user: User = Depends
             duration_seconds=session.duration_seconds,
             completed_at=session.completed_at.isoformat(),
             recording_url=f"/speaking/history/{session.id}/recording" if feedback.get("recording_path") else None,
+            score_unavailable_reason=feedback.get("score_unavailable_reason") if session.score is None else None,
         ))
     return history
 

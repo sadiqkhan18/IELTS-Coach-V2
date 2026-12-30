@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { AlignmentEvidencePanel } from '../components/AlignmentEvidencePanel'
 import { EmptyState, PageFrame, PageHeader, Panel, PrimaryButton, SecondaryButton, StatusMessage } from '../components/PagePrimitives'
 import { CollapsibleOptionPanel } from '../components/CollapsibleOptionPanel'
-import { evaluateSpeakingAudio, evaluateSpeakingText, getAlignmentJob, getSpeakingCatalog, getSpeakingHistory, getSpeakingMistakes, getSpeakingParts, getSpeakingRecording, saveSpeakingDifficultWord, synthesizeSpeech } from '../services/api'
+import { evaluateSpeakingAudio, evaluateSpeakingText, getAlignmentJob, getSpeakingCatalog, getSpeakingHistory, getSpeakingMistakes, getSpeakingParts, getSpeakingRecording, reanalyzeSpeakingSession, saveSpeakingDifficultWord, synthesizeSpeech } from '../services/api'
 import { fileFromRecording, validateAudioFile } from '../services/audio'
 import { speakSyntheticText } from '../services/speechPlayback'
 import type { AlignedWord, SpeakingCatalog, SpeakingExaminerResponse, SpeakingHistoryItem, SpeakingMistake, SpeakingPart } from '../types/api'
@@ -90,6 +90,7 @@ function SpeakingResult({ result, audioUrl, onFollowUp, onSaveWord }: { result: 
           <p className="max-w-md text-sm leading-6 text-teal-900">{result.feedback.summary}</p>
         </div>
         <p className="mt-4 text-xs leading-5 text-teal-800">This is a coaching estimate, not an official IELTS result. Audio analysis status: {result.feedback.assessment_status ?? 'estimated'}.</p>
+        {result.feedback.score_unavailable_reason && <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">{result.feedback.score_unavailable_reason}</p>}
       </div>
 
       <EvidenceCard title="Transcript">
@@ -161,6 +162,7 @@ export function SpeakingVoiceExaminerRedesignPage() {
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [reanalyzingSessionId, setReanalyzingSessionId] = useState<number | null>(null)
   const [analysisStage, setAnalysisStage] = useState<'idle' | 'uploading' | 'transcribing' | 'feedback' | 'alignment' | 'completed' | 'failed'>('idle')
   const recorderRef = useRef<MediaRecorder | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -371,6 +373,25 @@ export function SpeakingVoiceExaminerRedesignPage() {
     } catch (historyError) { setError(historyError instanceof Error ? historyError.message : 'Unable to load previous recording') }
   }
 
+  async function reanalyzeHistory(sessionId: number) {
+    setError('')
+    setReanalyzingSessionId(sessionId)
+    try {
+      const response = await reanalyzeSpeakingSession(sessionId)
+      setResult(response)
+      setHistory((current) => current.map((item) => item.session_id === sessionId ? {
+        ...item,
+        transcript: response.transcript,
+        score: response.feedback.overall_band,
+        duration_seconds: Math.round(response.duration_seconds ?? 0),
+        score_unavailable_reason: response.feedback.score_unavailable_reason ?? null,
+      } : item))
+      getSpeakingMistakes().then(setMistakes).catch(() => undefined)
+    } catch (reanalyzeError) {
+      setError(reanalyzeError instanceof Error ? reanalyzeError.message : 'Unable to reanalyze the saved recording')
+    } finally { setReanalyzingSessionId(null) }
+  }
+
   return (
     <PageFrame className="speaking-restored-page">
       <PageHeader
@@ -405,7 +426,7 @@ export function SpeakingVoiceExaminerRedesignPage() {
 
           <Panel className="speaking-history-card p-4 sm:p-5">
             <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--shell-action)]">Saved attempts</p><h2 className="mt-2 text-xl font-bold text-[var(--shell-ink)]">Speaking history</h2></div><span className="text-xs font-semibold text-[var(--shell-muted)]">{history.length} saved</span></div>
-            <div className="mt-4 space-y-3">{history.slice(0, 5).map((item) => <div key={item.session_id} className="rounded-xl border border-[var(--shell-line)] bg-[var(--shell-control)] p-4"><div className="flex items-center justify-between gap-3"><p className="text-sm font-bold text-[var(--shell-ink)]">Part {item.part ?? '—'} · {formatMetric(item.score) === 'Not available' ? 'Feedback only' : `Band ${formatMetric(item.score)}`}</p>{item.recording_url && <button type="button" onClick={() => void playHistory(item.session_id)} className="text-xs font-bold text-[var(--shell-action)] underline">Play recording</button>}</div><p className="mt-2 line-clamp-2 text-xs leading-5 text-[var(--shell-muted)]">{item.transcript}</p></div>)}{history.length === 0 && <p className="rounded-xl border border-dashed border-[var(--shell-line)] p-4 text-sm text-[var(--shell-muted)]">Your saved speaking attempts will appear here after the first submission.</p>}{historyAudioUrl && <audio controls className="w-full" src={historyAudioUrl} aria-label="Previous speaking recording playback" />}</div>
+            <div className="mt-4 space-y-3">{history.slice(0, 5).map((item) => <div key={item.session_id} className="rounded-xl border border-[var(--shell-line)] bg-[var(--shell-control)] p-4"><div className="flex items-center justify-between gap-3"><p className="text-sm font-bold text-[var(--shell-ink)]">Part {item.part ?? '—'} · {formatMetric(item.score) === 'Not available' ? 'Feedback only' : `Band ${formatMetric(item.score)}`}</p><div className="flex flex-wrap items-center justify-end gap-3">{item.recording_url && <><button type="button" onClick={() => void playHistory(item.session_id)} className="text-xs font-bold text-[var(--shell-action)] underline">Play recording</button><button type="button" disabled={reanalyzingSessionId === item.session_id} onClick={() => void reanalyzeHistory(item.session_id)} className="text-xs font-bold text-[var(--shell-action)] underline disabled:opacity-50">{reanalyzingSessionId === item.session_id ? 'Reanalyzing…' : 'Reanalyze'}</button></>}</div></div><p className="mt-2 line-clamp-2 text-xs leading-5 text-[var(--shell-muted)]">{item.transcript}</p>{item.score === null && item.score_unavailable_reason && <p className="mt-2 text-xs leading-5 text-amber-800">{item.score_unavailable_reason}</p>}</div>)}{history.length === 0 && <p className="rounded-xl border border-dashed border-[var(--shell-line)] p-4 text-sm text-[var(--shell-muted)]">Your saved speaking attempts will appear here after the first submission.</p>}{historyAudioUrl && <audio controls className="w-full" src={historyAudioUrl} aria-label="Previous speaking recording playback" />}</div>
           </Panel>
         </div>
 

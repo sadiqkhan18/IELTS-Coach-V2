@@ -37,8 +37,9 @@ def evaluate_speaking_attempt(transcript: str, analysis: SpeechAnalysisResponse,
     summary = text_evaluation.summary
     if "estimate" not in summary.lower():
         summary = f"Coaching estimate: {summary}"
+    overall_band = _band((text_evaluation.overall_band * 0.7) + (speech_band * 0.3)) if speech_band is not None else None
     return Evaluation(
-        overall_band=_band((text_evaluation.overall_band * 0.7) + (speech_band * 0.3)) if speech_band is not None else None,
+        overall_band=overall_band,
         summary=summary,
         criteria=criteria,
         strengths=[*text_evaluation.strengths, *analysis.strengths[:1]],
