@@ -95,6 +95,14 @@ npm run test:e2e
 
 The checked-in acceptance reports record the latest verified outcomes and environment-dependent skips under [`docs/final/`](docs/final/). Use a disposable PostgreSQL test database; never point tests at learner data.
 
+## Free Render + Neon deployment
+
+The repository now includes [`render.yaml`](render.yaml) for two Render Free services on `master`: `ielts-coach-api` (FastAPI) and `ielts-coach-web` (the unchanged Vite/React build). The Blueprint uses `autoDeployTrigger: checksPass`, a one-worker API process, `/health` checks, and an SPA rewrite to `index.html`. It does not define Render Postgres, paid compute, a disk, or a worker.
+
+Create a Neon Free project and enter its pooled connection as `DATABASE_URL` and its direct connection as `MIGRATION_DATABASE_URL` in Render's private environment variables. Set a long random `SECRET_KEY`, the Groq key, and the final `FRONTEND_URL`. Never commit these values. The web service receives `VITE_API_BASE_URL` at build time and never sees the Groq key.
+
+Deployment guides and the truthful current state are in [`docs/deployment/`](docs/deployment/). The current application still uses local filesystem adapters for PDF/recording storage and a local Chroma index. Render Free has no persistent disk, so those features are marked ephemeral until a Neon Object Storage adapter is configured and live-tested; the deployment does not claim persistence that has not been verified.
+
 ## Repository organization
 
 ```text

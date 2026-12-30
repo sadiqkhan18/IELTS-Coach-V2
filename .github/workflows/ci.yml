@@ -1,0 +1,72 @@
+name: IELTS-Coach CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: test
+      DATABASE_URL: sqlite:///./ci_test.db
+      SECRET_KEY: ci-only-not-for-production
+      FRONTEND_URL: http://127.0.0.1:5174
+      GROQ_ENABLED: "false"
+      OLLAMA_BASE_URL: ""
+      PHASE06_MODEL_ROOT: models
+      DATABASE_POOL_SIZE: "1"
+      DATABASE_MAX_OVERFLOW: "0"
+    steps:
+      - name: Check out repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements-production.txt
+      - name: Install backend and inference dependencies
+        run: python -m pip install -r backend/requirements-production.txt
+      - name: Compile Python sources
+        run: python -m compileall -q backend src scripts
+      - name: Run backend tests
+        run: python -m pytest backend/tests --ignore=backend/tests/test_configuration.py
+      - name: Verify production configuration safeguards
+        run: env -u DATABASE_URL python -m pytest backend/tests/test_configuration.py
+      - name: Verify reviewed model artifacts
+        run: python src/verify_models.py
+      - name: Run release safety scan
+        run: python scripts/check_release_safety.py
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend
+      - name: Build frontend
+        run: npm run build --prefix frontend
+      - name: Install Playwright browser
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Start API for browser regression tests
+        shell: bash
+        run: |
+          nohup python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8001 > backend-ci.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8001/health > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat backend-ci.log
+          exit 1
+      - name: Run Playwright regression tests
+        run: npm run test:e2e --prefix frontend

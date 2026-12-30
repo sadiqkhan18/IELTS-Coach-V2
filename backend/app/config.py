@@ -19,6 +19,11 @@ class Settings(BaseSettings):
     api_version: str = "0.4.0"
     frontend_url: str = "http://localhost:5173"
     database_url: str = ""
+    migration_database_url: str = ""
+    database_pool_size: int = Field(default=2, ge=1, le=10)
+    database_max_overflow: int = Field(default=0, ge=0, le=10)
+    database_pool_timeout_seconds: int = Field(default=30, ge=5, le=120)
+    database_pool_recycle_seconds: int = Field(default=300, ge=60, le=3_600)
     secret_key: str = "local-development-only-change-me"
     access_token_expire_minutes: int = 60
     ollama_base_url: str = "http://localhost:11434"

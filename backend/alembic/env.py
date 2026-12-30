@@ -23,13 +23,14 @@ settings = get_settings()
 settings.validate_production()
 if not settings.database_url.strip():
     raise RuntimeError("DATABASE_URL is required to run Alembic")
-config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
+migration_url = settings.migration_database_url.strip() or settings.database_url
+config.set_main_option("sqlalchemy.url", migration_url.replace("%", "%%"))
 target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
     context.configure(
-        url=settings.database_url,
+        url=migration_url,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
