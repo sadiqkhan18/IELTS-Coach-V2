@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 import { EmptyState, PageFrame, PageHeader, Panel, PrimaryButton, ProgressBar, SecondaryButton, StatusMessage } from '../components/PagePrimitives'
+import { CollapsibleOptionPanel } from '../components/CollapsibleOptionPanel'
 import { analyzeWritingDraft, evaluateWriting, getWritingCatalog, getWritingMistakes, getWritingResearchStatus, inferWritingResearch, saveWritingVocabulary } from '../services/api'
 import { correctionKey, unicodeOffsetToIndex } from '../services/writingAnnotations'
 import { formatMetric } from '../utils/formatMetric'
@@ -166,6 +167,7 @@ export function WritingWorkspaceRedesignPage() {
   const [researchBusy, setResearchBusy] = useState(false)
   const analysisAbort = useRef<AbortController | null>(null)
   const lastAnalyzedText = useRef('')
+  const submissionAttemptId = useRef<string | null>(null)
   const catalogTasks = catalog ? (taskType === 'task2' ? catalog.task2 : writingType === 'academic' ? catalog.academic_task1 : catalog.general_task1) : []
   const selectedCatalogTask = catalogTasks.find((item) => item.id === selectedTaskId) ?? catalogTasks[0]
   const task: TaskDefinition = selectedCatalogTask ? {
@@ -236,11 +238,12 @@ export function WritingWorkspaceRedesignPage() {
     setIgnoredKeys(new Set())
     setAcceptedCount(0)
     lastAnalyzedText.current = ''
+    submissionAttemptId.current = null
   }
 
   function chooseTask(next: WritingTaskType) { resetView(); setTaskType(next); const nextTasks = catalog ? (next === 'task2' ? catalog.task2 : writingType === 'academic' ? catalog.academic_task1 : catalog.general_task1) : []; setSelectedTaskId(nextTasks[0]?.id ?? (next === 'task2' ? 'task2-01' : writingType === 'academic' ? 'academic-chart-01' : 'general-letter-01')); setDraft(loadDraft(writingType, next)) }
   function chooseType(next: WritingType) { resetView(); setWritingType(next); const nextTasks = catalog ? (taskType === 'task2' ? catalog.task2 : next === 'academic' ? catalog.academic_task1 : catalog.general_task1) : []; setSelectedTaskId(nextTasks[0]?.id ?? (taskType === 'task2' ? 'task2-01' : next === 'academic' ? 'academic-chart-01' : 'general-letter-01')); setDraft(loadDraft(next, taskType)) }
-  function updateResponse(value: string) { setDraft((current) => ({ ...current, responseText: value, revision: current.revision + 1 })); setIgnoredKeys(new Set()); setResult(null); setError(''); setSaveState('Saving draft...') }
+  function updateResponse(value: string) { submissionAttemptId.current = null; setDraft((current) => ({ ...current, responseText: value, revision: current.revision + 1 })); setIgnoredKeys(new Set()); setResult(null); setError(''); setSaveState('Saving draft...') }
   function ignoreCorrection(annotation: WritingCorrectionCard) { setIgnoredKeys((current) => new Set(current).add(correctionKey(annotation))) }
 
   async function saveVocabulary(annotation: WritingCorrectionCard) {
@@ -280,10 +283,11 @@ export function WritingWorkspaceRedesignPage() {
   }
 
   async function submit() {
-    if (words < task.minimum) { setError(`This ${task.label} needs at least ${task.minimum} words before final evaluation.`); return }
+    if (words === 0) { setError('Write a non-empty response before submitting it for practice feedback.'); return }
+    if (!submissionAttemptId.current) submissionAttemptId.current = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `writing-${Date.now()}-${Math.random().toString(36).slice(2)}`
     setSubmitting(true)
     setError('')
-    try { setResult(await evaluateWriting({ task_type: taskType, writing_type: writingType, prompt: task.prompt, response_text: draft.responseText, duration_seconds: draft.elapsed })) } catch (submitError) { setError(submitError instanceof Error ? submitError.message : 'Unable to evaluate this writing response') } finally { setSubmitting(false) }
+    try { setResult(await evaluateWriting({ task_type: taskType, writing_type: writingType, prompt: task.prompt, response_text: draft.responseText, duration_seconds: draft.elapsed, attempt_id: submissionAttemptId.current ?? undefined, practice_mode: true })) } catch (submitError) { setError(submitError instanceof Error ? submitError.message : 'Unable to evaluate this writing response') } finally { setSubmitting(false) }
   }
 
   async function runWritingResearch() {
@@ -316,7 +320,7 @@ export function WritingWorkspaceRedesignPage() {
       {researchSummary && <section className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5" aria-labelledby="writing-research-heading"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-amber-800">Research label · Task 2 only</p><h2 id="writing-research-heading" className="mt-2 text-lg font-bold text-amber-950">Score-estimation research is not active</h2><p className="mt-2 max-w-4xl text-sm leading-6 text-amber-900">The existing Groq examiner and criterion-level coaching remain available. This compact random-forest result is a sanitized research summary only; it never auto-scores this live draft and does not produce an official IELTS result.</p></div><span className="rounded-full bg-white/70 px-3 py-1.5 text-xs font-bold text-amber-900">{researchSummary.uncertainty_status}</span></div><dl className="mt-4 grid gap-3 sm:grid-cols-4 text-xs"><div><dt className="text-amber-800">Selected model</dt><dd className="mt-1 font-bold text-amber-950">{researchSummary.selected_model}</dd></div><div><dt className="text-amber-800">Eligible examples</dt><dd className="mt-1 font-bold text-amber-950">{researchSummary.eligible_examples.toLocaleString()}</dd></div><div><dt className="text-amber-800">Holdout rows</dt><dd className="mt-1 font-bold text-amber-950">{researchSummary.holdout_rows.toLocaleString()}</dd></div><div><dt className="text-amber-800">Production</dt><dd className="mt-1 font-bold text-amber-950">Disabled</dd></div></dl><p className="mt-4 text-xs leading-5 text-amber-900">Provenance: {researchSummary.label_provenance}</p></section>}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[0.78fr_1.4fr_0.92fr]">
-        <aside className="space-y-5">
+        <CollapsibleOptionPanel title="Writing setup" summary={`${writingType === 'academic' ? 'Academic' : 'General Training'} · ${taskType === 'task1' ? 'Task 1' : 'Task 2'}`} className="space-y-5">
           <Panel className="p-5">
             <p className="text-sm font-semibold text-[var(--shell-action)]">Test type</p>
             <div className="mt-4 grid grid-cols-2 gap-2">{(['academic', 'general'] as WritingType[]).map((item) => <button key={item} type="button" aria-pressed={writingType === item} onClick={() => chooseType(item)} className={`min-h-11 rounded-lg px-3 py-2.5 text-sm font-bold capitalize transition ${writingType === item ? 'bg-[var(--shell-ink)] text-[var(--shell-surface)]' : 'bg-[var(--shell-control)] text-[var(--shell-muted)] hover:bg-[var(--shell-hover)]'}`}>{item}</button>)}</div>
@@ -331,7 +335,7 @@ export function WritingWorkspaceRedesignPage() {
             <ul className="mt-4 space-y-3 text-sm leading-6 text-[var(--shell-muted)]">{task.checklist.map((item) => <li key={item}>✓ {item}</li>)}</ul>
             <p className="mt-5 rounded-xl bg-[var(--shell-control)] p-4 text-sm leading-6 text-[var(--shell-muted)]">{task.description}</p>
           </Panel>
-        </aside>
+        </CollapsibleOptionPanel>
 
         <Panel className="p-6 sm:p-8">
             <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-sm font-semibold text-[var(--shell-action)]">{task.label}</p><p className={`mt-2 text-sm font-bold ${words >= task.minimum ? 'text-emerald-700' : 'text-[var(--shell-muted)]'}`} aria-live="polite">{words} / {task.minimum} words</p></div><div className="text-right text-xs text-[var(--shell-muted)]"><p role="status" aria-live="polite">{saveState}</p><p className="mt-1">Revision {draft.revision}</p></div></div>

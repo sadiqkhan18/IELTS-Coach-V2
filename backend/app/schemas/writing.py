@@ -14,8 +14,16 @@ class WritingExaminerRequest(BaseModel):
     task_type: WritingTaskType
     writing_type: WritingType = "academic"
     prompt: str = Field(min_length=10, max_length=5_000)
-    response_text: str = Field(min_length=20, max_length=20_000)
+    response_text: str = Field(min_length=1, max_length=20_000)
     duration_seconds: int = Field(default=0, ge=0, le=86_400)
+    # The browser keeps this stable while retrying one submission.  The API
+    # uses it to return the original persisted result rather than creating a
+    # second attempt after a network retry.
+    attempt_id: str | None = Field(default=None, min_length=8, max_length=120)
+    # Individual practice may be submitted before the IELTS target word count.
+    # Such a response receives feedback only; the full mock endpoint remains
+    # strict about the official 150/250-word thresholds.
+    practice_mode: bool = False
 
 
 class WritingExaminerResponse(BaseModel):

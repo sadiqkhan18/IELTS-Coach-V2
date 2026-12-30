@@ -72,7 +72,7 @@ class ListeningMockGradeResponse(BaseModel):
     correct_answers: int
     total_questions: int
     percentage: float
-    estimated_band: float
+    estimated_band: float | None
     incorrect_answers: int
     unanswered_questions: int
     transcript_by_section: dict[str, str] = Field(default_factory=dict)

@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
 from typing import Any
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import FileResponse
@@ -228,11 +229,13 @@ def grade_advanced_listening(
     grade = ListeningAdvancedGradeResponse(
         test_id=test_id, test_title=test["title"], mode="mock", correct_answers=correct, total_questions=len(results),
         incorrect_answers=len(results) - correct - unanswered, unanswered_questions=unanswered, percentage=percentage,
-        estimated_band=listening_band_from_raw(correct) if payload.answers else None, duration_seconds=payload.duration_seconds,
+        # The conversion table is valid only for the complete 40-question
+        # assessment. Partial submissions retain raw accuracy without a band.
+        estimated_band=listening_band_from_raw(correct) if len(results) == 40 else None, duration_seconds=payload.duration_seconds,
         section_performance=section_performance,
         question_type_performance=[ListeningTypePerformance(question_type=kind, correct_answers=values[0], total_questions=values[1], percentage=round(values[0] / values[1] * 100, 1)) for kind, values in type_totals.items()],
         results=results, transcript_by_section={section["id"]: section["script"] for section in test["sections"]},
-        assessment_status="estimated", audio_evidence_available=False,
+        assessment_status="estimated" if len(results) == 40 else "practice_accuracy", audio_evidence_available=False,
         raw_score=correct, accuracy_percentage=percentage,
         rag_sources=rag_sources,
     )
@@ -240,7 +243,7 @@ def grade_advanced_listening(
         session = PracticeSession(
             user_id=current_user.id, skill="listening", score=grade.estimated_band, duration_seconds=payload.duration_seconds,
             response_text="; ".join(f"{key}: {value}" for key, value in payload.answers.items()) or None,
-            feedback={"overall_band": grade.estimated_band, "assessment_status": "estimated", "evaluator_source": "listening_deterministic_answer_key", "attempt_id": payload.attempt_id, "rag_sources": rag_sources, "advanced_grade": grade.model_dump(mode="json")},
+            feedback={"overall_band": grade.estimated_band, "assessment_status": grade.assessment_status, "evaluator_source": "listening_deterministic_answer_key", "attempt_id": payload.attempt_id, "rag_sources": rag_sources, "advanced_grade": grade.model_dump(mode="json"), "assessment_id": test_id, "assessment_type": "listening_mock", "scoring_method": "listening_answer_key" if grade.estimated_band is not None else "listening_accuracy_only", "score_available_at": datetime.now(timezone.utc).isoformat() if grade.estimated_band is not None else None},
         )
         db.add(session)
         db.flush()
@@ -424,7 +427,9 @@ def grade_listening_mock(
     correct = sum(1 for result in results if result.correct)
     unanswered = sum(1 for result in results if result.selected_answer is None)
     percentage = round(correct / len(results) * 100, 1) if results else 0.0
-    estimated_band = estimated_listening_band(percentage)
+    # The legacy pilot has fewer than 40 questions, so it is useful practice
+    # evidence but cannot be converted to a complete Listening band.
+    estimated_band = estimated_listening_band(percentage) if len(results) == 40 else None
     rag_sources = _book_sources("listening mock strategy, distractors and transcript evidence")
     session = PracticeSession(
         user_id=current_user.id, skill="listening", score=estimated_band,
@@ -437,9 +442,13 @@ def grade_listening_mock(
             "strengths": ["You completed the timed listening pilot."],
             "improvements": ["Review each explanation and repeat the weaker section."] if correct < len(results) else ["Maintain this accuracy under timed conditions."],
             "grammar_notes": [], "vocabulary_notes": [], "evaluator_source": "listening_answer_key",
-            "assessment_status": "estimated",
-            "uncertainty": "This is a local pilot estimate, not an official IELTS listening conversion.",
+            "assessment_status": "estimated" if estimated_band is not None else "feedback_only",
+            "uncertainty": "This is a local pilot result without a band because it is shorter than the complete 40-question Listening assessment." if estimated_band is None else "This is a local pilot estimate, not an official IELTS listening conversion.",
             "rag_sources": rag_sources,
+            "assessment_id": LISTENING_MOCK_ID,
+            "assessment_type": "listening_mock",
+            "scoring_method": "listening_answer_key" if estimated_band is not None else "listening_accuracy_only",
+            "score_available_at": datetime.now(timezone.utc).isoformat() if estimated_band is not None else None,
         },
     )
     db.add(session)

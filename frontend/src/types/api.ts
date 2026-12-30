@@ -253,6 +253,15 @@ export interface Feedback {
   assessment_status?: 'estimated' | 'feedback_only'
   uncertainty?: string
   read_aloud?: ReadAloudFeedback | null
+  speech_analysis?: Record<string, unknown> | null
+  details?: Record<string, unknown> | null
+  recording_url?: string | null
+  part?: number | null
+  prompt?: string | null
+  assessment_id?: string | null
+  assessment_type?: string | null
+  scoring_method?: string | null
+  score_available_at?: string | null
 }
 
 export interface ReadAloudFeedback {
@@ -403,7 +412,7 @@ export interface ReadingGrade {
   correct_answers: number
   total_questions: number
   percentage: number
-  estimated_band: number
+  estimated_band: number | null
   results: ReadingAnswerResult[]
 }
 
@@ -425,7 +434,7 @@ export interface ReadingTestGrade {
   correct_answers: number
   total_questions: number
   percentage: number
-  estimated_band: number
+  estimated_band: number | null
   raw_score?: number | null
   accuracy_percentage?: number | null
   scoring_method?: string
@@ -559,7 +568,7 @@ export interface ListeningMockGrade {
   correct_answers: number
   total_questions: number
   percentage: number
-  estimated_band: number
+  estimated_band: number | null
   incorrect_answers: number
   unanswered_questions: number
   transcript_by_section: Record<string, string>

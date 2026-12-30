@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 
 import { AlignmentEvidencePanel } from '../components/AlignmentEvidencePanel'
 import { EmptyState, PageFrame, PageHeader, Panel, PrimaryButton, SecondaryButton, StatusMessage } from '../components/PagePrimitives'
+import { CollapsibleOptionPanel } from '../components/CollapsibleOptionPanel'
 import { evaluateSpeakingAudio, evaluateSpeakingText, getAlignmentJob, getSpeakingCatalog, getSpeakingHistory, getSpeakingMistakes, getSpeakingParts, getSpeakingRecording, saveSpeakingDifficultWord, synthesizeSpeech } from '../services/api'
 import { fileFromRecording, validateAudioFile } from '../services/audio'
 import { speakSyntheticText } from '../services/speechPlayback'
@@ -181,6 +182,7 @@ export function SpeakingVoiceExaminerRedesignPage() {
   }, [])
 
   const part = useMemo(() => parts.find((item) => item.part === selectedPart) ?? null, [parts, selectedPart])
+  const topicOptions = useMemo(() => part ? (part.part === 2 && part.cue_cards.length ? part.cue_cards : part.questions) : [], [part])
 
   useEffect(() => {
     if (recordingState !== 'recording') return undefined
@@ -390,6 +392,7 @@ export function SpeakingVoiceExaminerRedesignPage() {
               <SecondaryButton type="button" className="ml-auto" onClick={chooseRandomTopic}>Random topic</SecondaryButton>
             </div>
             {catalog && <p className="mt-3 text-xs font-semibold text-[var(--shell-muted)]">Question bank: {catalog.part_1_count} Part 1 questions · {catalog.part_2_count} cue cards · {catalog.part_3_count} Part 3 questions.</p>}
+            <CollapsibleOptionPanel title="Topic selector" summary={`${topicOptions.length} available prompts`} className="mt-4"><div className="max-h-44 space-y-2 overflow-y-auto pr-1">{topicOptions.map((option) => <button key={option} type="button" onClick={() => { setPrompt(option); setResult(null); resetRecording() }} className={`w-full rounded-lg px-3 py-2 text-left text-xs font-semibold ${prompt === option ? 'bg-teal-50 text-teal-900 ring-1 ring-teal-200' : 'bg-[var(--shell-control)] text-[var(--shell-muted)] hover:bg-[var(--shell-hover)]'}`}>{option}</button>)}</div></CollapsibleOptionPanel>
             <div className="mt-6 border-t border-[var(--shell-line)] pt-6">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--shell-action)]">Part {part.part} · {part.title}</p>
               <h2 className="mt-3 text-2xl font-extrabold tracking-[-0.04em] text-[var(--shell-ink)]">{prompt}</h2>

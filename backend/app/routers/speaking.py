@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
@@ -117,14 +118,19 @@ def _evaluate_transcript(
         model_versions={"stt": f"{transcription_provider}:{get_settings().groq_whisper_model if transcription_provider == 'groq_whisper' else (get_settings().whisper_model_path or 'unconfigured')}", "llm": f"sample={sample_source};follow_up={follow_up_source}", "pronunciation": "MFA boundaries only when explicitly run; otherwise unavailable"},
     )
     feedback = evaluation.as_dict()
+    score_available_at = datetime.now(timezone.utc).isoformat() if evaluation.overall_band is not None else None
     feedback.update({
         "assessment_status": "estimated" if evaluation.overall_band is not None else "feedback_only",
-        "uncertainty": "Not enough evidence for a complete Speaking band: transcript, timing proxies, and MFA boundaries do not establish pronunciation correctness. Available transcript-based coaching remains useful.",
+        "uncertainty": None if evaluation.overall_band is not None else "Not enough evidence for a complete Speaking band: transcript, timing proxies, and MFA boundaries do not establish pronunciation correctness. Available transcript-based coaching remains useful.",
         "speech_analysis": analysis.model_dump(),
         "part": part,
         "prompt": prompt,
         "details": details.model_dump(),
         "recording_path": recording_path,
+        "assessment_id": f"speaking-part-{part}",
+        "assessment_type": "speaking_examiner",
+        "scoring_method": "transcript_timing_and_validated_criteria" if evaluation.overall_band is not None else "transcript_timing_coaching_only",
+        "score_available_at": score_available_at,
     })
     duration = float(analysis.duration_seconds or 0)
     session = PracticeSession(
@@ -158,6 +164,7 @@ def _evaluate_transcript(
                 "part": part, "prompt": prompt, "category": "grammar", "evidence": finding.get("evidence", ""),
                 "correction": finding.get("correction", ""), "character_start": finding.get("character_start"),
                 "character_end": finding.get("character_end"), "transcript": transcript,
+                "recording_url": f"/speaking/history/{session.id}/recording" if recording_path else None,
             },
         ))
     db.commit()

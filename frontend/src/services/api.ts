@@ -242,8 +242,8 @@ export function confirmTutorAction(action: string, confirmed: boolean, value?: n
   return request<{ applied: boolean; message: string; action: string }>('/tutor/actions/confirm', { method: 'POST', body: JSON.stringify({ action, confirmed, value }) })
 }
 
-export function getPracticeSessions(skill?: string) {
-  return request<PracticeSession[]>(`/practice/sessions?limit=5${skill ? `&skill=${encodeURIComponent(skill)}` : ''}`)
+export function getPracticeSessions(skill?: string, limit = 50) {
+  return request<PracticeSession[]>(`/practice/sessions?limit=${limit}${skill ? `&skill=${encodeURIComponent(skill)}` : ''}`)
 }
 
 export function createPracticeSession(payload: { skill: string; activity_id?: string; score: number | null; duration_seconds: number; response_text?: string }) {
@@ -268,7 +268,7 @@ export function submitGrammarSession(sessionId: number, payload: { answers: Reco
 export function retryGrammarSession(sessionId: number) { return request<GrammarSession>(`/grammar/sessions/${sessionId}/retry`, { method: 'POST' }) }
 export function getGrammarSessions() { return request<GrammarSessionHistory[]>('/grammar/sessions?limit=20') }
 
-export function evaluateWriting(payload: { task_type: WritingTaskType; writing_type?: WritingType; prompt: string; response_text: string; duration_seconds: number }) {
+export function evaluateWriting(payload: { task_type: WritingTaskType; writing_type?: WritingType; prompt: string; response_text: string; duration_seconds: number; attempt_id?: string; practice_mode?: boolean }) {
   return request<WritingExaminerResponse>('/writing/evaluate', { method: 'POST', body: JSON.stringify(payload) })
 }
 
@@ -405,7 +405,7 @@ export function gradeReading(passageId: string, answers: Record<string, string>,
 export async function analyzeReadAloud(passageId: string, file: File): Promise<ReadingReadAloudResponse> {
   const formData = new FormData()
   formData.append('file', file)
-  return uploadMultipart<ReadingReadAloudResponse>(`/reading/passages/${encodeURIComponent(passageId)}/read-aloud`, formData, 'Read-aloud analysis failed')
+  return uploadMultipart<ReadingReadAloudResponse>(`/reading/passages/${encodeURIComponent(passageId)}/read-aloud`, formData, 'Read-aloud analysis failed', 45_000)
 }
 
 export async function retryReadingWord(passageId: string, expectedWord: string, file: File): Promise<ReadingWordRetryResponse> {
@@ -413,7 +413,7 @@ export async function retryReadingWord(passageId: string, expectedWord: string, 
   formData.append('passage_id', passageId)
   formData.append('expected_word', expectedWord)
   formData.append('file', file)
-  return uploadMultipart<ReadingWordRetryResponse>('/reading/word-retry', formData, 'Word retry analysis failed')
+  return uploadMultipart<ReadingWordRetryResponse>('/reading/word-retry', formData, 'Word retry analysis failed', 30_000)
 }
 
 export function getReadingMistakes(limit = 50) {
@@ -421,7 +421,7 @@ export function getReadingMistakes(limit = 50) {
 }
 
 export async function getReadAloudRecording(sessionId: number): Promise<Blob> {
-  const response = await fetch(`${apiBaseUrl}/reading/read-aloud/${sessionId}/recording`, { headers: { Authorization: `Bearer ${getToken() ?? ''}` } })
+  const response = await fetchWithTimeout(`${apiBaseUrl}/reading/read-aloud/${sessionId}/recording`, { headers: { Authorization: `Bearer ${getToken() ?? ''}` } }, 30_000)
   if (!response.ok) throw new Error(`Read-aloud recording unavailable (${response.status})`)
   return response.blob()
 }

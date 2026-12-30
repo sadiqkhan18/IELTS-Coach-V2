@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from datetime import datetime, timezone
 
 from app.database.session import get_db
 from app.models.learning_activity_event import LearningActivityEvent
@@ -118,8 +119,21 @@ def evaluate_writing(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> WritingExaminerResponse:
+    if payload.attempt_id and hasattr(db, "scalar"):
+        existing = db.scalar(select(PracticeSession).where(
+            PracticeSession.user_id == current_user.id,
+            PracticeSession.skill == "writing",
+        ).order_by(PracticeSession.completed_at.desc()))
+        if existing and (existing.feedback or {}).get("attempt_id") == payload.attempt_id:
+            return WritingExaminerResponse(
+                task_type=payload.task_type,
+                word_count=word_count(existing.response_text or ""),
+                minimum_words=TASK_MINIMUMS[payload.task_type],
+                feedback=existing.feedback or {},
+                session=PracticeSessionRead.model_validate(existing),
+            )
     count = word_count(payload.response_text)
-    if count < TASK_MINIMUMS[payload.task_type]:
+    if count < TASK_MINIMUMS[payload.task_type] and not payload.practice_mode:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=(f"{payload.task_type.replace('task', 'Task ')} requires at least {TASK_MINIMUMS[payload.task_type]} words before evaluation."),
@@ -130,13 +144,34 @@ def evaluate_writing(
     except CloudQuotaExceeded as exc:
         raise HTTPException(status_code=429, detail=str(exc), headers={"Retry-After": str(exc.retry_after_seconds)}) from exc
     _, evaluation = evaluate_writing_response(payload.task_type, payload.prompt, payload.response_text, cloud_consent)
+    minimum_reached = count >= TASK_MINIMUMS[payload.task_type]
+    score_available_at = datetime.now(timezone.utc).isoformat() if minimum_reached and evaluation.overall_band is not None else None
+    criteria = evaluation.as_dict().get("criteria", [])
+    if not minimum_reached:
+        criteria = [
+            {**criterion, "score": None, "comment": "Criterion scores are withheld until the IELTS task minimum is reached."}
+            for criterion in criteria
+        ]
+    feedback = {
+        **evaluation.as_dict(),
+        "overall_band": evaluation.overall_band if minimum_reached else None,
+        "criteria": criteria,
+        "summary": evaluation.summary if minimum_reached else f"Feedback is available for this {payload.task_type.replace('task', 'Task ')} practice response. A complete band estimate is withheld until {TASK_MINIMUMS[payload.task_type]} words are present.",
+        "assessment_id": f"writing-{payload.task_type}",
+        "assessment_type": f"writing_{payload.task_type}",
+        "scoring_method": evaluation.evaluator_source,
+        "assessment_status": "estimated" if minimum_reached and evaluation.overall_band is not None else "feedback_only",
+        "uncertainty": "This is a coaching estimate, not an official IELTS result." if minimum_reached and evaluation.overall_band is not None else f"Feedback only: the response has not reached the {TASK_MINIMUMS[payload.task_type]}-word IELTS task minimum.",
+        "score_available_at": score_available_at,
+        "attempt_id": payload.attempt_id,
+    }
     session = PracticeSession(
         user_id=current_user.id,
         skill="writing",
-        score=evaluation.overall_band,
+        score=feedback["overall_band"],
         duration_seconds=payload.duration_seconds,
         response_text=payload.response_text.strip(),
-        feedback=evaluation.as_dict(),
+        feedback=feedback,
     )
     db.add(session)
     db.flush()
@@ -148,8 +183,8 @@ def evaluate_writing(
             activity_id=f"writing-examiner-{payload.task_type}",
             practice_session_id=session.id,
             duration_seconds=payload.duration_seconds,
-            score=evaluation.overall_band,
-            event_metadata={"source": "writing_examiner", "task_type": payload.task_type, "word_count": count},
+            score=feedback["overall_band"],
+            event_metadata={"source": "writing_examiner", "task_type": payload.task_type, "word_count": count, "attempt_id": payload.attempt_id},
         )
     )
     _persist_writing_mistakes(db, current_user.id, session.id, payload.task_type, payload.writing_type, payload.prompt, payload.response_text)
@@ -159,7 +194,7 @@ def evaluate_writing(
         task_type=payload.task_type,
         word_count=count,
         minimum_words=TASK_MINIMUMS[payload.task_type],
-        feedback=evaluation.as_dict(),
+        feedback=feedback,
         session=PracticeSessionRead.model_validate(session),
     )
 
@@ -180,13 +215,13 @@ def evaluate_writing_mock(
     minimums_reached = task1_count >= TASK_MINIMUMS["task1"] and task2_count >= TASK_MINIMUMS["task2"]
     if minimums_reached:
         combined = combine_writing_evaluations(task1, task2)
-        feedback = {**combined.as_dict(), "assessment_status": "estimated", "uncertainty": "This is a coaching estimate from two task reviews, not an official IELTS score."}
+        feedback = {**combined.as_dict(), "assessment_status": "estimated", "uncertainty": "This is a coaching estimate from two task reviews, not an official IELTS score.", "assessment_id": "writing-full-mock", "assessment_type": "writing_full_mock", "scoring_method": combined.evaluator_source, "score_available_at": datetime.now(timezone.utc).isoformat() if combined.overall_band is not None else None}
         combined_band = combined.overall_band
     else:
         missing = []
         if task1_count < TASK_MINIMUMS["task1"]: missing.append(f"Task 1 needs {TASK_MINIMUMS['task1'] - task1_count} more words")
         if task2_count < TASK_MINIMUMS["task2"]: missing.append(f"Task 2 needs {TASK_MINIMUMS['task2'] - task2_count} more words")
-        feedback = {"overall_band": None, "summary": "Both tasks were reviewed, but no combined estimate is shown until the minimum evidence is present: " + "; ".join(missing) + ".", "criteria": [{"name": name, "score": None, "comment": "A combined criterion score is withheld until both task minimums are reached."} for name in ["Task achievement / response", "Coherence and cohesion", "Lexical resource", "Grammatical range and accuracy"]], "strengths": ["The mock was submitted and each task received separate feedback."], "improvements": missing, "grammar_notes": [], "vocabulary_notes": [], "evaluator_source": "writing-mock-combined", "assessment_status": "feedback_only", "uncertainty": "This report is feedback only because one or both responses were below the suggested minimum word count."}
+        feedback = {"overall_band": None, "summary": "Both tasks were reviewed, but no combined estimate is shown until the minimum evidence is present: " + "; ".join(missing) + ".", "criteria": [{"name": name, "score": None, "comment": "A combined criterion score is withheld until both task minimums are reached."} for name in ["Task achievement / response", "Coherence and cohesion", "Lexical resource", "Grammatical range and accuracy"]], "strengths": ["The mock was submitted and each task received separate feedback."], "improvements": missing, "grammar_notes": [], "vocabulary_notes": [], "evaluator_source": "writing-mock-combined", "assessment_status": "feedback_only", "uncertainty": "This report is feedback only because one or both responses were below the suggested minimum word count.", "assessment_id": "writing-full-mock", "assessment_type": "writing_full_mock", "scoring_method": "two_task_combined_ielts_threshold", "score_available_at": None}
         combined_band = None
     session = PracticeSession(
         user_id=current_user.id,

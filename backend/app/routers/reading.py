@@ -171,6 +171,9 @@ def _persist_alignment_mistakes(db: Session, user_id: int, passage_id: str, sess
                 "timing": {"start": word.get("actual_start"), "end": word.get("actual_end")} if word.get("timestamp_available") else None,
                 "uncertainty": word.get("uncertainty"),
                 "recording_reference": session_id,
+                "evidence": word.get("actual") or word.get("reference") or "Unrecognized passage word",
+                "correction": word.get("reference") or "Review the original passage",
+                "recording_url": f"/reading/read-aloud/{session_id}/recording" if session_id else None,
                 "recorded_at": datetime.now(timezone.utc).isoformat(),
             },
         ))
@@ -189,10 +192,11 @@ def _grade_reading_test(payload: ReadingAnswerSubmission, db: Session, current_u
     estimated_band = reading_band_from_raw(correct, track) if payload.answers else None
     test_id = READING_TEST_ID if track == "academic" else GENERAL_READING_TEST_ID
     rag_sources = _book_sources(f"{track} reading evidence, paraphrase, structure and answer checking")
+    score_available_at = datetime.now(timezone.utc).isoformat() if estimated_band is not None else None
     session = PracticeSession(
         user_id=current_user.id, skill="reading", score=estimated_band, duration_seconds=payload.duration_seconds,
         response_text="; ".join(f"{key}: {value}" for key, value in payload.answers.items()) or None,
-        feedback={"overall_band": estimated_band, "summary": f"You answered {correct} of {len(combined_results)} Reading questions correctly. This is a practice estimate.", "criteria": [{"name": f"{track.replace('_', ' ').title()} Reading accuracy", "score": estimated_band, "comment": "Deterministic answer-key grading for the reviewed Reading mock."}], "strengths": ["You completed the Reading test."], "improvements": ["Review the evidence for each incorrect answer and repeat the weakest question type."] if correct < len(combined_results) else ["Keep practising under the time limit."], "grammar_notes": [], "vocabulary_notes": [], "evaluator_source": "reading_answer_key", "assessment_status": "estimated", "uncertainty": "This is a practice estimate, not an official IELTS result.", "rag_sources": rag_sources, "reading_attempt": {"test_id": test_id, "track": track, "mode": payload.mode, "percentage": percentage}},
+        feedback={"overall_band": estimated_band, "summary": f"You answered {correct} of {len(combined_results)} Reading questions correctly. This is a practice estimate.", "criteria": [{"name": f"{track.replace('_', ' ').title()} Reading accuracy", "score": estimated_band, "comment": "Deterministic answer-key grading for the reviewed Reading mock."}], "strengths": ["You completed the Reading test."], "improvements": ["Review the evidence for each incorrect answer and repeat the weakest question type."] if correct < len(combined_results) else ["Keep practising under the time limit."], "grammar_notes": [], "vocabulary_notes": [], "evaluator_source": "reading_answer_key", "assessment_status": "estimated", "uncertainty": "This is a practice estimate, not an official IELTS result.", "rag_sources": rag_sources, "reading_attempt": {"test_id": test_id, "track": track, "mode": payload.mode, "percentage": percentage}, "assessment_id": test_id, "assessment_type": f"reading_{payload.mode}", "scoring_method": "reading_answer_key", "score_available_at": score_available_at},
     )
     db.add(session)
     db.flush()
@@ -235,6 +239,7 @@ def grade_reading_passage(
     results, correct, percentage = grade_reading(passage, payload.answers)
     estimated_band = estimated_reading_band(percentage)
     rag_sources = _book_sources("reading evidence paraphrase and answer checking")
+    score_available_at = datetime.now(timezone.utc).isoformat() if estimated_band is not None else None
     feedback = {
         "overall_band": estimated_band,
         "summary": f"You answered {correct} of {len(results)} Reading questions correctly. This is a practice estimate.",
@@ -248,6 +253,10 @@ def grade_reading_passage(
         "assessment_status": "estimated",
         "uncertainty": "The band is an estimate from a short local practice set, not an official IELTS conversion.",
         "reading_attempt": {"passage_id": passage_id, "mode": payload.mode, "percentage": percentage, "results": [result.model_dump() for result in results]},
+        "assessment_id": f"reading-{passage_id}",
+        "assessment_type": f"reading_{payload.mode}",
+        "scoring_method": "reading_answer_key",
+        "score_available_at": score_available_at,
     }
     session = PracticeSession(
         user_id=current_user.id,

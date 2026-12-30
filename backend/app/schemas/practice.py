@@ -29,6 +29,18 @@ class FeedbackRead(BaseModel):
     # Read-aloud attempts keep their evidence in the existing JSON feedback
     # column so History and result reopening do not require a schema migration.
     read_aloud: dict[str, object] | None = None
+    # Speaking examiner evidence is persisted in the same feedback document.
+    # Expose it on reopened result pages instead of silently dropping it during
+    # PracticeSessionRead validation.
+    speech_analysis: dict[str, object] | None = None
+    details: dict[str, object] | None = None
+    recording_url: str | None = None
+    part: int | None = None
+    prompt: str | None = None
+    assessment_id: str | None = None
+    assessment_type: str | None = None
+    scoring_method: str | None = None
+    score_available_at: str | None = None
 
 
 class PracticeSessionCreate(BaseModel):
