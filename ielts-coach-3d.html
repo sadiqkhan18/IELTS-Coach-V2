@@ -1,0 +1,444 @@
+<title>IELTS-Coach focused demo</title>
+<meta name="claude:search" content="IELTS-Coach is a clickable demo website for IELTS preparation. Try speaking, writing, reading, listening, grammar, vocabulary, tutor and pronunciation screens, plus a fixed cutoff date early-warning list. All data is sample data.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* layout: fixed navy sidebar, top bar, spacious content column */
+:root{--bg:#f5f6f9;--card:#fff;--ink:#14213d;--mute:#5b6680;--line:#e1e5ee;--accent:#1f3a6e;--on:#fff;--gold:#a9853f;--mark:#f6ecd4;--markink:#6b4f12;--bad:#a23b32;--good:#1d7350;--side:#0f1c36;--sideink:#b9c3da;--shadow:0 1px 2px rgba(15,28,54,.05),0 8px 24px rgba(15,28,54,.05);--d:'Source Serif 4',Georgia,serif;--b:'Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1120;--card:#121a2d;--ink:#e6eaf5;--mute:#98a3bd;--line:#243049;--accent:#9db4e8;--on:#0b1120;--gold:#d3b26a;--mark:#3a2f17;--markink:#f0d99c;--bad:#f29b92;--good:#7fd3a8;--side:#070c17;--sideink:#a9b4cd;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1120;--card:#121a2d;--ink:#e6eaf5;--mute:#98a3bd;--line:#243049;--accent:#9db4e8;--on:#0b1120;--gold:#d3b26a;--mark:#3a2f17;--markink:#f0d99c;--bad:#f29b92;--good:#7fd3a8;--side:#070c17;--sideink:#a9b4cd;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.65 var(--b)}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);color:var(--sideink);padding:28px 16px;padding-left:max(16px,env(safe-area-inset-left,0px));min-width:0}
+.brand{font:600 24px var(--d);color:#fff;padding:0 12px 22px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:14px}.brand span{color:#d8b976}
+.brand small{display:block;font:500 12px var(--b);color:var(--sideink);margin-top:2px}
+nav{display:flex;flex-direction:column;gap:2px}
+nav a{color:var(--sideink);text-decoration:none;padding:8px 12px;border-radius:6px;white-space:nowrap;font-weight:500}
+nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+nav a[aria-current]{background:rgba(216,185,118,.16);color:#f1d9a3}
+.note{font-size:12px;padding:16px 12px 0;margin:0}
+main{display:flex;flex-direction:column;gap:22px;min-width:0;width:100%;max-width:1040px;margin:0 auto;padding-block:40px 64px;padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--d);font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
+h2{font-size:34px;letter-spacing:-.01em}h3{font-size:19px}
+.sub{color:var(--mute);margin:-12px 0 0;max-width:65ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px;min-width:0}
+.card .sub{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.hero{background:linear-gradient(120deg,#0f1c36,#243f75);color:#fff;border-radius:16px;padding:36px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.hero h3{font-size:28px;max-width:24ch}.hero p{margin:0;color:#cdd6ec;max-width:55ch}
+.hero a{background:#d8b976;color:#1b1503;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:8px}
+.hero a.alt{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+.stat{font:600 28px var(--d)}.label{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 16px;max-width:100%}
+textarea{width:100%;min-height:160px}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--gold)}button.go{background:var(--accent);color:var(--on);border-color:var(--accent);align-self:flex-start}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tag{align-self:flex-start;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--mute)}
+.tag.warn{background:var(--mark);color:var(--markink);border-color:var(--mark)}
+.ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+.ipa{font:600 28px var(--d);color:var(--accent)}
+label.opt{display:flex;gap:10px;align-items:center;padding:8px 12px;margin-top:6px;border:1px solid var(--line);border-radius:8px}
+.msg{padding:10px 14px;border-radius:12px;border:1px solid var(--line);max-width:85%}.me{align-self:flex-end;background:var(--accent);color:var(--on);border-color:var(--accent)}
+.bar{height:6px;background:var(--line);border-radius:4px;margin-top:auto}.bar i{display:block;height:100%;background:var(--gold);border-radius:4px}
+@media (max-width:760px){.wrap{display:block}aside{padding-block:16px;padding-right:max(16px,env(safe-area-inset-right,0px))}.brand{padding-bottom:12px}nav{flex-direction:row;overflow-x:auto}nav b{display:none}.note{display:none}main{padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}.hero{padding:24px}h2{font-size:28px}}
+ 
+/* sage landscape theme */
+:root{--bg:#f7efdc;--card:#fff;--ink:#16352a;--mute:#5a6e63;--line:#e2e9e4;--accent:#24694e;--on:#fff;--gold:#e5c77d;--side:#fff;--sideink:#1f3d31;--m1:#c5d8cd;--m2:#8fae9d;--m3:#d8e4dc;--m4:#bcd0c3;--sun:#eeddb0;--deep:#133b2c;--d:'Lora',Georgia,serif;--shadow:0 10px 30px rgba(19,59,44,.10)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1720;--card:#13241f;--ink:#e4efe8;--mute:#9db3a7;--line:#27403599;--accent:#7fcba8;--on:#06231a;--side:#0f1d19;--sideink:#d4e4db;--m1:#1c3a35;--m2:#173029;--m3:#1f4036;--m4:#122822;--sun:#dfe6f2;--deep:#0e3023;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1720;--card:#13241f;--ink:#e4efe8;--mute:#9db3a7;--line:#27403599;--accent:#7fcba8;--on:#06231a;--side:#0f1d19;--sideink:#d4e4db;--m1:#1c3a35;--m2:#173029;--m3:#1f4036;--m4:#122822;--sun:#dfe6f2;--deep:#0e3023;--shadow:none;color-scheme:dark}
+body{background:var(--bg)}
+aside{border-right:1px solid var(--line);position:relative;z-index:2}
+.brand{color:var(--ink);border:0;padding-bottom:8px}.brand span{color:inherit}.brand small{display:none}
+nav{gap:1px}nav b{font-size:12px;color:#7a8a5a;padding:14px 12px 4px}
+nav a{color:var(--sideink);padding:6px 12px}nav a:hover{background:rgba(36,105,78,.08);color:var(--ink)}
+nav a[aria-current]{background:rgba(36,105,78,.1);color:var(--ink);box-shadow:inset 3px 0 var(--accent)}
+.note{color:var(--mute)}
+main{position:relative;z-index:1;max-width:1100px}
+.scene{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.scene .sun{fill:var(--sun);animation:bob 9s ease-in-out infinite}
+.scene path{animation:drift 26s ease-in-out infinite alternate}
+.scene path:nth-of-type(2){animation-duration:34s;animation-direction:alternate-reverse}.scene path:nth-of-type(3){animation-duration:22s}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-160px)}}@keyframes bob{50%{transform:translateY(-10px)}}
+@keyframes rise{from{transform:translateY(22px)}to{transform:none}}
+.card,.strip,.move{animation:rise .7s ease both}
+.tilt{transition:transform .25s,box-shadow .25s}.tilt:hover{transform:perspective(700px) rotateX(5deg) rotateY(-5deg) translateY(-6px);box-shadow:0 22px 40px rgba(19,59,44,.22)}
+.card{border:0;border-radius:10px}
+.top{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start}.top h2{margin:4px 0}.top p{margin:0;font-size:13px;color:var(--mute)}
+.target{background:var(--card);border-radius:10px;padding:8px 12px;display:flex;gap:10px;align-items:center;font-size:13px}.target input{width:80px;font-weight:600}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));background:var(--card);border-radius:10px;box-shadow:var(--shadow)}
+.strip>div{padding:14px 18px;border-right:1px solid var(--line);font-size:13px}.stat{font-size:32px;margin-right:6px}
+.duo{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px}
+.move{background:var(--deep);color:#eef6f1;border-radius:10px;padding:24px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}.move h3{font-size:24px}.move a{color:#eef6f1}.move a.cta{background:var(--gold);color:#2a2005;text-decoration:none;font-weight:600;padding:10px 20px;border-radius:8px}
+.chart{display:flex;gap:10px;align-items:flex-end;height:180px;border-bottom:1px solid var(--line)}.chart div{flex:1;text-align:center;font-size:11px;color:var(--mute)}.chart i{display:block;margin:0 auto;width:24px;min-height:2px;background:var(--accent);border-radius:5px 5px 0 0;transition:height .6s}
+.pick[aria-pressed=true]{background:var(--deep);color:#fff}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--deep);color:#fff;text-decoration:none;font-weight:600;border-radius:99px;padding:10px 18px;z-index:5;box-shadow:var(--shadow)}
+@media (max-width:980px){.duo{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pill{align-self:flex-start;background:var(--deep);color:#fff;text-decoration:none;font-weight:600;border-radius:99px;padding:10px 20px}
+details summary{cursor:pointer;padding:6px 12px;font-weight:600;color:var(--sideink)}details[open]{display:flex;flex-direction:column}details a{display:block}
+@media (max-width:760px){nav{flex-wrap:wrap;overflow:visible}}
+#mb{background:none;border:0;text-align:left;padding:8px 12px;color:var(--sideink);display:flex;justify-content:space-between;align-items:center}
+#mb span{transition:transform .35s}#mb[aria-expanded=true] span{transform:rotate(90deg)}
+#ml{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .35s ease,visibility .35s;flex-shrink:0}#ml.open{grid-template-rows:1fr;visibility:visible}
+#ml>div{overflow:hidden;min-height:0;display:flex;flex-direction:column}
+@media (max-width:760px){#ml{flex-basis:100%}}
+@media (min-width:761px){aside{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}}
+body{margin:0}
+/* sidebar fits desktop heights */
+@media (min-width:761px){
+aside{padding-block:clamp(8px,2vh,24px)}
+.brand{padding-bottom:0;margin-bottom:clamp(2px,1vh,12px);font-size:clamp(19px,3vh,24px)}
+nav a,#mb{padding:clamp(2px,.75vh,8px) 10px;white-space:normal;font-size:clamp(13px,1.9vh,15px);line-height:1.35}
+.note{padding-top:clamp(4px,1.5vh,16px);font-size:11px;line-height:1.4}
+}
+@media (min-width:761px) and (max-height:700px){.note{display:none}}
+/* dashboard only: one screen */
+@media (min-width:1000px){
+body.dash{--g:clamp(8px,1.5vh,18px);--full:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.dash .wrap{min-height:var(--full)}
+.dash main{max-width:none;min-height:var(--full);gap:var(--g);padding:var(--g) clamp(16px,2vw,32px)}
+.dash main>*{flex-shrink:0}
+.dash h2{font-size:clamp(22px,3.8vh,34px);margin:0}.dash h3{font-size:clamp(15px,2.2vh,19px)}
+.dash .top{flex-wrap:nowrap}.dash .top p{line-height:1.35}
+.dash button,.dash input{padding:clamp(3px,.8vh,10px) 14px}.dash .target{padding:6px 10px}
+.dash .strip>div{padding:clamp(5px,1.1vh,14px) 16px;line-height:1.35}.dash .stat{font-size:clamp(21px,3.4vh,32px);line-height:1.2}
+.dash .duo{flex:1 0 auto;gap:var(--g);grid-template-columns:minmax(0,2.3fr) minmax(0,1fr)}
+.dash .card{padding:clamp(8px,1.6vh,22px) 18px;gap:clamp(2px,.8vh,12px)}
+.dash .chart{flex:1 1 0;height:auto;min-height:56px;align-items:stretch}
+.dash .chart div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;line-height:1.3;min-height:0}
+.dash .chart i{height:calc((100% - 34px) * var(--v) / 12)!important}
+.dash .duo .sub{font-size:12px;line-height:1.3}
+.dash .move{padding:clamp(10px,1.8vh,24px) 20px;gap:clamp(4px,1vh,14px);line-height:1.4;justify-content:center}.dash .move h3{font-size:clamp(17px,2.6vh,24px)}.dash .move a.cta{padding:clamp(4px,.9vh,10px) 18px}
+.dash .grid{gap:var(--g);grid-template-columns:repeat(4,minmax(0,1fr))}.dash .grid .card{line-height:1.35}
+.dash .pill{padding:clamp(4px,.9vh,10px) 18px;margin-right:150px}
+.dash .fab{bottom:calc(var(--g) + env(safe-area-inset-bottom,0px));padding:clamp(4px,.9vh,10px) 18px;right:clamp(16px,2vw,32px)}
+}
+</style>
+<svg class="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle class="sun" cx="760" cy="80" r="52"/><path fill="var(--m1)" d="M0 150 Q120 80 240 130 T480 110 T720 130 T960 100 T1200 130 T1440 110 V700 H0Z"/><path fill="var(--m2)" d="M0 190 Q150 130 300 180 T600 160 T900 175 T1200 150 T1440 180 V700 H0Z"/><path fill="var(--m3)" d="M0 500 Q130 420 280 480 T560 450 T830 500 T1100 430 T1440 470 V700 H0Z"/><path fill="var(--m4)" d="M0 600 Q160 540 320 610 T640 580 T960 620 T1200 560 T1440 600 V700 H0Z"/></svg>
+<div class="wrap">
+<aside><div class="brand">IELTS-<span>Coach</span><small>Intelligent exam preparation</small></div><nav id="nav" aria-label="Modules"></nav><p class="note">Frontend demo with sample data. Only your Digital Library is saved, in this browser. Nothing is sent to a server.</p></aside>
+<main id="main"></main>
+<a class="fab" href="#tutor">Ask Tutor</a>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const head=(t,s)=>`<h2>${t}</h2><p class="sub">${s}</p>`;
+const views={};
+function quiz(qs,id){return `<form id="${id}" class="card">${qs.map((q,i)=>`<fieldset style="border:0;padding:0;margin:0"><legend><b>${i+1}. ${q[0]}</b></legend>${q[1].map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}" id="${id}-${i}-${j}">${o}</label>`).join('')}<div id="${id}-f${i}"></div></fieldset>`).join('')}<button class="go">Check answers</button><p id="${id}-s" role="status"></p></form>`}
+function grade(qs,id){$('#'+id).onsubmit=e=>{e.preventDefault();let n=0;qs.forEach((q,i)=>{const c=e.target.querySelector(`[name=q${i}]:checked`),ok=c&&+c.value===q[2];if(ok)n++;$(`#${id}-f${i}`).innerHTML=`<span class="${ok?'ok':'no'}">${ok?'Correct.':'Answer: '+q[1][q[2]]+'.'}</span> ${q[3]}`});$(`#${id}-s`).innerHTML=`<b>${n} of ${qs.length} correct.</b> This is a practice score, not an IELTS band.`}}
+ 
+const days=['Dec 21','Dec 22','Dec 23','Dec 24','Dec 25','Dec 26','Dec 27'];
+let target='6.5';
+views.dashboard=['Dashboard',()=>{const hr=new Date().getHours();return `<div class="top"><div><p>Evidence desk · Student dashboard · sample data</p><h2>Good ${hr<12?'morning':hr<17?'afternoon':'evening'}, student.</h2><p>Today’s work and the next useful exercise. Estimates stay labelled.</p></div><div class="row"><form class="target" id="tgf"><label for="tg">Target band</label><input id="tg" type="number" min="1" max="9" step="0.5" value="${target}"><button class="go">Save target</button><span id="saved" role="status"></span></form><button id="theme" aria-label="Switch light or dark">☀ / ☾</button></div></div>
+<div class="strip">${[['Today','12','completed activities'],['Mistakes','9','in your notebook'],['Vocabulary','4','words due'],['Reading desk','1','saved page']].map(x=>`<div><div>${x[0]}</div><span class="stat">${x[1]}</span>${x[2]}</div>`).join('')}</div>
+<div class="duo"><div class="card"><div class="row" style="justify-content:space-between"><h3>Practice rhythm</h3><div class="row"><button class="pick" data-r="1">Today</button><button class="pick" data-r="7">This week</button></div></div><div class="chart" id="ch"></div><div class="sub">Recorded activities, not skill scores.</div></div>
+<div class="move tilt"><div>Next useful move</div><h3>Listening foundation focus session</h3><div>Sample listening average is 4.7, below the target.</div><a class="cta" href="#listening">Start practice</a><a href="#study-plan">Open study plan ›</a></div></div>
+<h3>Separate signals, clear next steps.</h3><div class="grid">${[['speaking','Speaking','—','No scored evidence yet',0],['listening','Listening','4.7','Accuracy-derived estimate',52],['reading','Reading','—','No scored evidence yet',0],['writing','Writing','6.0','Coaching estimate',66]].map(x=>`<div class="card tilt"><h3>${x[1]}</h3><div class="stat">${x[2]}</div><div style="font-size:13px">${x[3]}</div><div class="bar"><i style="width:${x[4]}%"></i></div><a href="#${x[0]}">Start this exercise ›</a></div>`).join('')}</div>`},()=>{const n=[1,0,2,1,4,3,12];const draw=r=>{$('#ch').innerHTML=n.slice(-r).map((v,i)=>`<div>${v}<i style="height:${v*11}px;--v:${v}"></i>${days.slice(-r)[i]}</div>`).join('');document.querySelectorAll('.pick').forEach(p=>p.setAttribute('aria-pressed',+p.dataset.r===r))};draw(7);document.querySelectorAll('.pick').forEach(p=>p.onclick=()=>draw(+p.dataset.r));$('#tgf').onsubmit=e=>{e.preventDefault();target=$('#tg').value;$('#saved').textContent='Saved'};$('#theme').onclick=()=>{const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;d.dataset.theme=dark?'light':'dark'}}];
+ 
+const cues=['Describe a skill you would like to learn. Say what it is, why you want it and how you would learn it.','Describe a place in your city that you enjoy visiting. Say where it is, what you do there and why you like it.','Describe a teacher who helped you. Say who it was, what they taught and how they helped.'];
+views.speaking=['Speaking',()=>head('Speaking: cue card','One minute to plan, two to speak. In this demo you type your answer; the full app records and transcribes it.')+
+`<div class="card"><p id="cue"><b>${cues[0]}</b></p><div class="row"><button id="next">New card</button><button id="timer">Start 2:00 timer</button><span id="clock" class="ipa"></span></div><textarea id="sp" aria-label="Your answer" placeholder="Type what you would say"></textarea><button class="go" id="spgo">Review answer</button><div id="spout" role="status"></div></div>`,()=>{let c=0,t;$('#next').onclick=()=>{c=(c+1)%cues.length;$('#cue').innerHTML='<b>'+cues[c]+'</b>'};$('#timer').onclick=()=>{let s=120;clearInterval(t);const tick=()=>{const el=$('#clock');if(!el)return clearInterval(t);el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s--<=0)clearInterval(t)};tick();t=setInterval(tick,1000)};$('#spgo').onclick=()=>{const w=$('#sp').value.trim().split(/\s+/).filter(Boolean);if(w.length<30){$('#spout').innerHTML='<span class="tag warn">Not enough evidence</span> Write at least 30 words.';return}const u=new Set(w.map(x=>x.toLowerCase())).size;$('#spout').innerHTML=`${w.length} words, ${u} different words. Text alone cannot show pronunciation, so no pronunciation score is given.`}}];
+ 
+views.writing=['Writing',()=>head('Writing Task 2','Write at least 250 words. The demo counts words and paragraphs; AI feedback needs the backend.')+
+`<div class="card"><p><b>Some people think public libraries are no longer needed because information is online. To what extent do you agree or disagree?</b></p><textarea id="es" aria-label="Essay" style="min-height:260px"></textarea><div id="wc" role="status">0 words</div><p class="sub"><span class="tag">Research only</span> The trained band model is not switched on for live scoring.</p></div><div class="card"><h3>Writing dataset label check</h3><div class="scroll"><table><tbody><tr><th>Dataset</th><td>chillies/ielts-writing-task2-essays</td></tr><tr><th>Labels</th><td>Overall band and four criterion bands</td></tr><tr><th>Cleaning</th><td>8,012 of 8,049 essays eligible</td></tr><tr><th>Who assigned the bands</th><td><span class="tag warn">Not independently verified</span></td></tr></tbody></table></div></div>`,()=>{$('#es').oninput=e=>{const v=e.target.value.trim(),n=v?v.split(/\s+/).length:0,p=v?v.split(/\n\s*\n/).length:0;$('#wc').innerHTML=`${n} words, ${p} paragraph${p===1?'':'s'}. ${n>=250?'<span class="ok">Length target met.</span>':(250-n)+' more words needed.'}`}}];
+ 
+const rq=[['Where did the first city trees in the passage help most?',['On wide motorways','On streets with little shade','Inside buildings'],1,'The passage names shadeless streets.'],['Why did some of the young trees die?',['Too little water','Too much shade','Cold weather'],0,'They were not watered in summer.']];
+views.reading=['Reading',()=>head('Reading','Objective questions are marked by fixed answers, with an explanation.')+`<div class="card"><h3>Shade on city streets</h3><p>A town planted young trees along streets that had little shade. Two summers later, pavements under the surviving trees felt noticeably cooler and more people walked there. Several trees, however, died because nobody had been asked to water them in the hottest months.</p></div>`+quiz(rq,'rd'),()=>grade(rq,'rd')];
+ 
+const lq=[['What time does the library open on Saturday?',['8 am','10 am','12 noon'],1,'The speaker says ten.'],['What must a new member bring?',['A photo','A fee','Proof of address'],2,'Proof of address is requested.']];
+views.listening=['Listening',()=>head('Listening','The audio is your browser’s synthetic voice, not an exam recording.')+`<div class="card"><button class="go" id="play">Play recording</button><div id="ls" role="status"></div></div>`+quiz(lq,'ls1'),()=>{$('#play').onclick=()=>{if(!window.speechSynthesis){$('#ls').textContent='This browser cannot play speech.';return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Welcome to the town library. On Saturdays we open at ten in the morning. To join, please bring proof of your address. Membership is free.');u.lang='en-GB';u.rate=.92;speechSynthesis.speak(u)};grade(lq,'ls1')}];
+ 
+const gq=[['She ___ in Peshawar since 2019.',['lives','has lived','is living'],1,'“Since” with a period up to now takes the present perfect.'],['If I ___ more time, I would read daily.',['have','had','will have'],1,'This is the second conditional.'],['There are ___ people here than yesterday.',['less','fewer','little'],1,'Use “fewer” with countable nouns.']];
+views.grammar=['Grammar',()=>head('Grammar practice','اردو: ہر سوال کا درست جواب چنیں۔')+quiz(gq,'gr'),()=>grade(gq,'gr')];
+ 
+const vocab=[['mitigate','کم کرنا','Trees help mitigate summer heat.'],['significant','اہم','There was a significant rise in users.'],['sustainable','پائیدار','Cities need sustainable transport.'],['allocate','مختص کرنا','The council will allocate more funds.']];
+views.vocabulary=['Vocabulary',()=>head('Flashcards','Cards you mark “Again” come back sooner.')+`<div class="card" id="vc"></div>`,()=>{let deck=[...vocab];const show=back=>{const w=deck[0];if(!w){$('#vc').innerHTML='<h3>Deck finished.</h3><button class="go" id="re">Start again</button>';$('#re').onclick=()=>{deck=[...vocab];show()};return}$('#vc').innerHTML=`<div class="ipa">${w[0]}</div>`+(back?`<div dir="auto">${w[1]}</div><div>${w[2]}</div><div class="row"><button id="ag">Again</button><button id="gd">I knew it</button></div>`:'<button class="go" id="fl">Show meaning</button>')+`<span class="tag">${deck.length} left</span>`;if(back){$('#ag').onclick=()=>{deck.shift();deck.splice(1,0,w);show()};$('#gd').onclick=()=>{deck.shift();show()}}else $('#fl').onclick=()=>show(true)};show()}];
+ 
+const ph=[['θ','think, three, path'],['ð','this, mother, breathe'],['v','very, seven, live'],['w','wet, away, quick'],['ɪ','ship, sit, fill'],['iː','sheep, seat, feel'],['æ','cat, bad, hand'],['ŋ','sing, long, thing']];
+const samp={strong:[['θ','think, three, path',14,0.7,0.5,0.9],['v','very, seven, live',12,1.1,0.9,1.3],['æ','cat, bad, hand',18,1.5,1.3,1.7],['ŋ','sing, long, thing',4,0.6,0.1,1.5]],weak:[['θ','think, three, path',3,0.8,0.0,1.8],['v','very, seven, live',2,1.2,0.3,2.0]]};
+const say=t=>{if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.8;speechSynthesis.speak(u)}};
+views.pronunciation=['Pronunciation',()=>head('Weakest-phoneme practice','A sound is ranked only with at least 10 attempts and a score range no wider than 0.6 on the 0 to 2 scale.')+
+`<div class="card"><span class="tag warn">Illustration with invented numbers, not model output</span><label>Sample learner <select id="who"><option value="strong">Enough recordings</option><option value="weak">Very few recordings</option></select></label><div id="pl"></div></div><div class="grid">${ph.map((p,i)=>`<div class="card"><div class="ipa">/${p[0]}/</div><div>${p[1]}</div><button data-i="${i}">Hear the words</button></div>`).join('')}</div><p class="sub">The cards above are general practice sounds, not measured weaknesses.</p>`,()=>{const run=()=>{const all=samp[$('#who').value],ok=x=>x[2]>=10&&x[5]-x[4]<=0.6,r=all.filter(ok).sort((p,q)=>p[3]-q[3]);$('#pl').innerHTML=(r.length?'':'<p><span class="tag warn">Not enough evidence</span> Record more sentences to get a ranked list.</p>')+`<div class="scroll"><table><thead><tr><th>Sound</th><th>Attempts</th><th>Score range (0–2)</th><th>Practice words</th></tr></thead><tbody>${[...r,...all.filter(x=>!ok(x))].map(x=>`<tr><td class="ipa">/${x[0]}/</td><td>${x[2]}</td><td>${ok(x)?x[4].toFixed(1)+' to '+x[5].toFixed(1):'<span class="tag">Not enough evidence</span>'}</td><td>${x[1]}</td></tr>`).join('')}</tbody></table></div>`};$('#who').onchange=run;run();document.querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>say(ph[e.dataset.i][1]))}];
+ 
+views.tutor=['AI tutor',()=>head('AI tutor','Scripted demo replies. The full app uses Groq, with Ollama as fallback.')+`<div class="card"><div id="chat" style="display:flex;flex-direction:column;gap:8px"><div class="msg">Hello. Ask me about essays, speaking or vocabulary.</div></div><form id="tf" class="row"><input id="ti" aria-label="Message" style="flex:1;min-width:0"><button class="go">Send</button></form></div>`,()=>{$('#tf').onsubmit=e=>{e.preventDefault();const v=$('#ti').value.trim();if(!v)return;const r=/essay|writ/i.test(v)?'Plan first: your position, two main reasons, one example for each.':/speak|fluen/i.test(v)?'In Part 2, cover each point on the card and add one short personal story.':/vocab|word/i.test(v)?'Learn words with their partners, such as “allocate funds”.':'This demo only answers about writing, speaking and vocabulary.';$('#chat').insertAdjacentHTML('beforeend',`<div class="msg me">${esc(v)}</div><div class="msg">${r}</div>`);$('#ti').value=''}}];
+ 
+const studs=[['Student A',[['2026-12-02',72],['2026-12-12',68],['2026-12-19',75]]],['Student B',[['2026-12-01',55],['2026-12-04',48]]],['Student C',[['2026-12-10',44],['2026-12-18',46],['2026-12-24',80]]],['Student D',[['2026-12-17',null],['2026-12-20',null]]],['Student E',[['2026-11-28',61]]]];
+views['early-warning']=['Early warning',()=>head('Early-warning list','Only activity and scores dated before the cutoff are used. Flag rules: 7 or more days inactive, or an average below 50. These are support rules on sample students, not a trained prediction.')+`<div class="card"><label>Cutoff date <input type="date" id="cut" value="2026-12-21"></label><div class="scroll"><table><thead><tr><th>Student</th><th>Activities used</th><th>Days inactive</th><th>Average score</th><th>Status and reason</th></tr></thead><tbody id="tb"></tbody></table></div></div>`,()=>{const run=()=>{const c=$('#cut').value;if(!c)return;$('#tb').innerHTML=studs.map(([n,a])=>{const u=a.filter(x=>x[0]<c);if(!u.length)return `<tr><td>${n}</td><td>0</td><td>–</td><td>–</td><td><span class="tag">Not enough evidence</span></td></tr>`;const last=u.map(x=>x[0]).sort().pop(),d=Math.round((Date.parse(c)-Date.parse(last))/864e5),s=u.filter(x=>x[1]!==null).map(x=>x[1]),avg=s.length?Math.round(s.reduce((p,q)=>p+q)/s.length):null,why=[];if(d>=7)why.push(d+' days inactive');if(avg!==null&&avg<50)why.push('average below 50');return `<tr><td>${n}</td><td>${u.length}</td><td>${d}</td><td>${avg===null?'No scores':avg}</td><td>${why.length?`<span class="tag warn">Needs support</span> ${why.join(', ')}`:'<span class="ok">No flag</span>'}${avg===null?' (activity only)':''}</td></tr>`}).join('')};$('#cut').oninput=run;run()}];
+ 
+views.library=['Library',()=>head('Digital library and mistake notebook','Sample entries. PDF reading and uploads need the backend.')+`<div class="grid">${[['Task 2 planning booklet','Page 4 of 12'],['Cue card practice booklet','Not started'],['Academic word list','2 bookmarks']].map(x=>`<div class="card"><h3>${x[0]}</h3><span class="tag">${x[1]}</span></div>`).join('')}</div><div class="card"><h3>Mistake notebook</h3><div><s>I am living here since 2019.</s><br><span class="ok">I have been living here since 2019.</span></div><div><s>Less people came.</s><br><span class="ok">Fewer people came.</span></div></div>`];
+ 
+const page=(t,s,links)=>[t,()=>head(t,s)+`<div class="grid">${links.map(l=>`<div class="card tilt"><h3>${l[1]}</h3><a href="#${l[0]}">Open ›</a></div>`).join('')}</div>`];
+views['practice-studio']=page('Practice studio','Choose what to practise.',[['speaking','Speaking'],['writing','Writing'],['grammar','Grammar'],['vocabulary','Vocabulary']]);
+views['mock-exam']=page('Mock exam','Take the sections one after another. This demo does not give an overall band.',[['listening','1. Listening'],['reading','2. Reading'],['writing','3. Writing'],['speaking','4. Speaking']]);
+views['study-plan']=page('Study plan','Sample suggestions based on recent activity.',[['listening','Listening focus'],['grammar','Past tense review'],['early-warning','Early-warning list']]);
+views['mistake-notebook']=['Mistake notebook',()=>head('Mistake notebook','Sample corrections.')+'<div class="card"><div><s>I am living here since 2019.</s><br><span class="ok">I have been living here since 2019.</span></div><div><s>Less people came.</s><br><span class="ok">Fewer people came.</span></div></div>'];
+views['speech-analytics']=page('Speech analytics','No recordings in this demo, so there is nothing to measure yet.',[['speaking','Try speaking practice'],['pronunciation','Pronunciation lab']]);
+views['assessment-history']=['Assessment history',()=>head('Assessment history','Sample records.')+'<div class="card scroll"><table><tr><th>Date</th><th>Skill</th><th>Result</th></tr><tr><td>Dec 25</td><td>Listening</td><td>4.7 estimate</td></tr><tr><td>Dec 25</td><td>Writing</td><td>6.0 coaching estimate</td></tr><tr><td>Dec 24</td><td>Speaking</td><td>Feedback only</td></tr></table></div>'];
+views.library=['Digital Library',()=>head('Digital Library','Sample entries. PDF reading needs the backend.')+`<div class="grid">${[['Task 2 planning booklet','Page 4 of 12'],['Cue card booklet','Not started']].map(x=>`<div class="card tilt"><h3>${x[0]}</h3><span class="tag">${x[1]}</span></div>`).join('')}</div>`];
+views.pronunciation[0]='Pronunciation lab';
+const groups=[['Demo path',['dashboard','speaking','pronunciation','writing','study-plan']],['Other core skills',['reading','listening','tutor','history']],['Extra practice',['grammar','vocabulary']]];
+const ew=views['early-warning'];
+views['study-plan']=['Study plan and early warning',()=>ew[1]()+'<div class="card"><h3>Suggested practice (sample)</h3><a href="#listening">Listening focus</a><a href="#grammar">Past tense review</a></div>',ew[2]];
+views['early-warning']=views['study-plan'];
+const ah=views['assessment-history'][1],mn=views['mistake-notebook'][1];
+views.history=['History',()=>head('History','Past assessments and mistakes in one place. Sample records.')+ah().replace(/^[\s\S]*?(?=<div class="card)/,'')+'<h3>Mistake notebook</h3>'+mn().replace(/^[\s\S]*?(?=<div class="card)/,'')];
+const pr=views.pronunciation;
+views.pronunciation=['Pronunciation lab',()=>pr[1]()+'<div class="card"><h3>Speech analytics</h3><p class="sub">Pace and pause results appear here after a recording. This demo has no recordings.</p></div>',pr[2]];
+['practice-studio','mock-exam','library','speech-analytics','assessment-history','mistake-notebook'].forEach(k=>delete views[k]);
+const path=['dashboard','speaking','pronunciation','writing','study-plan'];
+const main_=['dashboard','speaking','reading','writing','listening','digital-library'];let more=false,lastK;
+let mt;
+views['mock-test']=['Mock test',()=>head('Mock test (short demo)','Four timed sections with a few questions each. The full test would use 40 Listening and 40 Reading questions.')+'<div class="card" id="mk"><button class="go" id="mstart">Start mock test</button></div>',()=>{
+const secs=[['Listening',30],['Reading',60],['Writing',60],['Speaking',14]];let i=0;const res={};
+const mcq=(qs,p)=>qs.map((q,n)=>`<fieldset style="border:0;padding:0;margin:0"><legend><b>${q[0]}</b></legend>${q[1].map((o,j)=>`<label class="opt"><input type="radio" name="${p}${n}" value="${j}" id="${p}${n}-${j}">${o}</label>`).join('')}</fieldset>`).join('');
+const marks=(qs,p)=>qs.filter((q,n)=>{const c=$(`#mk [name=${p}${n}]:checked`);return c&&+c.value===q[2]}).length+' of '+qs.length+' correct';
+const words=()=>$('#ma').value.trim().split(/\s+/).filter(Boolean).length;
+const finish=()=>{clearInterval(mt);if(speechSynthesis)speechSynthesis.cancel();const n=secs[i][0];res[n]=i===0?marks(lq,'ml'):i===1?marks(rq,'mr'):words()+' words'+(words()<(i===2?250:30)?', too short to assess':', needs AI review');i++;i<4?show():report()};
+const show=()=>{const [n,m]=secs[i];$('#mk').innerHTML=`<div class="row" style="justify-content:space-between"><h3>${i+1} of 4: ${n}</h3><span class="ipa" id="mc"></span></div>`+(i===0?'<button id="mplay">Play recording</button>'+mcq(lq,'ml'):i===1?'<p>A town planted young trees along streets that had little shade. Pavements under the surviving trees felt cooler and more people walked there. Several trees died because nobody had been asked to water them.</p>'+mcq(rq,'mr'):i===2?'<p><b>Are public libraries still needed when information is online?</b></p><textarea id="ma" aria-label="Essay"></textarea>':'<p><b>'+cues[0]+'</b></p><p class="sub">This demo has no microphone, so type your answer.</p><textarea id="ma" aria-label="Speaking answer"></textarea>')+`<button class="go" id="mnext">${i<3?'Submit and continue':'Finish test'}</button>`;
+$('#mnext').onclick=finish;if(i===0)$('#mplay').onclick=()=>{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Welcome to the town library. On Saturdays we open at ten in the morning. To join, please bring proof of your address.');u.lang='en-GB';speechSynthesis.speak(u)};
+const end=Date.now()+m*60000;clearInterval(mt);const tick=()=>{const el=$('#mc');if(!el)return clearInterval(mt);const s=Math.max(0,Math.round((end-Date.now())/1000));el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(!s)finish()};mt=setInterval(tick,1000);tick()};
+const report=()=>{$('#mk').innerHTML=`<h3>Test completed</h3><p><span class="tag warn">Not enough evidence</span> No overall band is shown from a short demo test.</p><div class="scroll"><table><tr><th>Module</th><th>Result</th></tr>${Object.entries(res).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table></div><p>Next step: take a full-length test, and review the sections you found hard.</p><p class="sub">AI practice estimates are not official IELTS scores.</p><button class="go" id="mstart">Take it again</button>`;$('#mstart').onclick=()=>{i=0;show()}};
+$('#mstart').onclick=show}];
+const les=[
+['θ','Voiceless dental fricative','Consonant','Tongue tip lightly touches the upper teeth. Blow air out. No voice.','Zuban ki nok upar ke danton se halka lagayein aur hawa nikalein. Awaz nahi.',['think','three','path'],'Saying /t/ or /s/: “tink” for “think”.','ð'],
+['ð','Voiced dental fricative','Consonant','Same tongue position as /θ/, but let your voice vibrate.','Zuban /θ/ wali jagah par rakhein, magar gale se awaz bhi nikalein.',['this','mother','breathe'],'Saying /d/: “dis” for “this”.','θ'],
+['v','Voiced labiodental fricative','Consonant','Upper teeth touch the lower lip. Use your voice.','Upar ke daant nichle hont par rakhein aur awaz nikalein.',['very','seven','live'],'Mixing it up with /w/.','w'],
+['w','Voiced labial-velar approximant','Consonant','Round your lips, then open into the vowel. Teeth do not touch the lip.','Hont gol karein phir kholein. Daant hont ko na lagein.',['wet','away','quick'],'Touching the lip with the teeth, which sounds like /v/.','v'],
+['ɪ','Short near-close front vowel','Vowel','Tongue high and forward but relaxed. Lips relaxed. Keep it short.','Zuban aagay aur upar magar dheeli. Awaz choti rakhein.',['ship','sit','fill'],'Making it long, so “ship” sounds like “sheep”.','iː'],
+['iː','Long close front vowel','Vowel','Tongue high and forward, lips slightly spread. Hold it longer.','Zuban aagay aur upar, hont halke phelayein. Awaz lambi rakhein.',['sheep','seat','feel'],'Cutting it short, so “seat” sounds like “sit”.','ɪ'],
+['æ','Near-open front vowel','Vowel','Open your mouth wide. Tongue low and forward.','Munh khula rakhein, zuban neeche aur aagay.',['cat','bad','hand'],'Saying /e/: “bed” for “bad”.','ɪ'],
+['ŋ','Velar nasal','Consonant','Back of the tongue touches the soft palate. Air goes through the nose.','Zuban ka pichla hissa naram talu se lagayein, hawa naak se jaye.',['sing','long','thing'],'Adding a hard /g/ at the end of “sing”.','θ']];
+const done=new Set();let cur=0,filt='All',rec;
+const stopRec=()=>{if(rec&&rec.state==='recording')rec.stop()};
+views.phonemes=['Phoneme practice',()=>head('Phoneme practice','Eight starting sounds, British English reference. Word audio is your browser’s synthetic voice, not a verified recording.')+'<div class="card"><div class="row" id="pf"></div><div id="pp" role="status"></div><div class="bar"><i id="pb"></i></div></div><div class="grid" id="pg"></div><div class="card" id="lesson"></div>',()=>{
+const speak=(t,r)=>{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=r;speechSynthesis.speak(u)};
+const list=()=>{$('#pf').innerHTML=['All','Vowel','Consonant','Completed','Not started'].map(x=>`<button class="pick" aria-pressed="${x===filt}" data-f="${x}">${x}</button>`).join('');
+$('#pp').textContent=`${done.size} of ${les.length} lessons completed`;$('#pb').style.width=done.size/les.length*100+'%';
+$('#pg').innerHTML=les.map((l,i)=>[l,i]).filter(([l,i])=>filt==='All'||filt===l[2]||(filt==='Completed'&&done.has(i))||(filt==='Not started'&&!done.has(i))).map(([l,i])=>`<button class="card tilt" data-l="${i}" aria-pressed="${i===cur}" style="align-items:flex-start;text-align:left"><span class="ipa">/${l[0]}/</span><span>${l[1]}</span><span class="tag">${done.has(i)?'Completed':l[2]}</span></button>`).join('')||'<p>No sounds in this filter.</p>';
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt=b.dataset.f;list()});document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{cur=+b.dataset.l;list();lesson();$('#lesson').scrollIntoView({behavior:'smooth'})})};
+const lesson=()=>{stopRec();const l=les[cur];$('#lesson').innerHTML=`<div class="ipa" style="font-size:56px">/${l[0]}/</div><h3>${l[1]}</h3><p style="margin:0"><b>How to say it:</b> ${l[3]}</p><p style="margin:0"><b>Roman Urdu:</b> ${l[4]}</p><p style="margin:0"><b>Common mistake:</b> ${l[6]} Compare with /${l[7]}/.</p><div class="row">${l[5].map(w=>`<button data-w="${w}">▶ ${w}</button>`).join('')}<label><input type="checkbox" id="slow"> Slower</label></div><h3>Practise</h3><div class="row"><button class="go" id="rs">Start recording</button><button id="rx" disabled>Stop</button><span id="rm" role="status"></span></div><label>Or choose a recording <input type="file" id="rf" accept="audio/*"></label><audio id="ra" controls hidden></audio><div id="rr"></div><button id="dn">${done.has(cur)?'Completed ✓':'Mark lesson completed'}</button>`;
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>speak(b.dataset.w,$('#slow').checked?.55:.85));
+const got=blob=>{const a=$('#ra');if(!a)return;a.src=URL.createObjectURL(blob);a.hidden=false;$('#rr').innerHTML='<span class="tag warn">Not enough evidence</span> No validated assessment model is connected, so no score is given. Compare your recording with the word by ear.'};
+$('#rf').onchange=e=>e.target.files[0]&&got(e.target.files[0]);
+$('#rs').onclick=async()=>{try{const s=await navigator.mediaDevices.getUserMedia({audio:true});if(!$('#rs')){s.getTracks().forEach(t=>t.stop());return}const c=[];rec=new MediaRecorder(s);rec.ondataavailable=e=>c.push(e.data);rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());got(new Blob(c,{type:rec.mimeType}));if($('#rs')){$('#rs').disabled=false;$('#rx').disabled=true;$('#rm').textContent=''}};rec.start();$('#rs').disabled=true;$('#rx').disabled=false;$('#rm').textContent='Recording…'}catch(e){$('#rm').textContent='Microphone is not available here. Choose a recording file instead.'}};
+$('#rx').onclick=stopRec;$('#dn').onclick=()=>{done.add(cur);list();$('#dn').textContent='Completed ✓'}};
+list();lesson()}];
+;(()=>{
+/* Grammar & Vocabulary page */
+const oldG=views.grammar,oldV=views.vocabulary;
+const hub=start=>['Grammar & Vocabulary',()=>head('Grammar and vocabulary','Practise grammar and review words.')+`<div class="row">${[['grammar','Grammar'],['vocabulary','Vocabulary']].map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('')}</div><div id="hub" style="display:flex;flex-direction:column;gap:22px"></div>`,()=>{const show=t=>{document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));const v=t==='grammar'?oldG:oldV,d=document.createElement('div');d.innerHTML=v[1]();d.querySelectorAll(':scope>h2').forEach(h=>h.outerHTML=`<h3>${h.textContent}</h3>`);$('#hub').innerHTML=d.innerHTML;v[2]()};
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>show(b.dataset.t));show(start)}];
+views.grammar=hub('grammar');views.vocabulary=hub('vocabulary');
+
+/* Digital Library */
+const NOTE='IELTS-Coach study note';
+const notes=[
+['Grammar','Articles: a, an, the','Use “a” or “an” for one thing mentioned for the first time. Use “the” when the reader knows which one. Example: I read a report. The report was short.'],
+['Grammar','Past simple or present perfect','Use the past simple with a finished time: I moved in 2020. Use the present perfect when the time is open: I have lived here since 2020.'],
+['Vocabulary','Words for describing trends','Rise, fall, remain stable, fluctuate, peak. Example: Sales rose sharply, peaked in May and then remained stable.'],
+['Vocabulary','Linking words','Contrast: however, whereas. Result: therefore, as a result. Addition: moreover, in addition.'],
+['Reading','Skimming and scanning','Skim the title and first sentences to get the main idea. Then scan for names, dates and numbers that match the question.'],
+['Writing','Task 2 essay plan','Introduction with your position, two body paragraphs with one main idea each, and a short conclusion. Write at least 250 words.'],
+['Listening','Before the audio starts','Read the questions, underline key words and predict the kind of answer: a number, a name or a place.'],
+['Speaking','Using your planning minute','Note a few key words for each point on the cue card. Do not write full sentences.']];
+const builtin=[
+...notes.map((n,i)=>({id:'note-'+i,title:n[1],author:NOTE,cats:[n[0]],desc:n[2].split('. ')[0].replace(/\.$/,'')+'.',text:n[2]})),
+{id:'bk-task2',title:'Task 2 planning booklet',author:'Author not provided',cats:['Writing'],desc:'Listed in your sample library. No file is attached yet.',slot:true},
+{id:'bk-cue',title:'Cue card practice booklet',author:'Author not provided',cats:['Speaking'],desc:'Listed in your sample library. No file is attached yet.',slot:true},
+{id:'bk-awl',title:'Academic word list',author:'Author not provided',cats:['Vocabulary','Academic'],desc:'Listed in your sample library. No file is attached yet.',slot:true},
+{id:'phon',title:'Phoneme lessons',author:'IELTS-Coach',cats:['Pronunciation'],desc:'The sound-by-sound lessons on the Phoneme practice page.',link:'phonemes'}];
+const CATS=['Academic','General','Grammar','Vocabulary','Reading','Writing','Speaking','Listening','Pronunciation'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let st={saved:[],recent:[],page:{},total:{},marks:{}};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem('ielts-library')||'{}'))}catch(e){}
+const keep=()=>{try{localStorage.setItem('ielts-library',JSON.stringify(st))}catch(e){}};
+/* Uploaded PDFs live in this browser (IndexedDB); if that is blocked they last until reload. */
+const mine=new Map();let db=null;
+const dbReady=new Promise(done=>{try{const r=indexedDB.open('ielts-library',1);r.onupgradeneeded=()=>r.result.createObjectStore('books',{keyPath:'id'});r.onerror=()=>done();r.onsuccess=()=>{db=r.result;const q=db.transaction('books').objectStore('books').getAll();q.onsuccess=()=>{q.result.forEach(b=>mine.set(b.id,b));done()};q.onerror=()=>done()}}catch(e){done()}});
+const dbWrite=fn=>new Promise(done=>{if(!db)return done(false);try{const t=db.transaction('books','readwrite');fn(t.objectStore('books'));t.oncomplete=()=>done(true);t.onerror=t.onabort=()=>done(false)}catch(e){done(false)}});
+const all=()=>[...builtin.map(b=>mine.has(b.id)?Object.assign({},b,mine.get(b.id)):b),...[...mine.values()].filter(m=>!builtin.some(b=>b.id===m.id))];
+let pdfLib;
+const loadPdf=()=>pdfLib||(pdfLib=new Promise((ok,no)=>{const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/',s=document.createElement('script');s.src=base+'pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';ok(pdfjsLib)};s.onerror=()=>{pdfLib=null;s.remove();no(new Error('offline'))};document.head.appendChild(s)}));
+const openPdf=async blob=>(await loadPdf()).getDocument({data:await blob.arrayBuffer(),isEvalSupported:false}).promise;
+
+let cat='All',query='',msg='';
+const coverHTML=b=>b.cover?`<div class="cover"><img src="${b.cover}" alt="Cover of ${esc(b.title)}"></div>`:`<div class="cover gen" aria-hidden="true"><small>${esc(b.cats[0])}</small><b>${esc(b.title)}</b></div>`;
+const bookHTML=b=>{const saved=st.saved.includes(b.id),t=st.total[b.id],p=st.page[b.id];
+return `<article class="card book">${coverHTML(b)}<h3>${esc(b.title)}</h3><div class="by">${esc(b.author)}</div><div class="row">${b.cats.map(c=>`<span class="tag">${c}</span>`).join('')}</div><p>${esc(b.desc)}</p>${b.blob&&t&&p?`<div><div class="meter"><i style="width:${p/t*100}%"></i></div><small>Page ${p} of ${t}</small></div>`:''}<div class="row acts">${b.link?`<a class="go cta2" href="#${b.link}">Open lessons</a>`:b.text||b.blob?`<button class="go" data-open="${b.id}">${p?'Continue':'Read'}</button>`:`<label class="filebtn">Attach PDF<input type="file" accept="application/pdf,.pdf" data-attach="${b.id}"></label>`}<button data-save="${b.id}" aria-pressed="${saved}">${saved?'Saved ✓':'Save'}</button>${b.blob?`<button data-del="${b.id}">Remove file</button>`:''}</div></article>`};
+function draw(){if(!$('#books'))return;const list=all(),q=query.trim().toLowerCase();
+const hits=list.filter(b=>(cat==='All'||(cat==='Saved'?st.saved.includes(b.id):b.cats.includes(cat)))&&[b.title,b.author,b.desc,b.text||'',b.cats.join(' ')].join(' ').toLowerCase().includes(q));
+$('#books').innerHTML=hits.map(bookHTML).join('')||`<p class="sub">${cat==='Saved'&&!q?'No saved books yet.':q?'Nothing matches your search.':'No '+cat+' resources yet. Add a PDF above and choose this category.'}</p>`;
+const rec=st.recent.map(id=>list.find(b=>b.id===id)).filter(b=>b&&(b.text||b.blob));
+$('#recent').innerHTML=rec.length?rec.map(b=>`<button data-open="${b.id}">${esc(b.title)}${b.blob&&st.page[b.id]?' · p. '+st.page[b.id]:''}</button>`).join(''):'<span class="sub">Books you open will appear here.</span>';
+$('#lmsg').textContent=msg;
+const m=$('#main');
+m.querySelectorAll('[data-open]').forEach(e=>e.onclick=()=>openReader(e.dataset.open));
+m.querySelectorAll('[data-save]').forEach(e=>e.onclick=()=>{const id=e.dataset.save,i=st.saved.indexOf(id);i<0?st.saved.push(id):st.saved.splice(i,1);keep();draw()});
+m.querySelectorAll('[data-del]').forEach(e=>e.onclick=async()=>{if(!confirm('Remove this file from the library? Your original file is not affected.'))return;const id=e.dataset.del;mine.delete(id);await dbWrite(s=>s.delete(id));delete st.page[id];delete st.total[id];delete st.marks[id];if(!builtin.some(b=>b.id===id)){st.saved=st.saved.filter(x=>x!==id);st.recent=st.recent.filter(x=>x!==id)}keep();draw()});
+m.querySelectorAll('[data-attach]').forEach(e=>e.onchange=()=>addFile(e.files[0],builtin.find(b=>b.id===e.dataset.attach)));}
+async function addFile(file,slot,cats){if(!file)return;msg='Adding '+file.name+'…';draw();
+try{const doc=await openPdf(file);let info={};try{info=(await doc.getMetadata()).info||{}}catch(e){}
+const pg=await doc.getPage(1),v=pg.getViewport({scale:1}),vp=pg.getViewport({scale:240/v.width}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+const rec={id:slot?slot.id:'pdf-'+Date.now(),title:slot?slot.title:(info.Title||file.name.replace(/\.pdf$/i,'')),author:info.Author||'Author not provided',cats:slot?slot.cats:cats,desc:`Your PDF: ${file.name}, ${doc.numPages} pages.`,file:file.name,blob:file,cover:c.toDataURL('image/jpeg',.8),slot:!!slot};
+st.total[rec.id]=doc.numPages;doc.destroy();mine.set(rec.id,rec);keep();
+msg=await dbWrite(s=>s.put(rec))?'Added. The file is stored in this browser only.':'Added for this visit only: this browser blocked file storage.';
+}catch(e){msg=e.message==='offline'?'The PDF reader could not load. Check your internet connection and try again.':'That file could not be opened as a PDF.'}draw()}
+
+/* Reader */
+const dlg=document.createElement('dialog');dlg.id='reader';dlg.setAttribute('aria-labelledby','rtitle');
+dlg.innerHTML=`<div class="rbar"><b id="rtitle"></b><span class="pdfonly"><button id="rprev" aria-label="Previous page">‹</button><label>Page <input type="number" id="rpage" min="1"></label> <span id="rtot"></span><button id="rnext" aria-label="Next page">›</button></span><span><button id="zout" aria-label="Zoom out">−</button><span id="zval" role="status"></span><button id="zin" aria-label="Zoom in">+</button></span><button id="rmark" class="pdfonly">Bookmark page</button><button id="rfull">Full screen</button><button id="rdown">Download</button><button id="rclose">Close</button></div><div id="rmarks" class="pdfonly"></div><div id="rbody" tabindex="0"></div>`;
+document.body.appendChild(dlg);
+let cur_=null,doc=null,page=1,zoom=1,task=null,seq=0;
+async function paint(){const n=++seq;$('#zval').textContent=Math.round(zoom*100)+'%';
+if(cur_.text){$('#rbody').innerHTML=`<div class="paper" style="font-size:${18*zoom}px"><h3>${esc(cur_.title)}</h3><p>${esc(cur_.text)}</p></div>`;return}
+if(!doc)return;const d=doc,pg=await d.getPage(page);if(n!==seq)return;
+const base=pg.getViewport({scale:1}),fit=Math.min(900,$('#rbody').clientWidth-32)/base.width,vp=pg.getViewport({scale:fit*zoom}),r=devicePixelRatio||1,c=document.createElement('canvas');
+c.width=vp.width*r;c.height=vp.height*r;c.style.width=vp.width+'px';c.style.height=vp.height+'px';
+if(task)task.cancel();task=pg.render({canvasContext:c.getContext('2d'),viewport:vp,transform:[r,0,0,r,0,0]});
+try{await task.promise}catch(e){return}if(n!==seq)return;$('#rbody').replaceChildren(c);$('#rpage').value=page;
+st.page[cur_.id]=page;st.total[cur_.id]=d.numPages;keep();marks()}
+function marks(){const m=st.marks[cur_.id]||[];$('#rmark').textContent=m.includes(page)?'Remove bookmark':'Bookmark page';$('#rmarks').innerHTML=m.length?'Bookmarks: '+m.map(p=>`<button data-go="${p}">p. ${p}</button>`).join(''):'';dlg.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go))}
+const go=p=>{if(!doc)return;page=Math.max(1,Math.min(doc.numPages,Math.round(p)||1));$('#rbody').scrollTop=0;paint()};
+async function openReader(id){cur_=all().find(b=>b.id===id);if(!cur_)return;const me=cur_;zoom=1;doc=null;
+st.recent=[id,...st.recent.filter(x=>x!==id)].slice(0,5);keep();
+$('#rtitle').textContent=me.title;dlg.classList.toggle('isnote',!!me.text);$('#rbody').innerHTML='<p>Opening…</p>';dlg.showModal();
+if(me.text)return paint();
+try{const d=await openPdf(me.blob);if(cur_!==me||!dlg.open)return d.destroy();doc=d;$('#rpage').max=d.numPages;$('#rtot').textContent='of '+d.numPages;go(st.page[id]||1)}catch(e){$('#rbody').innerHTML='<p>This PDF could not be opened. Check your internet connection and try again.</p>'}}
+dlg.addEventListener('close',()=>{seq++;dlg.classList.remove('big');if(document.fullscreenElement)document.exitFullscreen();if(doc)doc.destroy();doc=null;cur_=null;draw()});
+$('#rclose').onclick=()=>dlg.close();
+$('#rprev').onclick=()=>go(page-1);$('#rnext').onclick=()=>go(page+1);$('#rpage').onchange=e=>go(+e.target.value);
+$('#zin').onclick=()=>{zoom=Math.min(3,zoom+.25);paint()};$('#zout').onclick=()=>{zoom=Math.max(.5,zoom-.25);paint()};
+$('#rmark').onclick=()=>{if(!doc)return;const m=st.marks[cur_.id]||[];st.marks[cur_.id]=m.includes(page)?m.filter(p=>p!==page):[...m,page].sort((a,b)=>a-b);keep();marks()};
+const setBig=on=>{dlg.classList.toggle('big',on);$('#rfull').textContent=on?'Exit full screen':'Full screen';if(dlg.open)setTimeout(paint,100)};
+$('#rfull').onclick=()=>{const on=!dlg.classList.contains('big');setBig(on);const h=document.documentElement;if(on&&h.requestFullscreen)h.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen()};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&dlg.classList.contains('big'))setBig(false);else if(dlg.open)setTimeout(paint,100)});
+$('#rdown').onclick=()=>{const blob=cur_.blob||new Blob([cur_.title+'\n\n'+cur_.text+'\n'],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=cur_.blob?cur_.file:cur_.title.replace(/[^\w ]+/g,'')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+dlg.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')go(page-1);if(e.key==='ArrowRight')go(page+1)});
+addEventListener('hashchange',()=>{if(dlg.open)dlg.close()});
+
+views['digital-library']=['Digital Library',()=>head('Digital Library','IELTS reading and learning resources in one place.')+
+`<div class="card"><label>Search the library <input type="search" id="lq" placeholder="Title, author or topic" value="${esc(query)}"></label><div class="row" role="group" aria-label="Categories">${['All',...CATS,'Saved'].map(c=>`<button data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join('')}</div></div>
+<div class="card"><h3>Add your own PDF</h3><p class="sub">Add only files you have the right to use. They stay in this browser and are not uploaded. Sharing books between users or devices needs a backend.</p><div class="row"><label>Subject <select id="asub">${CATS.slice(2).map(c=>`<option>${c}</option>`).join('')}</select></label><label>IELTS type <select id="atrack"><option value="">Not specified</option><option>Academic</option><option>General</option></select></label><label class="filebtn">Choose PDF<input type="file" id="afile" accept="application/pdf,.pdf"></label></div><span id="lmsg" role="status"></span></div>
+<div class="card"><h3>Recently opened</h3><div class="row" id="recent"></div></div>
+<div id="books"></div>`,()=>{msg='';$('#lq').oninput=e=>{query=e.target.value;draw()};
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;document.querySelectorAll('[data-c]').forEach(o=>o.setAttribute('aria-pressed',o===b));draw()});
+$('#afile').onchange=e=>{addFile(e.target.files[0],null,[$('#asub').value,$('#atrack').value].filter(Boolean));e.target.value=''};draw();dbReady.then(draw)}];
+addEventListener('hashchange',stopRec);
+})();
+function render(){let k=location.hash.slice(1);if(k==='library'){history.replaceState(null,'','#digital-library');k='digital-library'}if(k==='vocabulary'){history.replaceState(null,'','#grammar');const o=views.grammar;views.grammar=views[k];setTimeout(()=>views.grammar=o);k='grammar'}if(!views[k])k='dashboard';document.body.classList.toggle('dash',k==='dashboard');if(window.speechSynthesis)speechSynthesis.cancel();const li=id=>`<a href="#${id}"${id===k?' aria-current="page"':''}>${views[id][0]}</a>`,rest=['mock-test','phonemes','pronunciation','study-plan','history','grammar'];if(k!==lastK&&rest.includes(k))more=true;lastK=k;$('#nav').innerHTML=main_.map(li).join('')+`<button id="mb" aria-expanded="${more}" aria-controls="ml">More <span aria-hidden="true">▾</span></button><div id="ml" class="${more?'open':''}"><div>${rest.map(li).join('')}</div></div>`;$('#mb').onclick=()=>{more=!more;$('#mb').setAttribute('aria-expanded',more);$('#ml').classList.toggle('open',more)};$('#main').innerHTML=views[k][1]();views[k][2]&&views[k][2]();const n=path.indexOf(k);if(n>=0&&n<path.length-1)$('#main').insertAdjacentHTML('beforeend',`<a class="pill" href="#${path[n+1]}">Next demo step: ${views[path[n+1]][0]} ›</a>`)}
+addEventListener('hashchange',render);render();
+</script>
+<style>
+/* 3D motion layer: added on top, remove this block and the script below to undo */
+@media (prefers-reduced-motion:no-preference){
+#main .card,#main .move,#main .strip{animation:none}
+#main .in3d{animation:in3d .8s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:var(--dl,0s)}
+@keyframes in3d{from{opacity:0;transform:perspective(900px) translate3d(0,28px,-90px) rotateX(-14deg)}}
+#main .tilt3d{transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
+#main .tilt3d.on{transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-4px);box-shadow:0 22px 40px -18px rgba(10,40,28,.35);transition:transform .12s ease-out,box-shadow .3s;
+ background-image:radial-gradient(320px circle at var(--gx) var(--gy),rgba(232,200,126,.14),transparent 65%)}
+.scene path,.scene .sun{translate:calc(var(--px,0)*var(--z)) calc(var(--py,0)*var(--z));transition:translate .9s cubic-bezier(.2,.7,.2,1)}
+.scene .sun{--z:-8px}.scene path:nth-of-type(1){--z:5px}.scene path:nth-of-type(2){--z:9px}.scene path:nth-of-type(3){--z:14px}.scene path:nth-of-type(4){--z:20px}
+#main button,#main .cta,.pill,.fab{transition:translate .25s,scale .15s,filter .25s}
+#main button:hover,#main .cta:hover,.pill:hover,.fab:hover{translate:0 -2px;filter:drop-shadow(0 6px 8px rgba(10,40,28,.22))}
+#main button:active,#main .cta:active,.pill:active,.fab:active{translate:0 1px;scale:.97;filter:none}
+}
+</style>
+<script>
+(()=>{
+const calm=matchMedia('(prefers-reduced-motion: reduce)'),main=document.getElementById('main');
+const SEL='.card,.move,.strip';
+function enter(){if(calm.matches)return;main.querySelectorAll(SEL).forEach((el,i)=>{el.style.setProperty('--dl',Math.min(i*70,560)+'ms');el.classList.add('in3d');el.addEventListener('animationend',function end(e){if(e.animationName!=='in3d')return;el.classList.remove('in3d');el.removeEventListener('animationend',end)})})}
+addEventListener('hashchange',enter);enter();
+let cur=null;
+const drop=()=>{cur&&cur.classList.remove('on','tilt3d');cur=null};
+addEventListener('pointermove',e=>{
+ if(calm.matches||e.pointerType!=='mouse')return;
+ const s=document.documentElement.style;s.setProperty('--px',(e.clientX/innerWidth-.5).toFixed(3));s.setProperty('--py',(e.clientY/innerHeight-.5).toFixed(3));
+ const el=e.target.closest&&e.target.closest('#main .card,#main .move');
+ if(el!==cur){drop();cur=el;el&&el.classList.add('tilt3d')}
+ if(!el||el.classList.contains('in3d'))return;
+ /* stay still while the person is typing or choosing inside the card */
+ if(el.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select')){el.classList.remove('on');return}
+ const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,max=Math.min(6,1600/Math.max(r.width,r.height));
+ el.style.setProperty('--rx',((.5-y)*max).toFixed(2)+'deg');el.style.setProperty('--ry',((x-.5)*max).toFixed(2)+'deg');
+ el.style.setProperty('--gx',x*100+'%');el.style.setProperty('--gy',y*100+'%');el.classList.add('on');
+});
+document.documentElement.addEventListener('pointerleave',drop);
+})();
+</script>
+<style>
+/* Compact inner pages: the dashboard is not affected. Change .8 to resize. */
+body:not(.dash) #main{zoom:.8}
+</style>
+<style>
+#main [data-t][aria-pressed=true]{background:var(--deep);color:#fff}
+</style>
+<style>
+/* Digital Library and More menu */
+#mb[aria-expanded=true] span{transform:rotate(180deg)}
+#books{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.book p{margin:0;font-size:14px}.book .by{font-size:13px;color:var(--mute)}.book .acts{margin-top:auto}
+.cover{aspect-ratio:3/4;width:62%;align-self:center;border-radius:4px 10px 10px 4px;overflow:hidden;box-shadow:0 12px 22px -12px rgba(10,40,28,.55)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover.gen{background:var(--deep);color:#fff;border-left:7px solid #e8c87e;padding:14px;display:flex;flex-direction:column;justify-content:space-between;font-family:var(--d)}
+.cover.gen small{color:#e8c87e;font-family:var(--b)}.cover.gen b{font-size:18px;line-height:1.25}
+.meter{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:#e8c87e}
+.filebtn,a.cta2{position:relative;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-weight:600;background:var(--card);color:var(--ink);text-decoration:none}
+a.cta2{background:var(--deep);color:#fff}
+.filebtn input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}.filebtn:focus-within{outline:2px solid var(--accent)}
+#main [data-c][aria-pressed=true],#main [data-save][aria-pressed=true]{background:var(--deep);color:#fff}
+#reader{width:min(1100px,96vw);height:92vh;max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+#reader[open]{display:flex;flex-direction:column}#reader.big{width:100vw;height:100vh;height:100dvh;border:0;border-radius:0}
+#reader::backdrop{background:rgba(5,15,10,.6)}
+.rbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.rbar b{margin-right:auto;font-family:var(--d)}.rbar span{display:flex;gap:6px;align-items:center}.rbar input{width:72px}
+#zval{min-width:44px;justify-content:center}
+#rmarks:not(:empty){padding:6px 14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#rbody{flex:1;overflow:auto;padding:16px;display:flex;background:var(--bg)}
+#rbody>*{margin:0 auto;height:max-content}#rbody canvas{background:#fff}
+.paper{max-width:65ch;line-height:1.7}
+#reader.isnote .pdfonly{display:none}
+</style>
+<style>
+/* Pro motion layer: remove this block and the script below to undo */
+@media (prefers-reduced-motion:no-preference){
+#main>h2,#main>.sub,#main .top h2{animation:titleIn .7s cubic-bezier(.2,.7,.2,1) backwards}
+#main>.sub{animation-delay:.09s}
+@keyframes titleIn{from{opacity:0;translate:0 14px;filter:blur(6px)}}
+#ch>div:last-child i{transform-origin:bottom;animation:growY .9s cubic-bezier(.2,.8,.2,1) .35s backwards}
+#ch>div:last-child>*:nth-child(2) i{animation-delay:.42s}#ch>div:last-child>*:nth-child(3) i{animation-delay:.49s}#ch>div:last-child>*:nth-child(4) i{animation-delay:.56s}#ch>div:last-child>*:nth-child(5) i{animation-delay:.63s}#ch>div:last-child>*:nth-child(6) i{animation-delay:.7s}#ch>div:last-child>*:nth-child(7) i{animation-delay:.77s}
+@keyframes growY{from{transform:scaleY(0)}}
+#main .bar>*,#main .meter i{transform-origin:left;animation:growX 1.1s cubic-bezier(.2,.8,.2,1) .4s backwards}
+@keyframes growX{from{transform:scaleX(0)}}
+#ml.open a{animation:navIn .4s cubic-bezier(.2,.7,.2,1) backwards}
+#ml.open a:nth-child(2){animation-delay:.04s}#ml.open a:nth-child(3){animation-delay:.08s}#ml.open a:nth-child(4){animation-delay:.12s}#ml.open a:nth-child(5){animation-delay:.16s}#ml.open a:nth-child(6){animation-delay:.2s}
+@keyframes navIn{from{opacity:0;translate:-12px 0}}
+#nav a{transition:translate .25s,background-color .25s}#nav a:hover{translate:4px 0}
+#reader[open]{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;scale:.94;translate:0 16px}}
+#main .book .cover{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+#main .book:hover .cover{transform:perspective(600px) rotateY(-18deg) scale(1.04)}
+.go,.cta{position:relative;overflow:hidden}
+.go::after,.cta::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+.go:hover::after,.cta:hover::after{transform:translateX(120%);transition:transform .7s}
+.ripple{position:fixed;width:16px;height:16px;margin:-8px;border-radius:50%;background:rgba(232,200,126,.55);pointer-events:none;z-index:99}
+}
+</style>
+<script>
+(()=>{
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+/* dashboard numbers count up to their real values */
+function count(){if(calm.matches)return;document.querySelectorAll('#main .stat').forEach(el=>{const end=el.textContent,n=parseFloat(end);if(!n)return;const dp=(end.split('.')[1]||'').length,t0=performance.now();
+(function step(t){const k=Math.min(1,Math.max(0,(t-t0)/1100));el.textContent=k<1?(n*(1-Math.pow(1-k,3))).toFixed(dp):end;if(k<1&&el.isConnected)requestAnimationFrame(step)})(t0)})}
+addEventListener('hashchange',count);count();
+/* soft ripple where a button is pressed */
+addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.pill,.fab,.cta');if(!b||b.disabled||calm.matches)return;const r=document.createElement('span');r.className='ripple';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';(b.closest('dialog')||document.body).appendChild(r);r.animate([{transform:'scale(1)',opacity:1},{transform:'scale(7)',opacity:0}],{duration:550,easing:'ease-out'}).onfinish=()=>r.remove()});
+})();
+</script>

@@ -1,0 +1,19 @@
+{
+    "method": "speaker_grouped_split_conformal",
+    "alpha": 0.1,
+    "nominal_coverage": 0.9,
+    "calibration_speakers": 25,
+    "calibration_groups": 719,
+    "conformal_quantile": 1.0689412453293092,
+    "minimum_phoneme_observations": 3,
+    "minimum_distinct_recordings": 2,
+    "maximum_interval_width": 0.8,
+    "holdout_group_coverage": 0.9938254280101039,
+    "holdout_speaker_coverage": 0.904,
+    "mean_interval_width": 1.2092414782363567,
+    "eligible_holdout_groups": 3563,
+    "width_eligible_intervals": 0,
+    "personalized_research_gate": false,
+    "evidence_status": "NOT_ENOUGH_EVIDENCE",
+    "production_activation": false
+}

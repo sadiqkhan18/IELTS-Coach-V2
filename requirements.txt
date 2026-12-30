@@ -1,0 +1,16 @@
+# Complete Python dependency index for IELTS-Coach V2.
+# Quick application startup may install only backend/requirements.txt.
+-r backend/requirements.txt
+
+# Optional local speech runtimes.
+-r backend/requirements-speech.txt
+
+# Optional research/training and artifact verification dependencies.
+-r backend/requirements-ml.txt
+
+# Optional Wav2Vec2 extraction worker. Install a Windows-compatible torch wheel
+# from https://pytorch.org/get-started/locally/ before enabling live extraction.
+torch>=2.0,<3.0
+transformers>=4.40,<5.0
+soundfile>=0.12,<1.0
+scipy>=1.11,<2.0

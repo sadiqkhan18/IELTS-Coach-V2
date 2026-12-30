@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
+from app.config import get_settings
 from app.models.learning_activity_event import LearningActivityEvent
 from app.models.practice_session import PracticeSession
 from app.models.user import User
@@ -21,7 +22,7 @@ from app.speech.recording_storage import persist_recording, resolve_recording
 from app.speech.audio_service import AudioInputError, save_audio_upload
 from app.speech.mfa_service import MFAService
 from app.services.alignment_jobs import AlignmentJobBusy, alignment_jobs
-from app.speech.pronunciation_service import analyze_speaking
+from app.speech.pronunciation_service import analyze_audio_pronunciation, analyze_speaking
 from app.speech.stt_service import SpeechServiceError, WhisperSTTService
 from app.services.research_integration_service import build_pronunciation_evidence
 
@@ -84,6 +85,13 @@ async def analyze_pronunciation(
         analysis.transcription_provider = str(transcription.get("provider", "faster_whisper"))
         duration = round(float(analysis.duration_seconds or 0))
         recording_path = persist_recording(temporary_path, current_user.id)
+        recording_file = resolve_recording(recording_path, current_user.id)
+        if recording_file is not None:
+            analysis.pronunciation = analyze_audio_pronunciation(
+                recording_file,
+                reference_text,
+                get_settings().mfa_request_timeout_seconds,
+            )
         session = PracticeSession(
             user_id=current_user.id,
             skill="speaking",
@@ -99,7 +107,7 @@ async def analyze_pronunciation(
                 "grammar_notes": [], "vocabulary_notes": [],
                 "evaluator_source": "pronunciation_transcript_timing_proxy",
                 "assessment_status": "feedback_only",
-                "uncertainty": "Accent and recording conditions can affect transcript and timing signals.",
+                "uncertainty": str(analysis.pronunciation.get("message") or "Accent and recording conditions can affect transcript and timing signals."),
                 "recording_path": recording_path,
             },
         )
@@ -108,7 +116,7 @@ async def analyze_pronunciation(
         db.add(LearningActivityEvent(
             user_id=current_user.id, event_type="session_completed", skill="speaking", activity_id="pronunciation-lab",
             practice_session_id=session.id, duration_seconds=duration, score=None,
-            event_metadata={"source": "pronunciation_transcript_timing_proxy", "reference_variant": reference_variant, "phoneme_level": False, "alignment_only": False, "phoneme_correctness_available": False},
+            event_metadata={"source": "pronunciation_mfa_wav2vec2_research_runtime", "reference_variant": reference_variant, "phoneme_level": bool(analysis.pronunciation.get("phoneme_level")), "phoneme_evidence_available": bool(analysis.pronunciation.get("phoneme_evidence_available")), "alignment_only": True, "phoneme_correctness_available": False},
         ))
         db.commit()
         db.refresh(session)
@@ -117,7 +125,7 @@ async def analyze_pronunciation(
             assessment_status="proxy",
             capability="proxy_only",
             reference_variant=reference_variant,
-            limitation="Transcript and timing feedback is available immediately. Optional MFA alignment is processed separately and supplies boundaries only; it does not score phonemes, accent quality, or official IELTS pronunciation bands.",
+            limitation="Transcript, MFA boundaries and optional Wav2Vec2 native predictions are returned when the configured local runtimes succeed. They remain research evidence only; they do not verify phoneme errors, assign an IELTS pronunciation band, or produce an official result.",
             analysis=analysis,
             forced_alignment=None,
             alignment_job_id=_submit_alignment_job(current_user.id, recording_path, reference_text),

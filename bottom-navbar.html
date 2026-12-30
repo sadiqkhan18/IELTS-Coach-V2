@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bottom navigation</title>
+</head>
+<body>
+
+<!-- ===== COPY FROM HERE into your page, just before </body> ===== -->
+<style>
+#dk,#dk-tab{--dk-bg:#fff;--dk-ink:#1c3b2e;--dk-line:#dfe7e2;--dk-active:#143a2b;--dk-gold:#e8c87e;font-family:Inter,system-ui,sans-serif;box-sizing:border-box}
+@media (prefers-color-scheme:dark){#dk,#dk-tab{--dk-bg:#12211b;--dk-ink:#dcebe3;--dk-line:#28413a;--dk-active:#2a6a4d}}
+#dk *{box-sizing:border-box}
+#dk{position:fixed;z-index:1000;left:0;right:0;bottom:10px;margin:0 auto;width:max-content;max-width:calc(100vw - 12px);display:flex;padding:8px;gap:2px;background:var(--dk-bg);border:1px solid var(--dk-line);border-radius:26px;box-shadow:0 18px 40px -16px rgba(5,30,18,.45);transition:translate .4s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility .4s}
+#dk.off{translate:0 calc(100% + 20px);opacity:0;visibility:hidden}
+#dk>a,#dk>button{position:relative;z-index:1;flex:1 1 0;min-width:78px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border:0;border-radius:18px;background:none;color:var(--dk-ink);font-family:inherit;font-size:11.5px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer;transition:color .3s}
+#dk svg,#dk-tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.3,1.8,.5,1),rotate .35s}
+#dk>a:hover svg,#dk>button:hover svg{transform:translateY(-4px) scale(1.18)}
+#dk>.on{color:#fff}
+#dk-glide{position:absolute;left:0;top:0;width:0;height:0;border-radius:18px;background:var(--dk-active);border-bottom:3px solid var(--dk-gold);transition:translate .45s cubic-bezier(.3,1.4,.5,1),width .3s,height .3s}
+#dk-menu{position:absolute;right:0;bottom:calc(100% + 10px);width:260px;max-width:100%;padding:8px;background:var(--dk-bg);border:1px solid var(--dk-line);border-radius:20px;box-shadow:0 18px 40px -16px rgba(5,30,18,.45);opacity:0;visibility:hidden;translate:0 12px;transition:.25s}
+#dk-menu.open{opacity:1;visibility:visible;translate:0 0}
+#dk-menu a{display:block;padding:10px 12px;border-radius:12px;color:var(--dk-ink);font-size:14px;font-weight:600;text-decoration:none;transition:translate .2s,background .2s}
+#dk-menu a:hover,#dk-menu a.on{background:var(--dk-line);translate:4px 0}
+#dk-tab{position:fixed;z-index:1000;left:50%;bottom:6px;translate:-50% 0;width:52px;height:24px;display:grid;place-items:center;padding:0;border:1px solid var(--dk-line);border-radius:14px 14px 8px 8px;background:var(--dk-bg);color:var(--dk-ink);cursor:pointer;transition:opacity .3s}
+#dk-tab svg{width:18px;height:18px}
+#dk:not(.off)+#dk-tab{opacity:0;pointer-events:none}
+@media (hover:none){#dk{bottom:36px}#dk:not(.off)+#dk-tab{opacity:1;pointer-events:auto}#dk:not(.off)+#dk-tab svg{rotate:180deg}}
+@media (max-width:600px){#dk{width:auto;left:6px;right:6px;padding:6px}#dk>a,#dk>button{min-width:0;font-size:9.5px;padding-inline:1px}}
+@media (prefers-reduced-motion:reduce){#dk,#dk *,#dk-tab,#dk-tab *{transition:none!important}}
+</style>
+
+<nav id="dk" aria-label="Main">
+  <i id="dk-glide" aria-hidden="true"></i>
+    <a href="#dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Dashboard</span></a>
+    <a href="#speaking"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3"/></svg><span>Speaking</span></a>
+    <a href="#reading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5c4-2 7-1 10 1 3-2 6-3 10-1v14c-4-2-7-1-10 1-3-2-6-3-10-1zM12 6v14"/></svg><span>Reading</span></a>
+    <a href="#writing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3"/></svg><span>Writing</span></a>
+    <a href="#listening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2M4 14h4v6H4zM16 14h4v6h-4z"/></svg><span>Listening</span></a>
+    <a href="#digital-library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l4-1 2 15-4 1z"/></svg><span>Digital Library</span></a>
+  <button type="button" id="dk-more" aria-expanded="false" aria-controls="dk-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1"/></svg><span>More ▾</span></button>
+  <div id="dk-menu">
+    <a href="#mock-test">Mock test</a>
+    <a href="#phonemes">Phoneme practice</a>
+    <a href="#pronunciation">Pronunciation lab</a>
+    <a href="#study-plan">Study plan and early warning</a>
+    <a href="#history">History</a>
+    <a href="#grammar">Grammar &amp; Vocabulary</a>
+  </div>
+</nav>
+<button type="button" id="dk-tab" aria-label="Show navigation" aria-controls="dk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id),dk=$('dk'),tab=$('dk-tab'),more=$('dk-more'),menu=$('dk-menu'),glide=$('dk-glide');
+const mouse=matchMedia('(hover: hover) and (pointer: fine)');
+let timer=null,x=-1,y=-1;
+
+/* highlight the current page and slide the pill to it */
+function sync(){
+  const here=location.hash||'#dashboard';
+  dk.querySelectorAll('a').forEach(a=>{const on=a.getAttribute('href')===here;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  const inMenu=!!menu.querySelector('.on');more.classList.toggle('on',inMenu);
+  const el=dk.querySelector(':scope>a.on')||(inMenu?more:null);
+  glide.style.opacity=el?1:0;
+  if(el){glide.style.width=el.offsetWidth+'px';glide.style.height=el.offsetHeight+'px';glide.style.translate=el.offsetLeft+'px '+el.offsetTop+'px'}
+}
+const openMenu=o=>{menu.classList.toggle('open',o);more.setAttribute('aria-expanded',o)};
+const show=o=>{if(!o)openMenu(false);dk.classList.toggle('off',!o);tab.setAttribute('aria-expanded',o);tab.setAttribute('aria-label',o?'Hide navigation':'Show navigation')};
+
+/* auto-hide on mouse devices */
+const inside=(el,pad)=>{const r=el.getBoundingClientRect();return x>=r.left-pad&&x<=r.right+pad&&y>=r.top-pad&&y<=r.bottom+pad};
+const busy=()=>inside(dk,14)||(menu.classList.contains('open')&&inside(menu,24))||(dk.contains(document.activeElement)&&document.activeElement.matches(':focus-visible'));
+const stay=()=>{clearTimeout(timer);timer=null};
+const later=ms=>{if(timer)return;timer=setTimeout(()=>{timer=null;if(mouse.matches&&!busy())show(false)},ms)};
+addEventListener('pointermove',e=>{
+  if(!mouse.matches||e.pointerType!=='mouse'||e.buttons)return;
+  x=e.clientX;y=e.clientY;
+  const r=dk.getBoundingClientRect(),edge=y>=innerHeight-28&&x>=r.left-40&&x<=r.right+40;
+  if(dk.classList.contains('off')){if(edge||inside(tab,4)){stay();show(true)}}
+  else if(edge||busy())stay();else later(450);
+});
+document.documentElement.addEventListener('pointerleave',()=>{x=y=-1;later(450)});
+dk.addEventListener('focusout',()=>later(450));
+tab.onclick=()=>{stay();show(mouse.matches||dk.classList.contains('off'))};
+
+more.onclick=()=>openMenu(!menu.classList.contains('open'));
+addEventListener('click',e=>{if(!dk.contains(e.target))openMenu(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape')openMenu(false)});
+addEventListener('hashchange',()=>{openMenu(false);sync()});
+addEventListener('resize',sync);
+document.fonts&&document.fonts.ready.then(sync);
+sync();later(2000);
+})();
+</script>
+<!-- ===== COPY TO HERE ===== -->
+
+</body>
+</html>

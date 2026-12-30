@@ -1,0 +1,12 @@
+{
+    "model": "facebook/wav2vec2-base-960h",
+    "revision": "22aad52d435eb6dbaf354bdad9b0da84ce7d6156",
+    "layer": 6,
+    "sample_rate": 16000,
+    "embedding_dimension": 768,
+    "frame_stride_samples": 320,
+    "receptive_field_samples": 400,
+    "pooling": "mean_frames_within_phone_boundaries",
+    "chunk_size": 200,
+    "candidate_sha256": "6e1a840ced42f27a531c90aabdade66a5f4c3266f668face605d9dce350644a2"
+}

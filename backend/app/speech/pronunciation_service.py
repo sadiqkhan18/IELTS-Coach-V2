@@ -6,6 +6,7 @@ from typing import Any
 
 from app.speech.alignment_service import align_words, calculate_alignment_score, normalize_words
 from app.speech.mfa_service import MFAService
+from app.speech.wav2vec2_service import score_phone_segments
 
 
 def _clamp(value: float, lower: float = 0.0, upper: float = 100.0) -> float:
@@ -103,5 +104,37 @@ def analyze_speaking(
         "improvements": improvements,
         "words": aligned,
         "pronunciation": MFAService().fallback_explanation(),
+    }
+
+
+def analyze_audio_pronunciation(audio_path, reference_text: str, timeout_seconds: int | None = None) -> dict[str, Any]:
+    """Run real MFA + Wav2Vec2 evidence when both configured runtimes are ready.
+
+    The returned native predictions are intentionally labelled research-only.
+    This function never turns them into an IELTS pronunciation score.
+    """
+
+    try:
+        alignment = MFAService().align_known_text(audio_path, reference_text, timeout_seconds)
+        acoustic = score_phone_segments(audio_path, list(alignment.get("phonemes", [])))
+    except Exception as exc:
+        message = str(exc).strip()[:500] or "The configured pronunciation runtime did not return usable evidence."
+        return {
+            "method": "mfa_wav2vec2_research_runtime",
+            "phoneme_level": False,
+            "phoneme_evidence_available": False,
+            "phoneme_correctness_available": False,
+            "assessment_status": "NOT_ENOUGH_EVIDENCE",
+            "message": f"Pronunciation evidence is unavailable: {message}",
+        }
+    return {
+        **alignment,
+        **acoustic,
+        "method": "mfa_wav2vec2_research_runtime",
+        "words": alignment.get("words", []),
+        "phonemes": acoustic.get("phones", []),
+        "phoneme_correctness_available": False,
+        "assessment_status": "NOT_ENOUGH_EVIDENCE",
+        "message": acoustic.get("message", "Research-only pronunciation evidence is available."),
     }
 

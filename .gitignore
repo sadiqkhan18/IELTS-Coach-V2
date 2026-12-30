@@ -15,7 +15,15 @@ storage/recordings/*
 storage/chroma/
 storage/ml_artifacts/
 storage/models/phase06_runtime/
+storage/models/phase09_pronunciation_v3/
+storage/mfa_runtime/
 storage/models/phoneme_calibration_research_v1/*.csv
+storage/speaking_recordings/
+.test-runtime/
+.vite-cache/
+frontend/.vite-cache-*/
+pytest-tmp/
+*.tmp
 frontend/test-results/
 frontend/playwright-report/
 !storage/library/.gitkeep

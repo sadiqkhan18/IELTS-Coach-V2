@@ -60,8 +60,16 @@ class Settings(BaseSettings):
     mfa_timeout_seconds: int = 180
     mfa_request_timeout_seconds: int = 20
     mfa_max_concurrency: int = Field(default=1, ge=1, le=2)
+    mfa_root_directory: str = "storage/mfa_runtime"
     alignment_job_max_pending: int = Field(default=8, ge=1, le=32)
     alignment_job_ttl_seconds: int = Field(default=900, ge=60, le=86_400)
+    wav2vec2_python: str = ""
+    wav2vec2_model_path: str = ""
+    wav2vec2_revision: str = ""
+    wav2vec2_layer: int = Field(default=6, ge=0, le=12)
+    wav2vec2_timeout_seconds: int = Field(default=120, ge=10, le=300)
+    pronunciation_model_directory: str = "storage/models/phase09_pronunciation_v3"
+    pronunciation_model_file: str = "pronunciation_model.joblib"
     ml_dataset_path: str = ""
     ml_artifact_directory: str = "storage/ml_artifacts"
     ml_min_training_rows: int = Field(default=20, ge=5)

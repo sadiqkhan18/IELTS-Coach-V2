@@ -47,6 +47,23 @@ class MFAService:
             runtime_paths = [environment_path / "Library" / "bin", environment_path / "Scripts", environment_path]
             existing_path = environment.get("PATH", "").split(os.pathsep)
             environment["PATH"] = os.pathsep.join([str(path) for path in runtime_paths if path.exists()] + existing_path)
+        root_value = self.settings.mfa_root_directory.strip()
+        if root_value:
+            root = Path(root_value)
+            if not root.is_absolute():
+                root = Path(__file__).resolve().parents[3] / root
+            root.mkdir(parents=True, exist_ok=True)
+            environment["MFA_ROOT_DIR"] = str(root.resolve())
+        # MFA 3.4.x imports librosa/numba on Windows. In this workspace the
+        # package source is read-only to the sandbox, so numba's default
+        # source cache cannot be created and make_mfcc can silently yield no
+        # features. Route the cache to the writable MFA root instead.
+        environment["NUMBA_DISABLE_CACHING"] = "1"
+        if root_value:
+            numba_cache = root / "numba_cache"
+            numba_cache.mkdir(parents=True, exist_ok=True)
+            environment["NUMBA_CACHE_DIR"] = str(numba_cache.resolve())
+            environment["NUMBA_CACHE_LOCATOR_CLASSES"] = "UserProvidedCacheLocator"
         return environment
 
     def _resolve_executable(self) -> str | None:
@@ -253,7 +270,7 @@ class MFAService:
             (corpus / "pronunciation.lab").write_text(reference_text.strip() + "\n", encoding="utf-8")
             dictionary = self._model_argument(self.settings.mfa_dictionary_path, self.settings.mfa_dictionary_name)
             acoustic = self._model_argument(self.settings.mfa_acoustic_model_path, self.settings.mfa_acoustic_model_name)
-            result = self._run(["align", str(corpus), dictionary, acoustic, str(output), "--clean", "--overwrite"], timeout=execution_timeout)
+            result = self._run(["align", str(corpus), dictionary, acoustic, str(output), "--clean", "--overwrite", "--single_speaker", "--num_jobs", "1"], timeout=execution_timeout)
             if result.returncode != 0:
                 detail = (result.stderr or result.stdout).strip().splitlines()[-1:] or ["MFA alignment failed"]
                 raise MFAAlignmentError(detail[0][:500])

@@ -45,7 +45,7 @@ from app.services.speaking_detail_service import (
 )
 from app.speech.audio_service import AudioInputError, save_audio_upload
 from app.speech.recording_storage import persist_recording, resolve_recording
-from app.speech.pronunciation_service import analyze_speaking
+from app.speech.pronunciation_service import analyze_audio_pronunciation, analyze_speaking
 from app.services.vocabulary_catalog import upsert_vocabulary_record
 from app.speech.stt_service import SpeechServiceError, WhisperSTTService
 
@@ -87,6 +87,24 @@ def _evaluate_transcript(
         word_timings=word_timings,
         duration_seconds=duration_seconds,
     ))
+    if recording_path:
+        recording_file = resolve_recording(recording_path, current_user.id)
+        if recording_file is not None:
+            # This is deliberately transcript-driven MFA evidence: the spoken
+            # transcript is the known text for this attempt. The native model
+            # output remains research-only and cannot unlock an IELTS band.
+            pronunciation_evidence = analyze_audio_pronunciation(
+                recording_file,
+                transcript,
+                get_settings().mfa_request_timeout_seconds,
+            )
+            if pronunciation_evidence.get("phoneme_evidence_available"):
+                analysis.pronunciation = pronunciation_evidence
+            else:
+                analysis.pronunciation = {
+                    **analysis.pronunciation,
+                    **pronunciation_evidence,
+                }
     if forced_alignment:
         analysis.pronunciation = {
             "method": "montreal_forced_aligner",
@@ -127,7 +145,7 @@ def _evaluate_transcript(
         follow_up_source=follow_up_source,
         rag_sources=[*sample_sources, *follow_up_sources],
         recording_available=recording_path is not None,
-        model_versions={"stt": f"{transcription_provider}:{get_settings().groq_whisper_model if transcription_provider == 'groq_whisper' else (get_settings().whisper_model_path or 'unconfigured')}", "llm": f"sample={sample_source};follow_up={follow_up_source}", "pronunciation": "MFA boundaries only when explicitly run; otherwise unavailable"},
+        model_versions={"stt": f"{transcription_provider}:{get_settings().groq_whisper_model if transcription_provider == 'groq_whisper' else (get_settings().whisper_model_path or 'unconfigured')}", "llm": f"sample={sample_source};follow_up={follow_up_source}", "pronunciation": str(analysis.pronunciation.get("method", "unavailable"))},
     )
     feedback = evaluation.as_dict()
     score_available_at = datetime.now(timezone.utc).isoformat() if evaluation.overall_band is not None else None
